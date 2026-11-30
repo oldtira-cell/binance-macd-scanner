@@ -114,7 +114,7 @@
 
     .control-row {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 8px;
       margin-bottom: 10px;
     }
@@ -405,6 +405,14 @@
             <option value="900">15분마다</option>
           </select>
         </div>
+        <div class="field">
+          <label>시그널 이평선</label>
+          <input id="maPeriod" type="number" min="2" max="200" value="20" />
+        </div>
+        <div class="field">
+          <label>슈퍼 각도(°)</label>
+          <input id="superAngle" type="number" min="5" max="85" value="45" />
+        </div>
       </div>
 
       <div class="action-row">
@@ -474,14 +482,59 @@
     let nextScanAt = 0;
     let prevSeenKeys = new Set();
 
+    let lastUsdtPairs = [];
+    let lastTickerMap = new Map();
+    let klinesCache = new Map();
+
     let scanData = {
       tClosed: "",
       tLive: "",
+      maPeriod: 20,
+      superAngle: 45,
       r2gClosed: [],
       r2gLive: [],
       g2rClosed: [],
       g2rLive: []
     };
+
+    const SETTINGS_KEY = "macd_scanner_settings_v1";
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(SETTINGS_KEY);
+        if (!raw) return;
+        const s = JSON.parse(raw);
+        if (s.interval) document.getElementById("interval").value = s.interval;
+        if (s.topN) document.getElementById("topN").value = s.topN;
+        if (s.macdParams) document.getElementById("macdParams").value = s.macdParams;
+        if (s.autoInterval !== undefined) document.getElementById("autoInterval").value = s.autoInterval;
+        if (s.maPeriod) document.getElementById("maPeriod").value = s.maPeriod;
+        if (s.superAngle) document.getElementById("superAngle").value = s.superAngle;
+      } catch (e) {}
+    }
+
+    function saveSettings() {
+      try {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+          interval: document.getElementById("interval").value,
+          topN: document.getElementById("topN").value,
+          macdParams: document.getElementById("macdParams").value,
+          autoInterval: document.getElementById("autoInterval").value,
+          maPeriod: document.getElementById("maPeriod").value,
+          superAngle: document.getElementById("superAngle").value
+        }));
+      } catch (e) {}
+    }
+
+    function getMaPeriod() {
+      const v = parseInt(document.getElementById("maPeriod").value, 10);
+      return Number.isFinite(v) && v >= 2 && v <= 200 ? v : 20;
+    }
+
+    function getSuperAngle() {
+      const v = parseFloat(document.getElementById("superAngle").value);
+      return Number.isFinite(v) && v >= 5 && v <= 85 ? v : 45;
+    }
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -654,6 +707,9 @@
       const interval = document.getElementById("interval").value;
       const topN = parseInt(document.getElementById("topN").value, 10);
       const [fast, slow, sig] = parseMacdParams();
+      const maPeriod = getMaPeriod();
+      const superAngle = getSuperAngle();
+      saveSettings();
 
       try {
         const [exInfo, tickers] = await Promise.all([
@@ -674,11 +730,9 @@
           .slice(0, topN);
 
         usdtPairs.forEach(t => tickerMap.set(t.symbol, t));
-
-        const r2gClosed = [], r2gLive = [], g2rClosed = [], g2rLive = [];
-        let tClosed = "", tLive = "";
-        const newlyFound = [];
-        const currentKeys = new Set();
+        lastUsdtPairs = usdtPairs;
+        lastTickerMap = tickerMap;
+        klinesCache = new Map();
 
         const batchSize = 10;
         for (let i = 0; i < usdtPairs.length; i += batchSize) {
@@ -687,72 +741,8 @@
             const sym = pair.symbol;
             try {
               const klines = await fetchJson(`/klines?symbol=${sym}&interval=${interval}&limit=250`);
-              if (!klines || klines.length < 150) return;
-
-              const closes = klines.map(k => parseFloat(k[4]));
-              const hist = calcMacdHist(closes, fast, slow, sig);
-              const n = hist.length;
-              const h3 = hist[n - 3], h2 = hist[n - 2], h1 = hist[n - 1];
-              const price = closes[n - 1];
-              const closedClose = closes[n - 2];
-              const ma20Closed = calcSmaAt(closes, n - 2, 20);
-              const ma20Live = calcSmaAt(closes, n - 1, 20);
-              const angClosed = calcSwingAngles(klines, n - 2, 60);
-              const angLive = calcSwingAngles(klines, n - 1, 60);
-
-              if (!tClosed) {
-                tClosed = formatTime(klines[n - 2][0]);
-                tLive = formatTime(klines[n - 1][0]);
-              }
-
-              const t = tickerMap.get(sym);
-              const baseItem = {
-                symbol: sym,
-                name: sym.replace("USDT", ""),
-                price,
-                changePct: parseFloat(t.priceChangePercent),
-                quoteVol: parseFloat(t.quoteVolume),
-                isNew: false,
-                signal: null,
-                isSuper: false,
-                angle: null,
-                ma20: null
-              };
-
-              if (h3 <= 0 && h2 > 0) {
-                const key = `r2g_c_${sym}_${tClosed}`;
-                currentKeys.add(key);
-                const isBuy = ma20Closed !== null && closedClose > ma20Closed;
-                const isSuper = isBuy && angClosed.angleFromLow !== null && angClosed.angleFromLow >= 45;
-                const isNew = prevSeenKeys.size > 0 && !prevSeenKeys.has(key);
-                if (isNew) newlyFound.push(`${baseItem.name} 확정 ${isSuper ? "슈퍼매수" : isBuy ? "매수시그널" : "양전"}`);
-                r2gClosed.push({ ...baseItem, isNew, signal: isBuy ? "buy" : null, isSuper, angle: angClosed.angleFromLow, ma20: ma20Closed });
-              } else if (h2 <= 0 && h1 > 0) {
-                const key = `r2g_l_${sym}_${tLive}`;
-                currentKeys.add(key);
-                const isBuy = ma20Live !== null && price > ma20Live;
-                const isSuper = isBuy && angLive.angleFromLow !== null && angLive.angleFromLow >= 45;
-                const isNew = prevSeenKeys.size > 0 && !prevSeenKeys.has(key);
-                if (isNew) newlyFound.push(`${baseItem.name} 진행 ${isSuper ? "슈퍼매수" : isBuy ? "매수시그널" : "양전"}`);
-                r2gLive.push({ ...baseItem, isNew, signal: isBuy ? "buy" : null, isSuper, angle: angLive.angleFromLow, ma20: ma20Live });
-              }
-
-              if (h3 >= 0 && h2 < 0) {
-                const key = `g2r_c_${sym}_${tClosed}`;
-                currentKeys.add(key);
-                const isSell = ma20Closed !== null && closedClose < ma20Closed;
-                const isSuper = isSell && angClosed.angleFromHigh !== null && angClosed.angleFromHigh <= -45;
-                const isNew = prevSeenKeys.size > 0 && !prevSeenKeys.has(key);
-                if (isNew) newlyFound.push(`${baseItem.name} 확정 ${isSuper ? "슈퍼매도" : isSell ? "매도시그널" : "음전"}`);
-                g2rClosed.push({ ...baseItem, isNew, signal: isSell ? "sell" : null, isSuper, angle: angClosed.angleFromHigh, ma20: ma20Closed });
-              } else if (h2 >= 0 && h1 < 0) {
-                const key = `g2r_l_${sym}_${tLive}`;
-                currentKeys.add(key);
-                const isSell = ma20Live !== null && price < ma20Live;
-                const isSuper = isSell && angLive.angleFromHigh !== null && angLive.angleFromHigh <= -45;
-                const isNew = prevSeenKeys.size > 0 && !prevSeenKeys.has(key);
-                if (isNew) newlyFound.push(`${baseItem.name} 진행 ${isSuper ? "슈퍼매도" : isSell ? "매도시그널" : "음전"}`);
-                g2rLive.push({ ...baseItem, isNew, signal: isSell ? "sell" : null, isSuper, angle: angLive.angleFromHigh, ma20: ma20Live });
+              if (klines && klines.length >= 150) {
+                klinesCache.set(sym, klines);
               }
             } catch (err) {}
           }));
@@ -762,21 +752,9 @@
           statusText.textContent = `스캔 중... ${Math.min(i + batch.length, usdtPairs.length)}/${usdtPairs.length}`;
         }
 
-        prevSeenKeys = currentKeys;
-        scanData = { tClosed, tLive, r2gClosed, r2gLive, g2rClosed, g2rLive };
-
-        const buySigCount = r2gClosed.filter(x => x.signal === "buy").length + r2gLive.filter(x => x.signal === "buy").length;
-        const sellSigCount = g2rClosed.filter(x => x.signal === "sell").length + g2rLive.filter(x => x.signal === "sell").length;
-        const superBuyCount = r2gClosed.filter(x => x.isSuper).length + r2gLive.filter(x => x.isSuper).length;
-        const superSellCount = g2rClosed.filter(x => x.isSuper).length + g2rLive.filter(x => x.isSuper).length;
-        document.getElementById("countR2G").textContent = r2gClosed.length + r2gLive.length;
-        document.getElementById("countG2R").textContent = g2rClosed.length + g2rLive.length;
-        document.getElementById("sigCountR2G").textContent = `슈퍼매수 ${superBuyCount} · 매수 ${buySigCount}`;
-        document.getElementById("sigCountG2R").textContent = `슈퍼매도 ${superSellCount} · 매도 ${sellSigCount}`;
-
+        const newlyFound = computeSignals(fast, slow, sig, maPeriod, superAngle, true);
         const now = new Date();
         statusText.textContent = `완료 (${formatTime(now.getTime())} 기준 · 상위 ${usdtPairs.length}개)`;
-        renderResults();
 
         if (newlyFound.length > 0) {
           playBeep();
@@ -797,6 +775,107 @@
         setTimeout(() => { progressWrap.style.display = "none"; }, 400);
         scheduleAutoScan();
       }
+    }
+
+    function computeSignals(fast, slow, sig, maPeriod, superAngle, trackNew) {
+      const r2gClosed = [], r2gLive = [], g2rClosed = [], g2rLive = [];
+      let tClosed = "", tLive = "";
+      const newlyFound = [];
+      const currentKeys = new Set();
+
+      for (const pair of lastUsdtPairs) {
+        const sym = pair.symbol;
+        const klines = klinesCache.get(sym);
+        if (!klines) continue;
+
+        const closes = klines.map(k => parseFloat(k[4]));
+        const hist = calcMacdHist(closes, fast, slow, sig);
+        const n = hist.length;
+        const h3 = hist[n - 3], h2 = hist[n - 2], h1 = hist[n - 1];
+        const price = closes[n - 1];
+        const closedClose = closes[n - 2];
+        const maClosed = calcSmaAt(closes, n - 2, maPeriod);
+        const maLive = calcSmaAt(closes, n - 1, maPeriod);
+        const angClosed = calcSwingAngles(klines, n - 2, 60);
+        const angLive = calcSwingAngles(klines, n - 1, 60);
+
+        if (!tClosed) {
+          tClosed = formatTime(klines[n - 2][0]);
+          tLive = formatTime(klines[n - 1][0]);
+        }
+
+        const t = lastTickerMap.get(sym);
+        const baseItem = {
+          symbol: sym,
+          name: sym.replace("USDT", ""),
+          price,
+          changePct: parseFloat(t.priceChangePercent),
+          quoteVol: parseFloat(t.quoteVolume),
+          isNew: false,
+          signal: null,
+          isSuper: false,
+          angle: null,
+          maVal: null
+        };
+
+        if (h3 <= 0 && h2 > 0) {
+          const key = `r2g_c_${sym}_${tClosed}`;
+          currentKeys.add(key);
+          const isBuy = maClosed !== null && closedClose > maClosed;
+          const isSuper = isBuy && angClosed.angleFromLow !== null && angClosed.angleFromLow >= superAngle;
+          const isNew = trackNew && prevSeenKeys.size > 0 && !prevSeenKeys.has(key);
+          if (isNew) newlyFound.push(`${baseItem.name} 확정 ${isSuper ? "슈퍼매수" : isBuy ? "매수시그널" : "양전"}`);
+          r2gClosed.push({ ...baseItem, isNew, signal: isBuy ? "buy" : null, isSuper, angle: angClosed.angleFromLow, maVal: maClosed });
+        } else if (h2 <= 0 && h1 > 0) {
+          const key = `r2g_l_${sym}_${tLive}`;
+          currentKeys.add(key);
+          const isBuy = maLive !== null && price > maLive;
+          const isSuper = isBuy && angLive.angleFromLow !== null && angLive.angleFromLow >= superAngle;
+          const isNew = trackNew && prevSeenKeys.size > 0 && !prevSeenKeys.has(key);
+          if (isNew) newlyFound.push(`${baseItem.name} 진행 ${isSuper ? "슈퍼매수" : isBuy ? "매수시그널" : "양전"}`);
+          r2gLive.push({ ...baseItem, isNew, signal: isBuy ? "buy" : null, isSuper, angle: angLive.angleFromLow, maVal: maLive });
+        }
+
+        if (h3 >= 0 && h2 < 0) {
+          const key = `g2r_c_${sym}_${tClosed}`;
+          currentKeys.add(key);
+          const isSell = maClosed !== null && closedClose < maClosed;
+          const isSuper = isSell && angClosed.angleFromHigh !== null && angClosed.angleFromHigh <= -superAngle;
+          const isNew = trackNew && prevSeenKeys.size > 0 && !prevSeenKeys.has(key);
+          if (isNew) newlyFound.push(`${baseItem.name} 확정 ${isSuper ? "슈퍼매도" : isSell ? "매도시그널" : "음전"}`);
+          g2rClosed.push({ ...baseItem, isNew, signal: isSell ? "sell" : null, isSuper, angle: angClosed.angleFromHigh, maVal: maClosed });
+        } else if (h2 >= 0 && h1 < 0) {
+          const key = `g2r_l_${sym}_${tLive}`;
+          currentKeys.add(key);
+          const isSell = maLive !== null && price < maLive;
+          const isSuper = isSell && angLive.angleFromHigh !== null && angLive.angleFromHigh <= -superAngle;
+          const isNew = trackNew && prevSeenKeys.size > 0 && !prevSeenKeys.has(key);
+          if (isNew) newlyFound.push(`${baseItem.name} 진행 ${isSuper ? "슈퍼매도" : isSell ? "매도시그널" : "음전"}`);
+          g2rLive.push({ ...baseItem, isNew, signal: isSell ? "sell" : null, isSuper, angle: angLive.angleFromHigh, maVal: maLive });
+        }
+      }
+
+      if (trackNew) prevSeenKeys = currentKeys;
+      scanData = { tClosed, tLive, maPeriod, superAngle, r2gClosed, r2gLive, g2rClosed, g2rLive };
+
+      const buySigCount = r2gClosed.filter(x => x.signal === "buy").length + r2gLive.filter(x => x.signal === "buy").length;
+      const sellSigCount = g2rClosed.filter(x => x.signal === "sell").length + g2rLive.filter(x => x.signal === "sell").length;
+      const superBuyCount = r2gClosed.filter(x => x.isSuper).length + r2gLive.filter(x => x.isSuper).length;
+      const superSellCount = g2rClosed.filter(x => x.isSuper).length + g2rLive.filter(x => x.isSuper).length;
+      document.getElementById("countR2G").textContent = r2gClosed.length + r2gLive.length;
+      document.getElementById("countG2R").textContent = g2rClosed.length + g2rLive.length;
+      document.getElementById("sigCountR2G").textContent = `슈퍼매수 ${superBuyCount} · 매수 ${buySigCount} (${maPeriod}선↑)`;
+      document.getElementById("sigCountG2R").textContent = `슈퍼매도 ${superSellCount} · 매도 ${sellSigCount} (${maPeriod}선↓)`;
+
+      renderResults();
+      return newlyFound;
+    }
+
+    function recomputeFromCache() {
+      saveSettings();
+      if (klinesCache.size === 0) return;
+      const [fast, slow, sig] = parseMacdParams();
+      computeSignals(fast, slow, sig, getMaPeriod(), getSuperAngle(), false);
     }
 
     function setFilter(f) {
@@ -845,7 +924,7 @@
       const score = x => (x.isSuper ? 2 : x.signal ? 1 : 0);
       const sorted = [...filtered].sort((a, b) => score(b) - score(a));
       if (sorted.length === 0) {
-        return `<div class="empty-box">${superOnly ? "해당 구간에 45° 슈퍼 시그널 종목이 없습니다." : signalOnly ? "해당 구간에 20선 조건을 만족한 시그널 종목이 없습니다." : "해당 구간에 전환된 종목이 없습니다."}</div>`;
+        return `<div class="empty-box">${superOnly ? `해당 구간에 ${scanData.superAngle}° 슈퍼 시그널 종목이 없습니다.` : signalOnly ? `해당 구간에 ${scanData.maPeriod}선 조건을 만족한 시그널 종목이 없습니다.` : "해당 구간에 전환된 종목이 없습니다."}</div>`;
       }
       return `<div class="coin-list">` + sorted.map(item => {
         const chgColor = item.changePct >= 0 ? "c-green" : "c-red";
@@ -866,7 +945,7 @@
               ? "is-signal-sell"
               : "";
         const newBadge = item.isNew ? `<span class="pill pill-new">NEW</span>` : "";
-        const maText = item.ma20 ? ` · MA20 $${formatPrice(item.ma20)}` : "";
+        const maText = item.maVal ? ` · MA${scanData.maPeriod} $${formatPrice(item.maVal)}` : "";
         const angText = item.angle !== null ? ` · ${item.angle >= 0 ? "+" : ""}${item.angle.toFixed(0)}°` : "";
         const tvUrl = `https://www.binance.com/ko/futures/${item.symbol}`;
         return `
@@ -939,8 +1018,13 @@
       }, 1000);
     }
 
-    document.getElementById("autoInterval").addEventListener("change", scheduleAutoScan);
-    window.addEventListener("load", () => runScan(false));
+    document.getElementById("autoInterval").addEventListener("change", () => { saveSettings(); scheduleAutoScan(); });
+    document.getElementById("interval").addEventListener("change", () => { saveSettings(); runScan(false); });
+    document.getElementById("topN").addEventListener("change", () => { saveSettings(); runScan(false); });
+    document.getElementById("macdParams").addEventListener("change", recomputeFromCache);
+    document.getElementById("maPeriod").addEventListener("change", recomputeFromCache);
+    document.getElementById("superAngle").addEventListener("change", recomputeFromCache);
+    window.addEventListener("load", () => { loadSettings(); runScan(false); });
   </script>
 </body>
 </html>
