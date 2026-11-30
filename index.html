@@ -5,13 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b0e11" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>바이낸스 선물 MACD 전환 스캐너</title>
   <link rel="manifest" href="manifest.json" />
+  <title>바이낸스 선물 조건 스캐너</title>
   <style>
     :root {
       --bg: #0b0e11;
-      --card: #161a1e;
+      --card: #181a20;
       --card-hover: #1e2329;
       --border: #2b3139;
       --text: #eaecef;
@@ -20,89 +19,48 @@
       --green-bg: rgba(14, 203, 129, 0.12);
       --red: #f6465d;
       --red-bg: rgba(246, 70, 93, 0.12);
-      --yellow: #fcd535;
-      --yellow-bg: rgba(252, 213, 53, 0.14);
+      --yellow: #f0b90b;
+      --yellow-bg: rgba(240, 185, 11, 0.14);
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      margin: 0;
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
       line-height: 1.45;
-      padding-bottom: 40px;
+      padding: 14px 12px 48px;
     }
 
-    .container {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 14px;
-    }
+    .container { max-width: 760px; margin: 0 auto; }
 
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .brand h1 {
-      font-size: 18px;
-      margin: 0;
+      font-size: 19px;
       font-weight: 700;
-      letter-spacing: -0.3px;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
     }
 
     .badge {
       font-size: 11px;
-      font-weight: 700;
       padding: 2px 7px;
       border-radius: 6px;
       background: var(--yellow-bg);
       color: var(--yellow);
-    }
-
-    .sub {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .btn {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      padding: 9px 13px;
-      border-radius: 10px;
-      font-size: 13px;
       font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: background 0.15s, border-color 0.15s;
     }
-    .btn:active { transform: scale(0.98); }
-    .btn-primary {
-      background: var(--yellow);
-      color: #0b0e11;
-      border-color: var(--yellow);
-    }
-    .btn-primary:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-    .btn-alert-on {
-      background: var(--green-bg);
-      border-color: var(--green);
-      color: var(--green);
-    }
+
+    .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
     .controls {
       background: var(--card);
@@ -138,7 +96,7 @@
       outline: none;
     }
 
-    .field.field-off { opacity: 0.45; }
+    .field.field-off { opacity: 0.42; }
 
     .cond-row {
       display: grid;
@@ -147,24 +105,23 @@
       margin-bottom: 10px;
     }
 
-    @media (max-width: 480px) {
-      .cond-row { grid-template-columns: repeat(2, 1fr); }
-    }
-
     .cond-btn {
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--muted);
       border-radius: 8px;
-      padding: 7px 6px;
-      font-size: 12px;
+      padding: 7px 4px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
       text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       transition: all 0.15s;
     }
     .cond-btn.active {
-      background: rgba(240, 185, 11, 0.14);
+      background: var(--yellow-bg);
       border-color: var(--yellow);
       color: var(--yellow);
     }
@@ -174,6 +131,24 @@
       grid-template-columns: 1.4fr 1fr 1fr;
       gap: 8px;
     }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 9px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--yellow); color: #0b0e11; border-color: var(--yellow); font-weight: 700; }
+    .btn-alert-on { border-color: var(--green); color: var(--green); background: var(--green-bg); }
 
     .status-bar {
       display: flex;
@@ -217,36 +192,27 @@
     .summary-card.active-green { border-color: var(--green); background: var(--green-bg); }
     .summary-card.active-red { border-color: var(--red); background: var(--red-bg); }
 
-    .summary-title {
-      font-size: 12px;
-      color: var(--muted);
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .summary-count {
-      font-size: 22px;
-      font-weight: 800;
-      margin-top: 2px;
-    }
+    .summary-title { font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+    .summary-count { font-size: 22px; font-weight: 800; }
     .c-green { color: var(--green); }
     .c-red { color: var(--red); }
 
     .tabs {
       display: flex;
-      flex-wrap: wrap;
       gap: 6px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
     }
+
     .tab-btn {
-      flex: 1 1 auto;
-      min-width: 72px;
+      flex: 1;
+      min-width: 78px;
       padding: 8px 6px;
-      border-radius: 10px;
+      border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--muted);
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -263,7 +229,6 @@
       margin: 14px 2px 8px;
       display: flex;
       justify-content: space-between;
-      align-items: center;
     }
 
     .coin-list {
@@ -276,7 +241,7 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 11px 13px;
+      padding: 11px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -284,46 +249,43 @@
     }
     .coin-card.is-new {
       border-color: var(--yellow);
-      box-shadow: 0 0 0 1px rgba(252, 213, 53, 0.25);
+      box-shadow: 0 0 0 1px rgba(240, 185, 11, 0.25);
+    }
+    .coin-card.is-signal-buy {
+      border-color: var(--green);
+      background: linear-gradient(90deg, rgba(14, 203, 129, 0.09), var(--card) 55%);
+    }
+    .coin-card.is-signal-sell {
+      border-color: var(--red);
+      background: linear-gradient(90deg, rgba(246, 70, 93, 0.09), var(--card) 55%);
     }
 
-    .coin-left {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
+    .coin-left { min-width: 0; }
     .coin-name {
       font-size: 15px;
       font-weight: 700;
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-wrap: wrap;
     }
+
     .pill {
-      font-size: 10px;
-      font-weight: 700;
+      font-size: 10.5px;
       padding: 2px 6px;
       border-radius: 5px;
+      font-weight: 700;
     }
     .pill-green { background: var(--green-bg); color: var(--green); }
     .pill-red { background: var(--red-bg); color: var(--red); }
     .pill-new { background: var(--yellow-bg); color: var(--yellow); }
     .pill-buy { background: var(--green); color: #0b0e11; }
-    .pill-sell { background: var(--red); color: #ffffff; }
-    .pill-super-buy { background: linear-gradient(135deg, #0ecb81, #fcd535); color: #0b0e11; }
-    .pill-super-sell { background: linear-gradient(135deg, #f6465d, #ff9f43); color: #ffffff; }
-    .pill-perfect-buy { background: linear-gradient(135deg, #00f5a0, #00d9f5); color: #0b0e11; }
-    .pill-perfect-sell { background: linear-gradient(135deg, #ff4b8b, #a855f7); color: #ffffff; }
-    .coin-card.is-signal-buy { border-color: rgba(14, 203, 129, 0.55); }
-    .coin-card.is-signal-sell { border-color: rgba(246, 70, 93, 0.55); }
-    .coin-card.is-super-buy { border-color: #fcd535; box-shadow: 0 0 0 1px rgba(252, 213, 53, 0.35); }
-    .coin-card.is-super-sell { border-color: #ff9f43; box-shadow: 0 0 0 1px rgba(255, 159, 67, 0.35); }
-    .coin-card.is-perfect-buy { border-color: #00d9f5; box-shadow: 0 0 0 1px rgba(0, 217, 245, 0.45); }
-    .coin-card.is-perfect-sell { border-color: #a855f7; box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.45); }
+    .pill-sell { background: var(--red); color: #fff; }
 
     .coin-meta {
-      font-size: 11px;
+      font-size: 11.5px;
       color: var(--muted);
+      margin-top: 3px;
     }
 
     .coin-right {
@@ -394,6 +356,7 @@
 
     @media (max-width: 480px) {
       .control-row { grid-template-columns: repeat(2, 1fr); }
+      .cond-row { grid-template-columns: repeat(2, 1fr); }
       .action-row { grid-template-columns: 1fr 1fr; }
       .action-row .btn-primary { grid-column: span 2; }
     }
@@ -403,8 +366,8 @@
   <div class="container">
     <header>
       <div class="brand">
-        <h1>바이낸스 MACD 전환 <span class="badge">USDT 선물</span></h1>
-        <div class="sub">15분봉 MACD(2,3,45) 빨강↔초록 0선 교차 실시간 스캐너</div>
+        <h1>바이낸스 선물 스캐너 <span class="badge">USDT 선물</span></h1>
+        <div class="sub">MACD · Stoch · 이평선 각도 및 전고/전저 조건 포착</div>
       </div>
     </header>
 
@@ -430,10 +393,6 @@
             <option value="150" selected>상위 150</option>
           </select>
         </div>
-        <div class="field" id="fieldMacd">
-          <label>MACD 설정</label>
-          <input id="macdParams" type="text" value="2,3,45" />
-        </div>
         <div class="field">
           <label>자동 스캔</label>
           <select id="autoInterval">
@@ -444,17 +403,17 @@
             <option value="900">15분마다</option>
           </select>
         </div>
-        <div class="field" id="fieldMa">
-          <label>이평선</label>
-          <input id="maPeriod" type="number" min="2" max="200" value="20" />
-        </div>
-        <div class="field" id="fieldAngle">
-          <label>각도(°)</label>
-          <input id="superAngle" type="number" min="5" max="85" value="45" />
+        <div class="field" id="fieldMacd">
+          <label>MACD 설정</label>
+          <input id="macdParams" type="text" value="3,5,45" />
         </div>
         <div class="field" id="fieldStochParams">
           <label>Stoch 설정</label>
           <input id="stochParams" type="text" value="5,3,3" />
+        </div>
+        <div class="field" id="fieldMa">
+          <label>이평선 기간</label>
+          <input id="maPeriod" type="number" min="2" max="200" value="5" />
         </div>
         <div class="field" id="fieldOb">
           <label>Stoch 과열(과매수)</label>
@@ -464,14 +423,18 @@
           <label>Stoch 침체(과매도)</label>
           <input id="stochOversold" type="number" min="1" max="50" value="20" />
         </div>
+        <div class="field" id="fieldAngle">
+          <label>목표 각도(° ±15°)</label>
+          <input id="targetAngle" type="number" min="5" max="85" value="45" />
+        </div>
       </div>
 
       <div class="cond-row">
         <button id="condMacdBtn" class="cond-btn active" onclick="toggleCond('macd')">✅ MACD 전환</button>
-        <button id="condMaBtn" class="cond-btn active" onclick="toggleCond('ma')">✅ 이평선</button>
-        <button id="condAngleBtn" class="cond-btn active" onclick="toggleCond('angle')">✅ 각도</button>
-        <button id="condStochBtn" class="cond-btn active" onclick="toggleCond('stoch')">✅ Stoch 과열/침체</button>
+        <button id="condStochBtn" class="cond-btn active" onclick="toggleCond('stoch')">✅ 과열/침체</button>
         <button id="condStochCrossBtn" class="cond-btn active" onclick="toggleCond('stochCross')">✅ Stoch GC/DC</button>
+        <button id="condMaAngleBtn" class="cond-btn active" onclick="toggleCond('maAngle')">✅ 5선 45°</button>
+        <button id="condMaSwingBtn" class="cond-btn active" onclick="toggleCond('maSwing')">✅ 5선 전고/전저</button>
       </div>
 
       <div class="action-row">
@@ -491,15 +454,15 @@
     </div>
 
     <div class="summary-grid">
-      <div class="summary-card active-green" id="cardR2G" onclick="setFilter('r2g')">
+      <div class="summary-card active-green" id="cardBuy" onclick="setFilter('buy')">
         <div class="summary-title">🟢 매수 조건</div>
-        <div class="summary-count c-green" id="countR2G">0</div>
-        <div class="sub" id="sigCountR2G">매수조건충족 0</div>
+        <div class="summary-count c-green" id="countBuy">0</div>
+        <div class="sub" id="sigCountBuy">매수조건충족 0</div>
       </div>
-      <div class="summary-card" id="cardG2R" onclick="setFilter('g2r')">
+      <div class="summary-card" id="cardSell" onclick="setFilter('sell')">
         <div class="summary-title">🔴 매도 조건</div>
-        <div class="summary-count c-red" id="countG2R">0</div>
-        <div class="sub" id="sigCountG2R">매도조건충족 0</div>
+        <div class="summary-count c-red" id="countSell">0</div>
+        <div class="sub" id="sigCountSell">매도조건충족 0</div>
       </div>
     </div>
 
@@ -511,7 +474,7 @@
     </div>
 
     <div id="resultsArea">
-      <div class="empty-box">스캔을 시작하면 0선을 방금 넘은 종목이 여기에 표시됩니다.</div>
+      <div class="empty-box">스캔을 시작하면 조건에 맞는 종목이 여기에 표시됩니다.</div>
     </div>
 
     <div class="ad-slot">
@@ -528,14 +491,14 @@
     ];
 
     let activeBase = API_BASES[0];
-    let currentFilter = "r2g"; // r2g | g2r
+    let currentFilter = "buy"; // buy | sell
     let currentCandleTab = "both"; // both | closed | live
     let signalOnly = false;
     let useMacd = true;
-    let useMa = true;
-    let useAngle = true;
     let useStoch = true;
     let useStochCross = true;
+    let useMaAngle = true;
+    let useMaSwing = true;
     let alertEnabled = false;
     let soundEnabled = true;
     let isScanning = false;
@@ -551,17 +514,18 @@
     let scanData = {
       tClosed: "",
       tLive: "",
-      maPeriod: 20,
-      superAngle: 45,
-      stochOverbought: 80,
-      stochOversold: 20,
-      r2gClosed: [],
-      r2gLive: [],
-      g2rClosed: [],
-      g2rLive: []
+      maPeriod: 5,
+      targetAngle: 45,
+      stochLabel: "5,3,3",
+      activeCondLabel: "",
+      buyClosed: [],
+      buyLive: [],
+      sellClosed: [],
+      sellLive: []
     };
 
-    const SETTINGS_KEY = "macd_scanner_settings_v1";
+    const SETTINGS_KEY = "macd_scanner_settings_v2";
+    const ANGLE_TOLERANCE = 15;
 
     function loadSettings() {
       try {
@@ -570,18 +534,18 @@
         const s = JSON.parse(raw);
         if (s.interval) document.getElementById("interval").value = s.interval;
         if (s.topN) document.getElementById("topN").value = s.topN;
-        if (s.macdParams) document.getElementById("macdParams").value = s.macdParams;
         if (s.autoInterval !== undefined) document.getElementById("autoInterval").value = s.autoInterval;
-        if (s.maPeriod) document.getElementById("maPeriod").value = s.maPeriod;
-        if (s.superAngle) document.getElementById("superAngle").value = s.superAngle;
+        if (s.macdParams) document.getElementById("macdParams").value = s.macdParams;
         if (s.stochParams) document.getElementById("stochParams").value = s.stochParams;
+        if (s.maPeriod) document.getElementById("maPeriod").value = s.maPeriod;
         if (s.stochOverbought) document.getElementById("stochOverbought").value = s.stochOverbought;
         if (s.stochOversold) document.getElementById("stochOversold").value = s.stochOversold;
+        if (s.targetAngle) document.getElementById("targetAngle").value = s.targetAngle;
         if (typeof s.useMacd === "boolean") useMacd = s.useMacd;
-        if (typeof s.useMa === "boolean") useMa = s.useMa;
-        if (typeof s.useAngle === "boolean") useAngle = s.useAngle;
         if (typeof s.useStoch === "boolean") useStoch = s.useStoch;
         if (typeof s.useStochCross === "boolean") useStochCross = s.useStochCross;
+        if (typeof s.useMaAngle === "boolean") useMaAngle = s.useMaAngle;
+        if (typeof s.useMaSwing === "boolean") useMaSwing = s.useMaSwing;
       } catch (e) {}
       syncCondUI();
     }
@@ -591,63 +555,29 @@
         localStorage.setItem(SETTINGS_KEY, JSON.stringify({
           interval: document.getElementById("interval").value,
           topN: document.getElementById("topN").value,
-          macdParams: document.getElementById("macdParams").value,
           autoInterval: document.getElementById("autoInterval").value,
-          maPeriod: document.getElementById("maPeriod").value,
-          superAngle: document.getElementById("superAngle").value,
+          macdParams: document.getElementById("macdParams").value,
           stochParams: document.getElementById("stochParams").value,
+          maPeriod: document.getElementById("maPeriod").value,
           stochOverbought: document.getElementById("stochOverbought").value,
           stochOversold: document.getElementById("stochOversold").value,
+          targetAngle: document.getElementById("targetAngle").value,
           useMacd,
-          useMa,
-          useAngle,
           useStoch,
-          useStochCross
+          useStochCross,
+          useMaAngle,
+          useMaSwing
         }));
       } catch (e) {}
     }
 
-    function syncCondUI() {
-      const macdBtn = document.getElementById("condMacdBtn");
-      const maBtn = document.getElementById("condMaBtn");
-      const angleBtn = document.getElementById("condAngleBtn");
-      const stochBtn = document.getElementById("condStochBtn");
-      const stochCrossBtn = document.getElementById("condStochCrossBtn");
-      macdBtn.classList.toggle("active", useMacd);
-      macdBtn.textContent = useMacd ? "✅ MACD 전환" : "⬜ MACD 끔";
-      maBtn.classList.toggle("active", useMa);
-      maBtn.textContent = useMa ? "✅ 이평선" : "⬜ 이평선 끔";
-      angleBtn.classList.toggle("active", useAngle);
-      angleBtn.textContent = useAngle ? "✅ 각도" : "⬜ 각도 끔";
-      stochBtn.classList.toggle("active", useStoch);
-      stochBtn.textContent = useStoch ? "✅ Stoch 과열/침체" : "⬜ Stoch 과열/침체 끔";
-      stochCrossBtn.classList.toggle("active", useStochCross);
-      stochCrossBtn.textContent = useStochCross ? "✅ Stoch GC/DC" : "⬜ Stoch GC/DC 끔";
-      document.getElementById("fieldMacd").classList.toggle("field-off", !useMacd);
-      document.getElementById("fieldMa").classList.toggle("field-off", !useMa);
-      document.getElementById("fieldAngle").classList.toggle("field-off", !useAngle);
-      document.getElementById("fieldStochParams").classList.toggle("field-off", !useStoch && !useStochCross);
-      document.getElementById("fieldOb").classList.toggle("field-off", !useStoch);
-      document.getElementById("fieldOs").classList.toggle("field-off", !useStoch);
-    }
-
-    function toggleCond(kind) {
-      if (kind === "macd") useMacd = !useMacd;
-      else if (kind === "ma") useMa = !useMa;
-      else if (kind === "angle") useAngle = !useAngle;
-      else if (kind === "stoch") useStoch = !useStoch;
-      else if (kind === "stochCross") useStochCross = !useStochCross;
-      syncCondUI();
-      recomputeFromCache();
-    }
-
     function getMaPeriod() {
       const v = parseInt(document.getElementById("maPeriod").value, 10);
-      return Number.isFinite(v) && v >= 2 && v <= 200 ? v : 20;
+      return Number.isFinite(v) && v >= 2 && v <= 200 ? v : 5;
     }
 
-    function getSuperAngle() {
-      const v = parseFloat(document.getElementById("superAngle").value);
+    function getTargetAngle() {
+      const v = parseFloat(document.getElementById("targetAngle").value);
       return Number.isFinite(v) && v >= 5 && v <= 85 ? v : 45;
     }
 
@@ -658,6 +588,48 @@
         overbought: Number.isFinite(ob) && ob >= 50 && ob <= 99 ? ob : 80,
         oversold: Number.isFinite(os) && os >= 1 && os <= 50 ? os : 20
       };
+    }
+
+    function syncCondUI() {
+      const maP = getMaPeriod();
+      const ang = getTargetAngle();
+      const macdBtn = document.getElementById("condMacdBtn");
+      const stochBtn = document.getElementById("condStochBtn");
+      const crossBtn = document.getElementById("condStochCrossBtn");
+      const angleBtn = document.getElementById("condMaAngleBtn");
+      const swingBtn = document.getElementById("condMaSwingBtn");
+
+      macdBtn.classList.toggle("active", useMacd);
+      macdBtn.textContent = useMacd ? "✅ MACD 전환" : "⬜ MACD 끔";
+
+      stochBtn.classList.toggle("active", useStoch);
+      stochBtn.textContent = useStoch ? "✅ 과열/침체" : "⬜ 과열/침체 끔";
+
+      crossBtn.classList.toggle("active", useStochCross);
+      crossBtn.textContent = useStochCross ? "✅ Stoch GC/DC" : "⬜ GC/DC 끔";
+
+      angleBtn.classList.toggle("active", useMaAngle);
+      angleBtn.textContent = useMaAngle ? `✅ ${maP}선 ${ang}°` : `⬜ ${maP}선 각도 끔`;
+
+      swingBtn.classList.toggle("active", useMaSwing);
+      swingBtn.textContent = useMaSwing ? `✅ ${maP}선 전고/전저` : `⬜ 전고/전저 끔`;
+
+      document.getElementById("fieldMacd").classList.toggle("field-off", !useMacd);
+      document.getElementById("fieldStochParams").classList.toggle("field-off", !useStoch && !useStochCross);
+      document.getElementById("fieldOb").classList.toggle("field-off", !useStoch);
+      document.getElementById("fieldOs").classList.toggle("field-off", !useStoch);
+      document.getElementById("fieldMa").classList.toggle("field-off", !useMaAngle && !useMaSwing);
+      document.getElementById("fieldAngle").classList.toggle("field-off", !useMaAngle);
+    }
+
+    function toggleCond(kind) {
+      if (kind === "macd") useMacd = !useMacd;
+      else if (kind === "stoch") useStoch = !useStoch;
+      else if (kind === "stochCross") useStochCross = !useStochCross;
+      else if (kind === "maAngle") useMaAngle = !useMaAngle;
+      else if (kind === "maSwing") useMaSwing = !useMaSwing;
+      syncCondUI();
+      recomputeFromCache();
     }
 
     function showToast(msg) {
@@ -675,22 +647,22 @@
         const gain = ctx.createGain();
         osc.type = "sine";
         osc.frequency.setValueAtTime(880, ctx.currentTime);
-        osc.frequency.setValueAtTime(1174, ctx.currentTime + 0.09);
-        gain.gain.setValueAtTime(0.12, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+        osc.frequency.exponentialRampToValueAtTime(1174, ctx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start();
-        osc.stop(ctx.currentTime + 0.29);
+        osc.stop(ctx.currentTime + 0.35);
       } catch (e) {}
     }
 
     async function toggleAlert() {
-      if (!("Notification" in window)) {
-        showToast("이 브라우저는 푸시 알림을 지원하지 않아요");
-        return;
-      }
       if (!alertEnabled) {
+        if (!("Notification" in window)) {
+          showToast("이 브라우저는 알림을 지원하지 않습니다");
+          return;
+        }
         const perm = await Notification.requestPermission();
         if (perm !== "granted") {
           showToast("브라우저 알림 권한을 허용해 주세요");
@@ -699,7 +671,7 @@
         alertEnabled = true;
         document.getElementById("alertBtn").textContent = "🔔 알림 켜짐";
         document.getElementById("alertBtn").classList.add("btn-alert-on");
-        showToast("새 전환 종목이 나오면 알림을 보낼게요");
+        showToast("새 조건 충족 종목이 나오면 알림을 보낼게요");
       } else {
         alertEnabled = false;
         document.getElementById("alertBtn").textContent = "🔔 알림 꺼짐";
@@ -730,49 +702,65 @@
       return macd.map((m, i) => m - signal[i]);
     }
 
-    function calcSmaAt(vals, endIdx, period) {
-      if (endIdx + 1 < period) return null;
+    function calcSmaSeries(vals, period) {
+      const res = new Array(vals.length).fill(null);
       let sum = 0;
-      for (let i = endIdx - period + 1; i <= endIdx; i++) {
+      for (let i = 0; i < vals.length; i++) {
         sum += vals[i];
+        if (i >= period) sum -= vals[i - period];
+        if (i >= period - 1) res[i] = sum / period;
       }
-      return sum / period;
+      return res;
     }
 
-    function calcSwingAngles(klines, endIdx, windowSize = 60) {
+    function calcMaSlopeAngle(maArr, endIdx, lookback = 5, windowSize = 60) {
       const startIdx = Math.max(0, endIdx - windowSize + 1);
-      if (endIdx - startIdx < 5) return { angleFromLow: null, angleFromHigh: null };
+      const fromIdx = Math.max(startIdx, endIdx - lookback);
+      if (maArr[endIdx] === null || maArr[fromIdx] === null || endIdx <= fromIdx) return null;
 
-      let maxHigh = -Infinity, highIdx = startIdx;
-      let minLow = Infinity, lowIdx = startIdx;
-
-      for (let i = startIdx; i <= endIdx - 2; i++) {
-        const h = parseFloat(klines[i][2]);
-        const l = parseFloat(klines[i][3]);
-        if (h > maxHigh) { maxHigh = h; highIdx = i; }
-        if (l < minLow) { minLow = l; lowIdx = i; }
+      let maxMa = -Infinity;
+      let minMa = Infinity;
+      for (let i = startIdx; i <= endIdx; i++) {
+        if (maArr[i] === null) continue;
+        if (maArr[i] > maxMa) maxMa = maArr[i];
+        if (maArr[i] < minMa) minMa = maArr[i];
       }
+      const range = maxMa - minMa;
+      if (range <= 0) return 0;
 
-      const fullMax = Math.max(maxHigh, parseFloat(klines[endIdx - 1][2]), parseFloat(klines[endIdx][2]));
-      const fullMin = Math.min(minLow, parseFloat(klines[endIdx - 1][3]), parseFloat(klines[endIdx][3]));
-      const range = fullMax - fullMin;
-      if (range <= 0) return { angleFromLow: 0, angleFromHigh: 0 };
-
-      const closeVal = parseFloat(klines[endIdx][4]);
       const span = Math.max(1, endIdx - startIdx);
-
-      const dxLow = (endIdx - lowIdx) / span;
-      const dyLow = (closeVal - minLow) / range;
-      const angleFromLow = Math.atan2(dyLow, dxLow) * 180 / Math.PI;
-
-      const dxHigh = (endIdx - highIdx) / span;
-      const dyHigh = (closeVal - maxHigh) / range;
-      const angleFromHigh = Math.atan2(dyHigh, dxHigh) * 180 / Math.PI;
-
-      return { angleFromLow, angleFromHigh };
+      const dx = (endIdx - fromIdx) / span;
+      const dy = (maArr[endIdx] - maArr[fromIdx]) / range;
+      return Math.atan2(dy, dx) * 180 / Math.PI;
     }
 
-    function calcStoch533At(klines, endIdx, kPeriod = 5, smoothK = 3, smoothD = 3) {
+    function checkMaPrevSwing(maArr, endIdx, windowSize = 60, recentSkip = 3) {
+      const startIdx = Math.max(0, endIdx - windowSize + 1);
+      const prevEndIdx = endIdx - recentSkip;
+      if (maArr[endIdx] === null || prevEndIdx <= startIdx) {
+        return { prevHigh: null, prevLow: null, notBrokenHigh: false, notBrokenLow: false };
+      }
+
+      let prevHigh = -Infinity;
+      let prevLow = Infinity;
+      for (let i = startIdx; i <= prevEndIdx; i++) {
+        if (maArr[i] === null) continue;
+        if (maArr[i] > prevHigh) prevHigh = maArr[i];
+        if (maArr[i] < prevLow) prevLow = maArr[i];
+      }
+      if (!Number.isFinite(prevHigh) || !Number.isFinite(prevLow)) {
+        return { prevHigh: null, prevLow: null, notBrokenHigh: false, notBrokenLow: false };
+      }
+
+      return {
+        prevHigh,
+        prevLow,
+        notBrokenHigh: maArr[endIdx] <= prevHigh,
+        notBrokenLow: maArr[endIdx] >= prevLow
+      };
+    }
+
+    function calcStochAt(klines, endIdx, kPeriod = 5, smoothK = 3, smoothD = 3) {
       if (endIdx + 1 < kPeriod + smoothK + smoothD) {
         return { k: null, d: null };
       }
@@ -836,20 +824,12 @@
       }
     }
 
-    function parseMacdParams() {
-      const raw = document.getElementById("macdParams").value.split(",").map(x => parseInt(x.trim(), 10));
+    function parseTriplet(id, fallback) {
+      const raw = document.getElementById(id).value.split(",").map(x => parseInt(x.trim(), 10));
       if (raw.length === 3 && raw.every(n => Number.isFinite(n) && n > 0)) {
         return raw;
       }
-      return [2, 3, 45];
-    }
-
-    function parseStochParams() {
-      const raw = document.getElementById("stochParams").value.split(",").map(x => parseInt(x.trim(), 10));
-      if (raw.length === 3 && raw.every(n => Number.isFinite(n) && n > 0)) {
-        return raw;
-      }
-      return [5, 3, 3];
+      return fallback;
     }
 
     function aggregate5mTo10m(klines5m) {
@@ -867,20 +847,7 @@
         if (bucket !== curBucket) {
           if (cur) res.push(cur);
           curBucket = bucket;
-          cur = [
-            bucket,
-            k[1],
-            String(h),
-            String(l),
-            c,
-            String(v),
-            k[6],
-            k[7],
-            k[8],
-            k[9],
-            k[10],
-            k[11]
-          ];
+          cur = [bucket, k[1], String(h), String(l), c, String(v), k[6], k[7], k[8], k[9], k[10], k[11]];
         } else {
           if (h > parseFloat(cur[2])) cur[2] = String(h);
           if (l < parseFloat(cur[3])) cur[3] = String(l);
@@ -910,10 +877,10 @@
 
       const interval = document.getElementById("interval").value;
       const topN = parseInt(document.getElementById("topN").value, 10);
-      const [fast, slow, sig] = parseMacdParams();
-      const [sk, ssk, ssd] = parseStochParams();
+      const [fast, slow, sig] = parseTriplet("macdParams", [3, 5, 45]);
+      const [sk, ssk, ssd] = parseTriplet("stochParams", [5, 3, 3]);
       const maPeriod = getMaPeriod();
-      const superAngle = getSuperAngle();
+      const targetAngle = getTargetAngle();
       const { overbought, oversold } = getStochThresholds();
       saveSettings();
 
@@ -961,14 +928,14 @@
           statusText.textContent = `스캔 중... ${Math.min(i + batch.length, usdtPairs.length)}/${usdtPairs.length}`;
         }
 
-        const newlyFound = computeSignals(fast, slow, sig, sk, ssk, ssd, maPeriod, superAngle, overbought, oversold, true);
+        const newlyFound = computeSignals(fast, slow, sig, sk, ssk, ssd, maPeriod, targetAngle, overbought, oversold, true);
         const now = new Date();
         statusText.textContent = `완료 (${formatTime(now.getTime())} 기준 · 상위 ${usdtPairs.length}개)`;
 
         if (newlyFound.length > 0) {
           playBeep();
           if (alertEnabled && Notification.permission === "granted") {
-            new Notification(`MACD(${fast},${slow},${sig}) 전환 알림`, {
+            new Notification("바이낸스 조건 포착 알림", {
               body: newlyFound.slice(0, 5).join(", ") + (newlyFound.length > 5 ? ` 외 ${newlyFound.length - 5}개` : "")
             });
           }
@@ -986,13 +953,16 @@
       }
     }
 
-    function computeSignals(fast, slow, sig, sk, ssk, ssd, maPeriod, superAngle, stochOverbought, stochOversold, trackNew) {
-      const r2gClosed = [], r2gLive = [], g2rClosed = [], g2rLive = [];
+    function computeSignals(fast, slow, sig, sk, ssk, ssd, maPeriod, targetAngle, stochOverbought, stochOversold, trackNew) {
+      const buyClosed = [], buyLive = [], sellClosed = [], sellLive = [];
       let tClosed = "", tLive = "";
       const newlyFound = [];
       const currentKeys = new Set();
-      const anyCondOn = useMacd || useMa || useAngle || useStoch || useStochCross;
-      const anyOtherOn = useMa || useAngle || useStoch || useStochCross;
+
+      const anyCondOn = useMacd || useStoch || useStochCross || useMaAngle || useMaSwing;
+      const anyOtherOn = useStoch || useStochCross || useMaAngle || useMaSwing;
+      const minAng = Math.max(0, targetAngle - ANGLE_TOLERANCE);
+      const maxAng = Math.min(90, targetAngle + ANGLE_TOLERANCE);
 
       for (const pair of lastUsdtPairs) {
         const sym = pair.symbol;
@@ -1001,17 +971,20 @@
 
         const closes = klines.map(k => parseFloat(k[4]));
         const hist = calcMacdHist(closes, fast, slow, sig);
+        const maArr = calcSmaSeries(closes, maPeriod);
         const n = hist.length;
         const h3 = hist[n - 3], h2 = hist[n - 2], h1 = hist[n - 1];
         const price = closes[n - 1];
-        const closedClose = closes[n - 2];
-        const maClosed = calcSmaAt(closes, n - 2, maPeriod);
-        const maLive = calcSmaAt(closes, n - 1, maPeriod);
-        const angClosed = calcSwingAngles(klines, n - 2, 60);
-        const angLive = calcSwingAngles(klines, n - 1, 60);
-        const stochPrevClosed = calcStoch533At(klines, n - 3, sk, ssk, ssd);
-        const stochClosed = calcStoch533At(klines, n - 2, sk, ssk, ssd);
-        const stochLive = calcStoch533At(klines, n - 1, sk, ssk, ssd);
+
+        const angClosed = calcMaSlopeAngle(maArr, n - 2, 5, 60);
+        const angLive = calcMaSlopeAngle(maArr, n - 1, 5, 60);
+        const swingClosed = checkMaPrevSwing(maArr, n - 2, 60, 3);
+        const swingLive = checkMaPrevSwing(maArr, n - 1, 60, 3);
+
+        const stochPrevClosed = calcStochAt(klines, n - 3, sk, ssk, ssd);
+        const stochClosed = calcStochAt(klines, n - 2, sk, ssk, ssd);
+        const stochLive = calcStochAt(klines, n - 1, sk, ssk, ssd);
+
         const isClosedGC = stochPrevClosed.k !== null && stochPrevClosed.d !== null && stochClosed.k !== null && stochClosed.d !== null && stochPrevClosed.k <= stochPrevClosed.d && stochClosed.k > stochClosed.d;
         const isClosedDC = stochPrevClosed.k !== null && stochPrevClosed.d !== null && stochClosed.k !== null && stochClosed.d !== null && stochPrevClosed.k >= stochPrevClosed.d && stochClosed.k < stochClosed.d;
         const isLiveGC = stochClosed.k !== null && stochClosed.d !== null && stochLive.k !== null && stochLive.d !== null && stochClosed.k <= stochClosed.d && stochLive.k > stochLive.d;
@@ -1031,100 +1004,151 @@
           quoteVol: parseFloat(t.quoteVolume),
           isNew: false,
           signal: null,
-          angle: null,
-          maVal: null,
+          maAngle: null,
+          swingText: "",
           stochK: null,
           stochD: null,
           stochCross: null
         };
 
-        const buyMaOkC = !useMa || (maClosed !== null && closedClose > maClosed);
-        const buyAngOkC = !useAngle || (angClosed.angleFromLow !== null && angClosed.angleFromLow >= superAngle);
-        const buyStOkC = !useStoch || (stochClosed.k !== null && stochClosed.k <= stochOversold);
-        const buyCrOkC = !useStochCross || isClosedGC;
-        const buyMatchedC = anyCondOn && buyMaOkC && buyAngOkC && buyStOkC && buyCrOkC;
+        // 매수 조건 (하락 각도 + 전저점 미이탈 + 침체 + GC + MACD 양전)
+        const buyStochC = !useStoch || (stochClosed.k !== null && stochClosed.k <= stochOversold);
+        const buyCrossC = !useStochCross || isClosedGC;
+        const buyAngleC = !useMaAngle || (angClosed !== null && angClosed <= -minAng && angClosed >= -maxAng);
+        const buySwingC = !useMaSwing || swingClosed.notBrokenLow;
+        const buyMatchedC = anyCondOn && buyStochC && buyCrossC && buyAngleC && buySwingC;
 
-        const buyMaOkL = !useMa || (maLive !== null && price > maLive);
-        const buyAngOkL = !useAngle || (angLive.angleFromLow !== null && angLive.angleFromLow >= superAngle);
-        const buyStOkL = !useStoch || (stochLive.k !== null && stochLive.k <= stochOversold);
-        const buyCrOkL = !useStochCross || isLiveGC;
-        const buyMatchedL = anyCondOn && buyMaOkL && buyAngOkL && buyStOkL && buyCrOkL;
+        const buyStochL = !useStoch || (stochLive.k !== null && stochLive.k <= stochOversold);
+        const buyCrossL = !useStochCross || isLiveGC;
+        const buyAngleL = !useMaAngle || (angLive !== null && angLive <= -minAng && angLive >= -maxAng);
+        const buySwingL = !useMaSwing || swingLive.notBrokenLow;
+        const buyMatchedL = anyCondOn && buyStochL && buyCrossL && buyAngleL && buySwingL;
 
-        const sellMaOkC = !useMa || (maClosed !== null && closedClose < maClosed);
-        const sellAngOkC = !useAngle || (angClosed.angleFromHigh !== null && angClosed.angleFromHigh <= -superAngle);
-        const sellStOkC = !useStoch || (stochClosed.k !== null && stochClosed.k >= stochOverbought);
-        const sellCrOkC = !useStochCross || isClosedDC;
-        const sellMatchedC = anyCondOn && sellMaOkC && sellAngOkC && sellStOkC && sellCrOkC;
+        // 매도 조건 (상승 각도 + 전고점 미돌파 + 과열 + DC + MACD 음전)
+        const sellStochC = !useStoch || (stochClosed.k !== null && stochClosed.k >= stochOverbought);
+        const sellCrossC = !useStochCross || isClosedDC;
+        const sellAngleC = !useMaAngle || (angClosed !== null && angClosed >= minAng && angClosed <= maxAng);
+        const sellSwingC = !useMaSwing || swingClosed.notBrokenHigh;
+        const sellMatchedC = anyCondOn && sellStochC && sellCrossC && sellAngleC && sellSwingC;
 
-        const sellMaOkL = !useMa || (maLive !== null && price < maLive);
-        const sellAngOkL = !useAngle || (angLive.angleFromHigh !== null && angLive.angleFromHigh <= -superAngle);
-        const sellStOkL = !useStoch || (stochLive.k !== null && stochLive.k >= stochOverbought);
-        const sellCrOkL = !useStochCross || isLiveDC;
-        const sellMatchedL = anyCondOn && sellMaOkL && sellAngOkL && sellStOkL && sellCrOkL;
+        const sellStochL = !useStoch || (stochLive.k !== null && stochLive.k >= stochOverbought);
+        const sellCrossL = !useStochCross || isLiveDC;
+        const sellAngleL = !useMaAngle || (angLive !== null && angLive >= minAng && angLive <= maxAng);
+        const sellSwingL = !useMaSwing || swingLive.notBrokenHigh;
+        const sellMatchedL = anyCondOn && sellStochL && sellCrossL && sellAngleL && sellSwingL;
 
         if ((useMacd && h3 <= 0 && h2 > 0) || (!useMacd && anyOtherOn && buyMatchedC)) {
-          const key = `r2g_c_${sym}_${tClosed}`;
+          const key = `buy_c_${sym}_${tClosed}`;
           currentKeys.add(key);
           const isNew = trackNew && prevSeenKeys.size > 0 && !prevSeenKeys.has(key);
-          if (isNew) newlyFound.push(`${baseItem.name} 확정 ${buyMatchedC ? "매수조건충족" : "양전"}`);
-          r2gClosed.push({ ...baseItem, isNew, signal: buyMatchedC ? "buy" : null, angle: angClosed.angleFromLow, maVal: maClosed, stochK: stochClosed.k, stochD: stochClosed.d, stochCross: isClosedGC ? "GC" : isClosedDC ? "DC" : null });
+          if (isNew && buyMatchedC) newlyFound.push(`${baseItem.name} 확정 매수조건충족`);
+          buyClosed.push({
+            ...baseItem,
+            isNew,
+            signal: buyMatchedC ? "buy" : null,
+            maAngle: angClosed,
+            swingText: swingClosed.prevLow ? (swingClosed.notBrokenLow ? "전저지지" : "전저이탈") : "",
+            stochK: stochClosed.k,
+            stochD: stochClosed.d,
+            stochCross: isClosedGC ? "GC" : isClosedDC ? "DC" : null
+          });
         } else if ((useMacd && h2 <= 0 && h1 > 0) || (!useMacd && anyOtherOn && buyMatchedL)) {
-          const key = `r2g_l_${sym}_${tLive}`;
+          const key = `buy_l_${sym}_${tLive}`;
           currentKeys.add(key);
           const isNew = trackNew && prevSeenKeys.size > 0 && !prevSeenKeys.has(key);
-          if (isNew) newlyFound.push(`${baseItem.name} 진행 ${buyMatchedL ? "매수조건충족" : "양전"}`);
-          r2gLive.push({ ...baseItem, isNew, signal: buyMatchedL ? "buy" : null, angle: angLive.angleFromLow, maVal: maLive, stochK: stochLive.k, stochD: stochLive.d, stochCross: isLiveGC ? "GC" : isLiveDC ? "DC" : null });
+          if (isNew && buyMatchedL) newlyFound.push(`${baseItem.name} 진행 매수조건충족`);
+          buyLive.push({
+            ...baseItem,
+            isNew,
+            signal: buyMatchedL ? "buy" : null,
+            maAngle: angLive,
+            swingText: swingLive.prevLow ? (swingLive.notBrokenLow ? "전저지지" : "전저이탈") : "",
+            stochK: stochLive.k,
+            stochD: stochLive.d,
+            stochCross: isLiveGC ? "GC" : isLiveDC ? "DC" : null
+          });
         }
 
         if ((useMacd && h3 >= 0 && h2 < 0) || (!useMacd && anyOtherOn && sellMatchedC)) {
-          const key = `g2r_c_${sym}_${tClosed}`;
+          const key = `sell_c_${sym}_${tClosed}`;
           currentKeys.add(key);
           const isNew = trackNew && prevSeenKeys.size > 0 && !prevSeenKeys.has(key);
-          if (isNew) newlyFound.push(`${baseItem.name} 확정 ${sellMatchedC ? "매도조건충족" : "음전"}`);
-          g2rClosed.push({ ...baseItem, isNew, signal: sellMatchedC ? "sell" : null, angle: angClosed.angleFromHigh, maVal: maClosed, stochK: stochClosed.k, stochD: stochClosed.d, stochCross: isClosedGC ? "GC" : isClosedDC ? "DC" : null });
+          if (isNew && sellMatchedC) newlyFound.push(`${baseItem.name} 확정 매도조건충족`);
+          sellClosed.push({
+            ...baseItem,
+            isNew,
+            signal: sellMatchedC ? "sell" : null,
+            maAngle: angClosed,
+            swingText: swingClosed.prevHigh ? (swingClosed.notBrokenHigh ? "전고저항" : "전고돌파") : "",
+            stochK: stochClosed.k,
+            stochD: stochClosed.d,
+            stochCross: isClosedGC ? "GC" : isClosedDC ? "DC" : null
+          });
         } else if ((useMacd && h2 >= 0 && h1 < 0) || (!useMacd && anyOtherOn && sellMatchedL)) {
-          const key = `g2r_l_${sym}_${tLive}`;
+          const key = `sell_l_${sym}_${tLive}`;
           currentKeys.add(key);
           const isNew = trackNew && prevSeenKeys.size > 0 && !prevSeenKeys.has(key);
-          if (isNew) newlyFound.push(`${baseItem.name} 진행 ${sellMatchedL ? "매도조건충족" : "음전"}`);
-          g2rLive.push({ ...baseItem, isNew, signal: sellMatchedL ? "sell" : null, angle: angLive.angleFromHigh, maVal: maLive, stochK: stochLive.k, stochD: stochLive.d, stochCross: isLiveGC ? "GC" : isLiveDC ? "DC" : null });
+          if (isNew && sellMatchedL) newlyFound.push(`${baseItem.name} 진행 매도조건충족`);
+          sellLive.push({
+            ...baseItem,
+            isNew,
+            signal: sellMatchedL ? "sell" : null,
+            maAngle: angLive,
+            swingText: swingLive.prevHigh ? (swingLive.notBrokenHigh ? "전고저항" : "전고돌파") : "",
+            stochK: stochLive.k,
+            stochD: stochLive.d,
+            stochCross: isLiveGC ? "GC" : isLiveDC ? "DC" : null
+          });
         }
       }
 
       if (trackNew) prevSeenKeys = currentKeys;
       const condParts = [];
       if (useMacd) condParts.push(`MACD(${fast},${slow},${sig})`);
-      if (useMa) condParts.push(`${maPeriod}선`);
-      if (useAngle) condParts.push(`${superAngle}°`);
       if (useStoch) condParts.push(`Stoch ${stochOversold}/${stochOverbought}`);
       if (useStochCross) condParts.push("GC/DC");
+      if (useMaAngle) condParts.push(`${maPeriod}선 ${targetAngle}°±${ANGLE_TOLERANCE}°`);
+      if (useMaSwing) condParts.push(`${maPeriod}선 전고/전저`);
       const activeCondLabel = condParts.length > 0 ? condParts.join("·") : "조건 없음";
-      scanData = { tClosed, tLive, maPeriod, superAngle, stochOverbought, stochOversold, stochLabel: `${sk},${ssk},${ssd}`, activeCondLabel, r2gClosed, r2gLive, g2rClosed, g2rLive };
 
-      const buySigCount = r2gClosed.filter(x => x.signal === "buy").length + r2gLive.filter(x => x.signal === "buy").length;
-      const sellSigCount = g2rClosed.filter(x => x.signal === "sell").length + g2rLive.filter(x => x.signal === "sell").length;
-      document.getElementById("countR2G").textContent = r2gClosed.length + r2gLive.length;
-      document.getElementById("countG2R").textContent = g2rClosed.length + g2rLive.length;
-      document.getElementById("sigCountR2G").textContent = `매수조건충족 ${buySigCount} (${activeCondLabel})`;
-      document.getElementById("sigCountG2R").textContent = `매도조건충족 ${sellSigCount} (${activeCondLabel})`;
+      scanData = {
+        tClosed,
+        tLive,
+        maPeriod,
+        targetAngle,
+        stochLabel: `${sk},${ssk},${ssd}`,
+        activeCondLabel,
+        buyClosed,
+        buyLive,
+        sellClosed,
+        sellLive
+      };
+
+      const buySigCount = buyClosed.filter(x => x.signal === "buy").length + buyLive.filter(x => x.signal === "buy").length;
+      const sellSigCount = sellClosed.filter(x => x.signal === "sell").length + sellLive.filter(x => x.signal === "sell").length;
+      document.getElementById("countBuy").textContent = buyClosed.length + buyLive.length;
+      document.getElementById("countSell").textContent = sellClosed.length + sellLive.length;
+      document.getElementById("sigCountBuy").textContent = `매수조건충족 ${buySigCount} (${activeCondLabel})`;
+      document.getElementById("sigCountSell").textContent = `매도조건충족 ${sellSigCount} (${activeCondLabel})`;
 
       renderResults();
       return newlyFound;
     }
 
     function recomputeFromCache() {
+      syncCondUI();
       saveSettings();
       if (klinesCache.size === 0) return;
-      const [fast, slow, sig] = parseMacdParams();
-      const [sk, ssk, ssd] = parseStochParams();
+      const [fast, slow, sig] = parseTriplet("macdParams", [3, 5, 45]);
+      const [sk, ssk, ssd] = parseTriplet("stochParams", [5, 3, 3]);
       const { overbought, oversold } = getStochThresholds();
-      computeSignals(fast, slow, sig, sk, ssk, ssd, getMaPeriod(), getSuperAngle(), overbought, oversold, false);
+      computeSignals(fast, slow, sig, sk, ssk, ssd, getMaPeriod(), getTargetAngle(), overbought, oversold, false);
     }
 
     function setFilter(f) {
       currentFilter = f;
-      document.getElementById("cardR2G").classList.toggle("active-green", f === "r2g");
-      document.getElementById("cardG2R").classList.toggle("active-red", f === "g2r");
+      document.getElementById("cardBuy").classList.toggle("active-green", f === "buy");
+      document.getElementById("cardSell").classList.toggle("active-red", f === "sell");
       renderResults();
     }
 
@@ -1172,9 +1196,9 @@
             ? "is-signal-sell"
             : "";
         const newBadge = item.isNew ? `<span class="pill pill-new">NEW</span>` : "";
-        const maText = item.maVal ? ` · MA${scanData.maPeriod} $${formatPrice(item.maVal)}` : "";
-        const angText = item.angle !== null ? ` · ${item.angle >= 0 ? "+" : ""}${item.angle.toFixed(0)}°` : "";
-        const stochText = item.stochK !== null ? ` · Stoch(${scanData.stochLabel || "5,3,3"}) ${item.stochK.toFixed(1)}${item.stochD !== null ? `/${item.stochD.toFixed(1)}` : ""}${item.stochCross ? ` (${item.stochCross})` : ""}` : "";
+        const maText = item.maAngle !== null ? ` · MA${scanData.maPeriod} ${item.maAngle >= 0 ? "+" : ""}${item.maAngle.toFixed(0)}°` : "";
+        const swingText = item.swingText ? ` (${item.swingText})` : "";
+        const stochText = item.stochK !== null ? ` · Stoch(${scanData.stochLabel}) ${item.stochK.toFixed(1)}/${item.stochD !== null ? item.stochD.toFixed(1) : "-"}${item.stochCross ? ` ${item.stochCross}` : ""}` : "";
         const tvUrl = `https://www.binance.com/ko/futures/${item.symbol}`;
         return `
           <div class="coin-card ${item.isNew ? "is-new" : ""} ${cardSigCls}">
@@ -1186,7 +1210,7 @@
                 ${newBadge}
               </div>
               <div class="coin-meta">
-                24h <span class="${chgColor}">${chgSign}${item.changePct.toFixed(2)}%</span> · 거래대금 $${formatVol(item.quoteVol)}${maText}${angText}${stochText}
+                24h <span class="${chgColor}">${chgSign}${item.changePct.toFixed(2)}%</span> · 거래대금 $${formatVol(item.quoteVol)}${maText}${swingText}${stochText}
               </div>
             </div>
             <div class="coin-right">
@@ -1203,15 +1227,15 @@
 
     function renderResults() {
       const area = document.getElementById("resultsArea");
-      const isGreen = currentFilter === "r2g";
-      const closedList = isGreen ? scanData.r2gClosed : scanData.g2rClosed;
-      const liveList = isGreen ? scanData.r2gLive : scanData.g2rLive;
+      const isGreen = currentFilter === "buy";
+      const closedList = isGreen ? scanData.buyClosed : scanData.sellClosed;
+      const liveList = isGreen ? scanData.buyLive : scanData.sellLive;
       const closedShown = filterList(closedList).length;
       const liveShown = filterList(liveList).length;
-      const dirLabel = isGreen ? "빨강 → 초록" : "초록 → 빨강";
+      const dirLabel = isGreen ? "매수 방향" : "매도 방향";
 
       if (!scanData.tClosed && !scanData.tLive) {
-        area.innerHTML = `<div class="empty-box">스캔을 시작하면 0선을 방금 넘은 종목이 여기에 표시됩니다.</div>`;
+        area.innerHTML = `<div class="empty-box">스캔을 시작하면 조건에 맞는 종목이 여기에 표시됩니다.</div>`;
         return;
       }
 
@@ -1250,11 +1274,11 @@
     document.getElementById("interval").addEventListener("change", () => { saveSettings(); runScan(false); });
     document.getElementById("topN").addEventListener("change", () => { saveSettings(); runScan(false); });
     document.getElementById("macdParams").addEventListener("change", recomputeFromCache);
-    document.getElementById("maPeriod").addEventListener("change", recomputeFromCache);
-    document.getElementById("superAngle").addEventListener("change", recomputeFromCache);
     document.getElementById("stochParams").addEventListener("change", recomputeFromCache);
+    document.getElementById("maPeriod").addEventListener("change", recomputeFromCache);
     document.getElementById("stochOverbought").addEventListener("change", recomputeFromCache);
     document.getElementById("stochOversold").addEventListener("change", recomputeFromCache);
+    document.getElementById("targetAngle").addEventListener("change", recomputeFromCache);
     window.addEventListener("load", () => { loadSettings(); runScan(false); });
   </script>
 </body>
