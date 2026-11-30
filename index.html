@@ -203,17 +203,19 @@
 
     .tabs {
       display: flex;
+      flex-wrap: wrap;
       gap: 6px;
       margin-bottom: 10px;
     }
     .tab-btn {
-      flex: 1;
-      padding: 8px;
+      flex: 1 1 auto;
+      min-width: 72px;
+      padding: 8px 6px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--muted);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -279,10 +281,14 @@
     .pill-sell { background: var(--red); color: #ffffff; }
     .pill-super-buy { background: linear-gradient(135deg, #0ecb81, #fcd535); color: #0b0e11; }
     .pill-super-sell { background: linear-gradient(135deg, #f6465d, #ff9f43); color: #ffffff; }
+    .pill-perfect-buy { background: linear-gradient(135deg, #00f5a0, #00d9f5); color: #0b0e11; }
+    .pill-perfect-sell { background: linear-gradient(135deg, #ff4b8b, #a855f7); color: #ffffff; }
     .coin-card.is-signal-buy { border-color: rgba(14, 203, 129, 0.55); }
     .coin-card.is-signal-sell { border-color: rgba(246, 70, 93, 0.55); }
     .coin-card.is-super-buy { border-color: #fcd535; box-shadow: 0 0 0 1px rgba(252, 213, 53, 0.35); }
     .coin-card.is-super-sell { border-color: #ff9f43; box-shadow: 0 0 0 1px rgba(255, 159, 67, 0.35); }
+    .coin-card.is-perfect-buy { border-color: #00d9f5; box-shadow: 0 0 0 1px rgba(0, 217, 245, 0.45); }
+    .coin-card.is-perfect-sell { border-color: #a855f7; box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.45); }
 
     .coin-meta {
       font-size: 11px;
@@ -413,6 +419,14 @@
           <label>슈퍼 각도(°)</label>
           <input id="superAngle" type="number" min="5" max="85" value="45" />
         </div>
+        <div class="field">
+          <label>Stoch(5,3,3) 과매수</label>
+          <input id="stochOverbought" type="number" min="50" max="99" value="80" />
+        </div>
+        <div class="field">
+          <label>Stoch(5,3,3) 과매도</label>
+          <input id="stochOversold" type="number" min="1" max="50" value="20" />
+        </div>
       </div>
 
       <div class="action-row">
@@ -450,6 +464,7 @@
       <button class="tab-btn" id="tabLive" onclick="setCandleTab('live')">진행봉만</button>
       <button class="tab-btn" id="tabSignal" onclick="toggleSignalOnly()">🎯 시그널</button>
       <button class="tab-btn" id="tabSuper" onclick="toggleSuperOnly()">🔥 슈퍼만</button>
+      <button class="tab-btn" id="tabPerfect" onclick="togglePerfectOnly()">💎 퍼펙트만</button>
     </div>
 
     <div id="resultsArea">
@@ -474,6 +489,7 @@
     let currentCandleTab = "both"; // both | closed | live
     let signalOnly = false;
     let superOnly = false;
+    let perfectOnly = false;
     let alertEnabled = false;
     let soundEnabled = true;
     let isScanning = false;
@@ -491,6 +507,8 @@
       tLive: "",
       maPeriod: 20,
       superAngle: 45,
+      stochOverbought: 80,
+      stochOversold: 20,
       r2gClosed: [],
       r2gLive: [],
       g2rClosed: [],
@@ -510,6 +528,8 @@
         if (s.autoInterval !== undefined) document.getElementById("autoInterval").value = s.autoInterval;
         if (s.maPeriod) document.getElementById("maPeriod").value = s.maPeriod;
         if (s.superAngle) document.getElementById("superAngle").value = s.superAngle;
+        if (s.stochOverbought) document.getElementById("stochOverbought").value = s.stochOverbought;
+        if (s.stochOversold) document.getElementById("stochOversold").value = s.stochOversold;
       } catch (e) {}
     }
 
@@ -521,7 +541,9 @@
           macdParams: document.getElementById("macdParams").value,
           autoInterval: document.getElementById("autoInterval").value,
           maPeriod: document.getElementById("maPeriod").value,
-          superAngle: document.getElementById("superAngle").value
+          superAngle: document.getElementById("superAngle").value,
+          stochOverbought: document.getElementById("stochOverbought").value,
+          stochOversold: document.getElementById("stochOversold").value
         }));
       } catch (e) {}
     }
@@ -534,6 +556,15 @@
     function getSuperAngle() {
       const v = parseFloat(document.getElementById("superAngle").value);
       return Number.isFinite(v) && v >= 5 && v <= 85 ? v : 45;
+    }
+
+    function getStochThresholds() {
+      const ob = parseFloat(document.getElementById("stochOverbought").value);
+      const os = parseFloat(document.getElementById("stochOversold").value);
+      return {
+        overbought: Number.isFinite(ob) && ob >= 50 && ob <= 99 ? ob : 80,
+        oversold: Number.isFinite(os) && os >= 1 && os <= 50 ? os : 20
+      };
     }
 
     function showToast(msg) {
@@ -648,6 +679,37 @@
       return { angleFromLow, angleFromHigh };
     }
 
+    function calcStoch533At(klines, endIdx, kPeriod = 5, smoothK = 3, smoothD = 3) {
+      if (endIdx + 1 < kPeriod + smoothK + smoothD) {
+        return { k: null, d: null };
+      }
+      const needFrom = Math.max(0, endIdx - (smoothK + smoothD) + 2);
+      const fastK = [];
+      for (let i = needFrom; i <= endIdx; i++) {
+        let hh = -Infinity;
+        let ll = Infinity;
+        for (let j = i - kPeriod + 1; j <= i; j++) {
+          const h = parseFloat(klines[j][2]);
+          const l = parseFloat(klines[j][3]);
+          if (h > hh) hh = h;
+          if (l < ll) ll = l;
+        }
+        const c = parseFloat(klines[i][4]);
+        const rng = hh - ll;
+        fastK.push(rng > 0 ? ((c - ll) / rng) * 100 : 50);
+      }
+      const slowK = [];
+      for (let i = smoothK - 1; i < fastK.length; i++) {
+        let sum = 0;
+        for (let j = i - smoothK + 1; j <= i; j++) sum += fastK[j];
+        slowK.push(sum / smoothK);
+      }
+      if (slowK.length < smoothD) return { k: slowK[slowK.length - 1] ?? null, d: null };
+      let sumD = 0;
+      for (let i = slowK.length - smoothD; i < slowK.length; i++) sumD += slowK[i];
+      return { k: slowK[slowK.length - 1], d: sumD / smoothD };
+    }
+
     function formatTime(ms) {
       const d = new Date(ms);
       const hh = String(d.getHours()).padStart(2, "0");
@@ -709,6 +771,7 @@
       const [fast, slow, sig] = parseMacdParams();
       const maPeriod = getMaPeriod();
       const superAngle = getSuperAngle();
+      const { overbought, oversold } = getStochThresholds();
       saveSettings();
 
       try {
@@ -752,7 +815,7 @@
           statusText.textContent = `스캔 중... ${Math.min(i + batch.length, usdtPairs.length)}/${usdtPairs.length}`;
         }
 
-        const newlyFound = computeSignals(fast, slow, sig, maPeriod, superAngle, true);
+        const newlyFound = computeSignals(fast, slow, sig, maPeriod, superAngle, overbought, oversold, true);
         const now = new Date();
         statusText.textContent = `완료 (${formatTime(now.getTime())} 기준 · 상위 ${usdtPairs.length}개)`;
 
@@ -777,7 +840,7 @@
       }
     }
 
-    function computeSignals(fast, slow, sig, maPeriod, superAngle, trackNew) {
+    function computeSignals(fast, slow, sig, maPeriod, superAngle, stochOverbought, stochOversold, trackNew) {
       const r2gClosed = [], r2gLive = [], g2rClosed = [], g2rLive = [];
       let tClosed = "", tLive = "";
       const newlyFound = [];
@@ -798,6 +861,8 @@
         const maLive = calcSmaAt(closes, n - 1, maPeriod);
         const angClosed = calcSwingAngles(klines, n - 2, 60);
         const angLive = calcSwingAngles(klines, n - 1, 60);
+        const stochClosed = calcStoch533At(klines, n - 2, 5, 3, 3);
+        const stochLive = calcStoch533At(klines, n - 1, 5, 3, 3);
 
         if (!tClosed) {
           tClosed = formatTime(klines[n - 2][0]);
@@ -814,8 +879,10 @@
           isNew: false,
           signal: null,
           isSuper: false,
+          isPerfect: false,
           angle: null,
-          maVal: null
+          maVal: null,
+          stochK: null
         };
 
         if (h3 <= 0 && h2 > 0) {
@@ -823,17 +890,19 @@
           currentKeys.add(key);
           const isBuy = maClosed !== null && closedClose > maClosed;
           const isSuper = isBuy && angClosed.angleFromLow !== null && angClosed.angleFromLow >= superAngle;
+          const isPerfect = isSuper && stochClosed.k !== null && stochClosed.k <= stochOversold;
           const isNew = trackNew && prevSeenKeys.size > 0 && !prevSeenKeys.has(key);
-          if (isNew) newlyFound.push(`${baseItem.name} 확정 ${isSuper ? "슈퍼매수" : isBuy ? "매수시그널" : "양전"}`);
-          r2gClosed.push({ ...baseItem, isNew, signal: isBuy ? "buy" : null, isSuper, angle: angClosed.angleFromLow, maVal: maClosed });
+          if (isNew) newlyFound.push(`${baseItem.name} 확정 ${isPerfect ? "퍼펙트매수" : isSuper ? "슈퍼매수" : isBuy ? "매수시그널" : "양전"}`);
+          r2gClosed.push({ ...baseItem, isNew, signal: isBuy ? "buy" : null, isSuper, isPerfect, angle: angClosed.angleFromLow, maVal: maClosed, stochK: stochClosed.k });
         } else if (h2 <= 0 && h1 > 0) {
           const key = `r2g_l_${sym}_${tLive}`;
           currentKeys.add(key);
           const isBuy = maLive !== null && price > maLive;
           const isSuper = isBuy && angLive.angleFromLow !== null && angLive.angleFromLow >= superAngle;
+          const isPerfect = isSuper && stochLive.k !== null && stochLive.k <= stochOversold;
           const isNew = trackNew && prevSeenKeys.size > 0 && !prevSeenKeys.has(key);
-          if (isNew) newlyFound.push(`${baseItem.name} 진행 ${isSuper ? "슈퍼매수" : isBuy ? "매수시그널" : "양전"}`);
-          r2gLive.push({ ...baseItem, isNew, signal: isBuy ? "buy" : null, isSuper, angle: angLive.angleFromLow, maVal: maLive });
+          if (isNew) newlyFound.push(`${baseItem.name} 진행 ${isPerfect ? "퍼펙트매수" : isSuper ? "슈퍼매수" : isBuy ? "매수시그널" : "양전"}`);
+          r2gLive.push({ ...baseItem, isNew, signal: isBuy ? "buy" : null, isSuper, isPerfect, angle: angLive.angleFromLow, maVal: maLive, stochK: stochLive.k });
         }
 
         if (h3 >= 0 && h2 < 0) {
@@ -841,31 +910,35 @@
           currentKeys.add(key);
           const isSell = maClosed !== null && closedClose < maClosed;
           const isSuper = isSell && angClosed.angleFromHigh !== null && angClosed.angleFromHigh <= -superAngle;
+          const isPerfect = isSuper && stochClosed.k !== null && stochClosed.k >= stochOverbought;
           const isNew = trackNew && prevSeenKeys.size > 0 && !prevSeenKeys.has(key);
-          if (isNew) newlyFound.push(`${baseItem.name} 확정 ${isSuper ? "슈퍼매도" : isSell ? "매도시그널" : "음전"}`);
-          g2rClosed.push({ ...baseItem, isNew, signal: isSell ? "sell" : null, isSuper, angle: angClosed.angleFromHigh, maVal: maClosed });
+          if (isNew) newlyFound.push(`${baseItem.name} 확정 ${isPerfect ? "퍼펙트매도" : isSuper ? "슈퍼매도" : isSell ? "매도시그널" : "음전"}`);
+          g2rClosed.push({ ...baseItem, isNew, signal: isSell ? "sell" : null, isSuper, isPerfect, angle: angClosed.angleFromHigh, maVal: maClosed, stochK: stochClosed.k });
         } else if (h2 >= 0 && h1 < 0) {
           const key = `g2r_l_${sym}_${tLive}`;
           currentKeys.add(key);
           const isSell = maLive !== null && price < maLive;
           const isSuper = isSell && angLive.angleFromHigh !== null && angLive.angleFromHigh <= -superAngle;
+          const isPerfect = isSuper && stochLive.k !== null && stochLive.k >= stochOverbought;
           const isNew = trackNew && prevSeenKeys.size > 0 && !prevSeenKeys.has(key);
-          if (isNew) newlyFound.push(`${baseItem.name} 진행 ${isSuper ? "슈퍼매도" : isSell ? "매도시그널" : "음전"}`);
-          g2rLive.push({ ...baseItem, isNew, signal: isSell ? "sell" : null, isSuper, angle: angLive.angleFromHigh, maVal: maLive });
+          if (isNew) newlyFound.push(`${baseItem.name} 진행 ${isPerfect ? "퍼펙트매도" : isSuper ? "슈퍼매도" : isSell ? "매도시그널" : "음전"}`);
+          g2rLive.push({ ...baseItem, isNew, signal: isSell ? "sell" : null, isSuper, isPerfect, angle: angLive.angleFromHigh, maVal: maLive, stochK: stochLive.k });
         }
       }
 
       if (trackNew) prevSeenKeys = currentKeys;
-      scanData = { tClosed, tLive, maPeriod, superAngle, r2gClosed, r2gLive, g2rClosed, g2rLive };
+      scanData = { tClosed, tLive, maPeriod, superAngle, stochOverbought, stochOversold, r2gClosed, r2gLive, g2rClosed, g2rLive };
 
       const buySigCount = r2gClosed.filter(x => x.signal === "buy").length + r2gLive.filter(x => x.signal === "buy").length;
       const sellSigCount = g2rClosed.filter(x => x.signal === "sell").length + g2rLive.filter(x => x.signal === "sell").length;
       const superBuyCount = r2gClosed.filter(x => x.isSuper).length + r2gLive.filter(x => x.isSuper).length;
       const superSellCount = g2rClosed.filter(x => x.isSuper).length + g2rLive.filter(x => x.isSuper).length;
+      const perfectBuyCount = r2gClosed.filter(x => x.isPerfect).length + r2gLive.filter(x => x.isPerfect).length;
+      const perfectSellCount = g2rClosed.filter(x => x.isPerfect).length + g2rLive.filter(x => x.isPerfect).length;
       document.getElementById("countR2G").textContent = r2gClosed.length + r2gLive.length;
       document.getElementById("countG2R").textContent = g2rClosed.length + g2rLive.length;
-      document.getElementById("sigCountR2G").textContent = `슈퍼매수 ${superBuyCount} · 매수 ${buySigCount} (${maPeriod}선↑)`;
-      document.getElementById("sigCountG2R").textContent = `슈퍼매도 ${superSellCount} · 매도 ${sellSigCount} (${maPeriod}선↓)`;
+      document.getElementById("sigCountR2G").textContent = `💎 퍼펙트 ${perfectBuyCount} · 🔥 슈퍼 ${superBuyCount} · 매수 ${buySigCount} (${maPeriod}선↑)`;
+      document.getElementById("sigCountG2R").textContent = `💎 퍼펙트 ${perfectSellCount} · 🔥 슈퍼 ${superSellCount} · 매도 ${sellSigCount} (${maPeriod}선↓)`;
 
       renderResults();
       return newlyFound;
@@ -875,7 +948,8 @@
       saveSettings();
       if (klinesCache.size === 0) return;
       const [fast, slow, sig] = parseMacdParams();
-      computeSignals(fast, slow, sig, getMaPeriod(), getSuperAngle(), false);
+      const { overbought, oversold } = getStochThresholds();
+      computeSignals(fast, slow, sig, getMaPeriod(), getSuperAngle(), overbought, oversold, false);
     }
 
     function setFilter(f) {
@@ -895,15 +969,26 @@
 
     function toggleSignalOnly() {
       signalOnly = !signalOnly;
-      if (signalOnly) superOnly = false;
+      if (signalOnly) { superOnly = false; perfectOnly = false; }
       document.getElementById("tabSignal").classList.toggle("active", signalOnly);
       document.getElementById("tabSuper").classList.toggle("active", superOnly);
+      document.getElementById("tabPerfect").classList.toggle("active", perfectOnly);
       renderResults();
     }
 
     function toggleSuperOnly() {
       superOnly = !superOnly;
-      if (superOnly) signalOnly = false;
+      if (superOnly) { signalOnly = false; perfectOnly = false; }
+      document.getElementById("tabSuper").classList.toggle("active", superOnly);
+      document.getElementById("tabSignal").classList.toggle("active", signalOnly);
+      document.getElementById("tabPerfect").classList.toggle("active", perfectOnly);
+      renderResults();
+    }
+
+    function togglePerfectOnly() {
+      perfectOnly = !perfectOnly;
+      if (perfectOnly) { signalOnly = false; superOnly = false; }
+      document.getElementById("tabPerfect").classList.toggle("active", perfectOnly);
       document.getElementById("tabSuper").classList.toggle("active", superOnly);
       document.getElementById("tabSignal").classList.toggle("active", signalOnly);
       renderResults();
@@ -914,6 +999,7 @@
     }
 
     function filterList(list) {
+      if (perfectOnly) return list.filter(x => x.isPerfect);
       if (superOnly) return list.filter(x => x.isSuper);
       if (signalOnly) return list.filter(x => x.signal !== null);
       return list;
@@ -921,32 +1007,37 @@
 
     function makeCoinCards(list, isGreen, tagText) {
       const filtered = filterList(list);
-      const score = x => (x.isSuper ? 2 : x.signal ? 1 : 0);
+      const score = x => (x.isPerfect ? 3 : x.isSuper ? 2 : x.signal ? 1 : 0);
       const sorted = [...filtered].sort((a, b) => score(b) - score(a));
       if (sorted.length === 0) {
-        return `<div class="empty-box">${superOnly ? `해당 구간에 ${scanData.superAngle}° 슈퍼 시그널 종목이 없습니다.` : signalOnly ? `해당 구간에 ${scanData.maPeriod}선 조건을 만족한 시그널 종목이 없습니다.` : "해당 구간에 전환된 종목이 없습니다."}</div>`;
+        return `<div class="empty-box">${perfectOnly ? `해당 구간에 퍼펙트 시그널(${scanData.superAngle}° + Stoch ${scanData.stochOversold}↓/${scanData.stochOverbought}↑) 종목이 없습니다.` : superOnly ? `해당 구간에 ${scanData.superAngle}° 슈퍼 시그널 종목이 없습니다.` : signalOnly ? `해당 구간에 ${scanData.maPeriod}선 조건을 만족한 시그널 종목이 없습니다.` : "해당 구간에 전환된 종목이 없습니다."}</div>`;
       }
       return `<div class="coin-list">` + sorted.map(item => {
         const chgColor = item.changePct >= 0 ? "c-green" : "c-red";
         const chgSign = item.changePct >= 0 ? "+" : "";
         const pillCls = isGreen ? "pill-green" : "pill-red";
-        const sigBadge = item.isSuper
-          ? `<span class="pill ${item.signal === "buy" ? "pill-super-buy" : "pill-super-sell"}">🔥 ${item.signal === "buy" ? "슈퍼매수" : "슈퍼매도"}</span>`
-          : item.signal === "buy"
-            ? `<span class="pill pill-buy">매수 시그널</span>`
-            : item.signal === "sell"
-              ? `<span class="pill pill-sell">매도 시그널</span>`
-              : "";
-        const cardSigCls = item.isSuper
-          ? (item.signal === "buy" ? "is-super-buy" : "is-super-sell")
-          : item.signal === "buy"
-            ? "is-signal-buy"
-            : item.signal === "sell"
-              ? "is-signal-sell"
-              : "";
+        const sigBadge = item.isPerfect
+          ? `<span class="pill ${item.signal === "buy" ? "pill-perfect-buy" : "pill-perfect-sell"}">💎 ${item.signal === "buy" ? "퍼펙트매수" : "퍼펙트매도"}</span>`
+          : item.isSuper
+            ? `<span class="pill ${item.signal === "buy" ? "pill-super-buy" : "pill-super-sell"}">🔥 ${item.signal === "buy" ? "슈퍼매수" : "슈퍼매도"}</span>`
+            : item.signal === "buy"
+              ? `<span class="pill pill-buy">매수 시그널</span>`
+              : item.signal === "sell"
+                ? `<span class="pill pill-sell">매도 시그널</span>`
+                : "";
+        const cardSigCls = item.isPerfect
+          ? (item.signal === "buy" ? "is-perfect-buy" : "is-perfect-sell")
+          : item.isSuper
+            ? (item.signal === "buy" ? "is-super-buy" : "is-super-sell")
+            : item.signal === "buy"
+              ? "is-signal-buy"
+              : item.signal === "sell"
+                ? "is-signal-sell"
+                : "";
         const newBadge = item.isNew ? `<span class="pill pill-new">NEW</span>` : "";
         const maText = item.maVal ? ` · MA${scanData.maPeriod} $${formatPrice(item.maVal)}` : "";
         const angText = item.angle !== null ? ` · ${item.angle >= 0 ? "+" : ""}${item.angle.toFixed(0)}°` : "";
+        const stochText = item.stochK !== null ? ` · Stoch ${item.stochK.toFixed(1)}` : "";
         const tvUrl = `https://www.binance.com/ko/futures/${item.symbol}`;
         return `
           <div class="coin-card ${item.isNew ? "is-new" : ""} ${cardSigCls}">
@@ -958,7 +1049,7 @@
                 ${newBadge}
               </div>
               <div class="coin-meta">
-                24h <span class="${chgColor}">${chgSign}${item.changePct.toFixed(2)}%</span> · 거래대금 $${formatVol(item.quoteVol)}${maText}${angText}
+                24h <span class="${chgColor}">${chgSign}${item.changePct.toFixed(2)}%</span> · 거래대금 $${formatVol(item.quoteVol)}${maText}${angText}${stochText}
               </div>
             </div>
             <div class="coin-right">
@@ -1024,6 +1115,8 @@
     document.getElementById("macdParams").addEventListener("change", recomputeFromCache);
     document.getElementById("maPeriod").addEventListener("change", recomputeFromCache);
     document.getElementById("superAngle").addEventListener("change", recomputeFromCache);
+    document.getElementById("stochOverbought").addEventListener("change", recomputeFromCache);
+    document.getElementById("stochOversold").addEventListener("change", recomputeFromCache);
     window.addEventListener("load", () => { loadSettings(); runScan(false); });
   </script>
 </body>
