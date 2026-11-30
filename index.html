@@ -359,6 +359,8 @@
       .cond-row { grid-template-columns: repeat(2, 1fr); }
       .action-row { grid-template-columns: 1fr 1fr; }
       .action-row .btn-primary { grid-column: span 2; }
+      .tabs { display: grid; grid-template-columns: 1fr 1fr; }
+      .tab-btn { padding: 8px 4px; }
     }
   </style>
 </head>
@@ -1154,14 +1156,26 @@
 
     function setCandleTab(t) {
       currentCandleTab = t;
+      signalOnly = false;
       document.getElementById("tabBoth").classList.toggle("active", t === "both");
       document.getElementById("tabClosed").classList.toggle("active", t === "closed");
       document.getElementById("tabLive").classList.toggle("active", t === "live");
+      document.getElementById("tabSignal").classList.remove("active");
       renderResults();
     }
 
     function toggleSignalOnly() {
       signalOnly = !signalOnly;
+      if (signalOnly) {
+        currentCandleTab = "both";
+        document.getElementById("tabBoth").classList.toggle("active", false);
+        document.getElementById("tabClosed").classList.toggle("active", false);
+        document.getElementById("tabLive").classList.toggle("active", false);
+      } else {
+        document.getElementById("tabBoth").classList.toggle("active", currentCandleTab === "both");
+        document.getElementById("tabClosed").classList.toggle("active", currentCandleTab === "closed");
+        document.getElementById("tabLive").classList.toggle("active", currentCandleTab === "live");
+      }
       document.getElementById("tabSignal").classList.toggle("active", signalOnly);
       renderResults();
     }
