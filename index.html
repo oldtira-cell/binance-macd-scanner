@@ -277,8 +277,12 @@
     .pill-new { background: var(--yellow-bg); color: var(--yellow); }
     .pill-buy { background: var(--green); color: #0b0e11; }
     .pill-sell { background: var(--red); color: #ffffff; }
+    .pill-super-buy { background: linear-gradient(135deg, #0ecb81, #fcd535); color: #0b0e11; }
+    .pill-super-sell { background: linear-gradient(135deg, #f6465d, #ff9f43); color: #ffffff; }
     .coin-card.is-signal-buy { border-color: rgba(14, 203, 129, 0.55); }
     .coin-card.is-signal-sell { border-color: rgba(246, 70, 93, 0.55); }
+    .coin-card.is-super-buy { border-color: #fcd535; box-shadow: 0 0 0 1px rgba(252, 213, 53, 0.35); }
+    .coin-card.is-super-sell { border-color: #ff9f43; box-shadow: 0 0 0 1px rgba(255, 159, 67, 0.35); }
 
     .coin-meta {
       font-size: 11px;
@@ -436,7 +440,8 @@
       <button class="tab-btn active" id="tabBoth" onclick="setCandleTab('both')">전체 보기</button>
       <button class="tab-btn" id="tabClosed" onclick="setCandleTab('closed')">확정봉만</button>
       <button class="tab-btn" id="tabLive" onclick="setCandleTab('live')">진행봉만</button>
-      <button class="tab-btn" id="tabSignal" onclick="toggleSignalOnly()">🎯 시그널만</button>
+      <button class="tab-btn" id="tabSignal" onclick="toggleSignalOnly()">🎯 시그널</button>
+      <button class="tab-btn" id="tabSuper" onclick="toggleSuperOnly()">🔥 슈퍼만</button>
     </div>
 
     <div id="resultsArea">
@@ -460,6 +465,7 @@
     let currentFilter = "r2g"; // r2g | g2r
     let currentCandleTab = "both"; // both | closed | live
     let signalOnly = false;
+    let superOnly = false;
     let alertEnabled = false;
     let soundEnabled = true;
     let isScanning = false;
@@ -554,6 +560,39 @@
         sum += vals[i];
       }
       return sum / period;
+    }
+
+    function calcSwingAngles(klines, endIdx, windowSize = 60) {
+      const startIdx = Math.max(0, endIdx - windowSize + 1);
+      if (endIdx - startIdx < 5) return { angleFromLow: null, angleFromHigh: null };
+
+      let maxHigh = -Infinity, highIdx = startIdx;
+      let minLow = Infinity, lowIdx = startIdx;
+
+      for (let i = startIdx; i <= endIdx - 2; i++) {
+        const h = parseFloat(klines[i][2]);
+        const l = parseFloat(klines[i][3]);
+        if (h > maxHigh) { maxHigh = h; highIdx = i; }
+        if (l < minLow) { minLow = l; lowIdx = i; }
+      }
+
+      const fullMax = Math.max(maxHigh, parseFloat(klines[endIdx - 1][2]), parseFloat(klines[endIdx][2]));
+      const fullMin = Math.min(minLow, parseFloat(klines[endIdx - 1][3]), parseFloat(klines[endIdx][3]));
+      const range = fullMax - fullMin;
+      if (range <= 0) return { angleFromLow: 0, angleFromHigh: 0 };
+
+      const closeVal = parseFloat(klines[endIdx][4]);
+      const span = Math.max(1, endIdx - startIdx);
+
+      const dxLow = (endIdx - lowIdx) / span;
+      const dyLow = (closeVal - minLow) / range;
+      const angleFromLow = Math.atan2(dyLow, dxLow) * 180 / Math.PI;
+
+      const dxHigh = (endIdx - highIdx) / span;
+      const dyHigh = (closeVal - maxHigh) / range;
+      const angleFromHigh = Math.atan2(dyHigh, dxHigh) * 180 / Math.PI;
+
+      return { angleFromLow, angleFromHigh };
     }
 
     function formatTime(ms) {
@@ -658,6 +697,8 @@
               const closedClose = closes[n - 2];
               const ma20Closed = calcSmaAt(closes, n - 2, 20);
               const ma20Live = calcSmaAt(closes, n - 1, 20);
+              const angClosed = calcSwingAngles(klines, n - 2, 60);
+              const angLive = calcSwingAngles(klines, n - 1, 60);
 
               if (!tClosed) {
                 tClosed = formatTime(klines[n - 2][0]);
@@ -673,6 +714,8 @@
                 quoteVol: parseFloat(t.quoteVolume),
                 isNew: false,
                 signal: null,
+                isSuper: false,
+                angle: null,
                 ma20: null
               };
 
@@ -680,32 +723,36 @@
                 const key = `r2g_c_${sym}_${tClosed}`;
                 currentKeys.add(key);
                 const isBuy = ma20Closed !== null && closedClose > ma20Closed;
+                const isSuper = isBuy && angClosed.angleFromLow !== null && angClosed.angleFromLow >= 45;
                 const isNew = prevSeenKeys.size > 0 && !prevSeenKeys.has(key);
-                if (isNew) newlyFound.push(`${baseItem.name} 확정 양전${isBuy ? "(매수시그널)" : ""}`);
-                r2gClosed.push({ ...baseItem, isNew, signal: isBuy ? "buy" : null, ma20: ma20Closed });
+                if (isNew) newlyFound.push(`${baseItem.name} 확정 ${isSuper ? "슈퍼매수" : isBuy ? "매수시그널" : "양전"}`);
+                r2gClosed.push({ ...baseItem, isNew, signal: isBuy ? "buy" : null, isSuper, angle: angClosed.angleFromLow, ma20: ma20Closed });
               } else if (h2 <= 0 && h1 > 0) {
                 const key = `r2g_l_${sym}_${tLive}`;
                 currentKeys.add(key);
                 const isBuy = ma20Live !== null && price > ma20Live;
+                const isSuper = isBuy && angLive.angleFromLow !== null && angLive.angleFromLow >= 45;
                 const isNew = prevSeenKeys.size > 0 && !prevSeenKeys.has(key);
-                if (isNew) newlyFound.push(`${baseItem.name} 진행 양전${isBuy ? "(매수시그널)" : ""}`);
-                r2gLive.push({ ...baseItem, isNew, signal: isBuy ? "buy" : null, ma20: ma20Live });
+                if (isNew) newlyFound.push(`${baseItem.name} 진행 ${isSuper ? "슈퍼매수" : isBuy ? "매수시그널" : "양전"}`);
+                r2gLive.push({ ...baseItem, isNew, signal: isBuy ? "buy" : null, isSuper, angle: angLive.angleFromLow, ma20: ma20Live });
               }
 
               if (h3 >= 0 && h2 < 0) {
                 const key = `g2r_c_${sym}_${tClosed}`;
                 currentKeys.add(key);
                 const isSell = ma20Closed !== null && closedClose < ma20Closed;
+                const isSuper = isSell && angClosed.angleFromHigh !== null && angClosed.angleFromHigh <= -45;
                 const isNew = prevSeenKeys.size > 0 && !prevSeenKeys.has(key);
-                if (isNew) newlyFound.push(`${baseItem.name} 확정 음전${isSell ? "(매도시그널)" : ""}`);
-                g2rClosed.push({ ...baseItem, isNew, signal: isSell ? "sell" : null, ma20: ma20Closed });
+                if (isNew) newlyFound.push(`${baseItem.name} 확정 ${isSuper ? "슈퍼매도" : isSell ? "매도시그널" : "음전"}`);
+                g2rClosed.push({ ...baseItem, isNew, signal: isSell ? "sell" : null, isSuper, angle: angClosed.angleFromHigh, ma20: ma20Closed });
               } else if (h2 >= 0 && h1 < 0) {
                 const key = `g2r_l_${sym}_${tLive}`;
                 currentKeys.add(key);
                 const isSell = ma20Live !== null && price < ma20Live;
+                const isSuper = isSell && angLive.angleFromHigh !== null && angLive.angleFromHigh <= -45;
                 const isNew = prevSeenKeys.size > 0 && !prevSeenKeys.has(key);
-                if (isNew) newlyFound.push(`${baseItem.name} 진행 음전${isSell ? "(매도시그널)" : ""}`);
-                g2rLive.push({ ...baseItem, isNew, signal: isSell ? "sell" : null, ma20: ma20Live });
+                if (isNew) newlyFound.push(`${baseItem.name} 진행 ${isSuper ? "슈퍼매도" : isSell ? "매도시그널" : "음전"}`);
+                g2rLive.push({ ...baseItem, isNew, signal: isSell ? "sell" : null, isSuper, angle: angLive.angleFromHigh, ma20: ma20Live });
               }
             } catch (err) {}
           }));
@@ -720,10 +767,12 @@
 
         const buySigCount = r2gClosed.filter(x => x.signal === "buy").length + r2gLive.filter(x => x.signal === "buy").length;
         const sellSigCount = g2rClosed.filter(x => x.signal === "sell").length + g2rLive.filter(x => x.signal === "sell").length;
+        const superBuyCount = r2gClosed.filter(x => x.isSuper).length + r2gLive.filter(x => x.isSuper).length;
+        const superSellCount = g2rClosed.filter(x => x.isSuper).length + g2rLive.filter(x => x.isSuper).length;
         document.getElementById("countR2G").textContent = r2gClosed.length + r2gLive.length;
         document.getElementById("countG2R").textContent = g2rClosed.length + g2rLive.length;
-        document.getElementById("sigCountR2G").textContent = `매수 시그널(20선↑) ${buySigCount}`;
-        document.getElementById("sigCountG2R").textContent = `매도 시그널(20선↓) ${sellSigCount}`;
+        document.getElementById("sigCountR2G").textContent = `슈퍼매수 ${superBuyCount} · 매수 ${buySigCount}`;
+        document.getElementById("sigCountG2R").textContent = `슈퍼매도 ${superSellCount} · 매도 ${sellSigCount}`;
 
         const now = new Date();
         statusText.textContent = `완료 (${formatTime(now.getTime())} 기준 · 상위 ${usdtPairs.length}개)`;
@@ -767,6 +816,16 @@
 
     function toggleSignalOnly() {
       signalOnly = !signalOnly;
+      if (signalOnly) superOnly = false;
+      document.getElementById("tabSignal").classList.toggle("active", signalOnly);
+      document.getElementById("tabSuper").classList.toggle("active", superOnly);
+      renderResults();
+    }
+
+    function toggleSuperOnly() {
+      superOnly = !superOnly;
+      if (superOnly) signalOnly = false;
+      document.getElementById("tabSuper").classList.toggle("active", superOnly);
       document.getElementById("tabSignal").classList.toggle("active", signalOnly);
       renderResults();
     }
@@ -775,28 +834,40 @@
       navigator.clipboard.writeText(sym).then(() => showToast(`${sym} 복사됨`));
     }
 
+    function filterList(list) {
+      if (superOnly) return list.filter(x => x.isSuper);
+      if (signalOnly) return list.filter(x => x.signal !== null);
+      return list;
+    }
+
     function makeCoinCards(list, isGreen, tagText) {
-      const filtered = signalOnly ? list.filter(x => x.signal !== null) : list;
-      const sorted = [...filtered].sort((a, b) => (b.signal ? 1 : 0) - (a.signal ? 1 : 0));
+      const filtered = filterList(list);
+      const score = x => (x.isSuper ? 2 : x.signal ? 1 : 0);
+      const sorted = [...filtered].sort((a, b) => score(b) - score(a));
       if (sorted.length === 0) {
-        return `<div class="empty-box">${signalOnly ? "해당 구간에 20선 조건을 만족한 시그널 종목이 없습니다." : "해당 구간에 전환된 종목이 없습니다."}</div>`;
+        return `<div class="empty-box">${superOnly ? "해당 구간에 45° 슈퍼 시그널 종목이 없습니다." : signalOnly ? "해당 구간에 20선 조건을 만족한 시그널 종목이 없습니다." : "해당 구간에 전환된 종목이 없습니다."}</div>`;
       }
       return `<div class="coin-list">` + sorted.map(item => {
         const chgColor = item.changePct >= 0 ? "c-green" : "c-red";
         const chgSign = item.changePct >= 0 ? "+" : "";
         const pillCls = isGreen ? "pill-green" : "pill-red";
-        const sigBadge = item.signal === "buy"
-          ? `<span class="pill pill-buy">매수 시그널</span>`
-          : item.signal === "sell"
-            ? `<span class="pill pill-sell">매도 시그널</span>`
-            : "";
-        const cardSigCls = item.signal === "buy"
-          ? "is-signal-buy"
-          : item.signal === "sell"
-            ? "is-signal-sell"
-            : "";
+        const sigBadge = item.isSuper
+          ? `<span class="pill ${item.signal === "buy" ? "pill-super-buy" : "pill-super-sell"}">🔥 ${item.signal === "buy" ? "슈퍼매수" : "슈퍼매도"}</span>`
+          : item.signal === "buy"
+            ? `<span class="pill pill-buy">매수 시그널</span>`
+            : item.signal === "sell"
+              ? `<span class="pill pill-sell">매도 시그널</span>`
+              : "";
+        const cardSigCls = item.isSuper
+          ? (item.signal === "buy" ? "is-super-buy" : "is-super-sell")
+          : item.signal === "buy"
+            ? "is-signal-buy"
+            : item.signal === "sell"
+              ? "is-signal-sell"
+              : "";
         const newBadge = item.isNew ? `<span class="pill pill-new">NEW</span>` : "";
         const maText = item.ma20 ? ` · MA20 $${formatPrice(item.ma20)}` : "";
+        const angText = item.angle !== null ? ` · ${item.angle >= 0 ? "+" : ""}${item.angle.toFixed(0)}°` : "";
         const tvUrl = `https://www.binance.com/ko/futures/${item.symbol}`;
         return `
           <div class="coin-card ${item.isNew ? "is-new" : ""} ${cardSigCls}">
@@ -808,7 +879,7 @@
                 ${newBadge}
               </div>
               <div class="coin-meta">
-                24h <span class="${chgColor}">${chgSign}${item.changePct.toFixed(2)}%</span> · 거래대금 $${formatVol(item.quoteVol)}${maText}
+                24h <span class="${chgColor}">${chgSign}${item.changePct.toFixed(2)}%</span> · 거래대금 $${formatVol(item.quoteVol)}${maText}${angText}
               </div>
             </div>
             <div class="coin-right">
@@ -828,6 +899,8 @@
       const isGreen = currentFilter === "r2g";
       const closedList = isGreen ? scanData.r2gClosed : scanData.g2rClosed;
       const liveList = isGreen ? scanData.r2gLive : scanData.g2rLive;
+      const closedShown = filterList(closedList).length;
+      const liveShown = filterList(liveList).length;
       const dirLabel = isGreen ? "빨강 → 초록" : "초록 → 빨강";
 
       if (!scanData.tClosed && !scanData.tLive) {
@@ -837,11 +910,11 @@
 
       let html = "";
       if (currentCandleTab === "both" || currentCandleTab === "closed") {
-        html += `<div class="section-label"><span>✅ 확정봉 (${scanData.tClosed} 마감) · ${dirLabel}</span><span>${closedList.length}종목</span></div>`;
+        html += `<div class="section-label"><span>✅ 확정봉 (${scanData.tClosed} 마감) · ${dirLabel}</span><span>${closedShown}종목</span></div>`;
         html += makeCoinCards(closedList, isGreen, "확정");
       }
       if (currentCandleTab === "both" || currentCandleTab === "live") {
-        html += `<div class="section-label"><span>⏳ 진행봉 (${scanData.tLive} 시작) · 마감 전 변동 가능</span><span>${liveList.length}종목</span></div>`;
+        html += `<div class="section-label"><span>⏳ 진행봉 (${scanData.tLive} 시작) · 마감 전 변동 가능</span><span>${liveShown}종목</span></div>`;
         html += makeCoinCards(liveList, isGreen, "진행중");
       }
       area.innerHTML = html;
