@@ -736,29 +736,46 @@
       return Math.atan2(dy, dx) * 180 / Math.PI;
     }
 
-    function checkMaPrevSwing(maArr, endIdx, windowSize = 60, recentSkip = 3) {
+    function checkMaPrevSwing(maArr, endIdx, windowSize = 80) {
       const startIdx = Math.max(0, endIdx - windowSize + 1);
-      const prevEndIdx = endIdx - recentSkip;
-      if (maArr[endIdx] === null || prevEndIdx <= startIdx) {
+      if (maArr[endIdx] === null || endIdx - startIdx < 5) {
         return { prevHigh: null, prevLow: null, notBrokenHigh: false, notBrokenLow: false };
       }
 
-      let prevHigh = -Infinity;
-      let prevLow = Infinity;
-      for (let i = startIdx; i <= prevEndIdx; i++) {
-        if (maArr[i] === null) continue;
-        if (maArr[i] > prevHigh) prevHigh = maArr[i];
-        if (maArr[i] < prevLow) prevLow = maArr[i];
+      let prevHigh = null;
+      let prevLow = null;
+
+      // 1차: 가장 가까운 좌우 2봉 피벗 고점/저점 탐색
+      for (let i = endIdx - 2; i >= startIdx + 2; i--) {
+        if (maArr[i] === null || maArr[i - 1] === null || maArr[i - 2] === null || maArr[i + 1] === null || maArr[i + 2] === null) continue;
+        if (prevHigh === null && maArr[i] >= maArr[i - 1] && maArr[i] >= maArr[i - 2] && maArr[i] > maArr[i + 1] && maArr[i] >= maArr[i + 2]) {
+          prevHigh = maArr[i];
+        }
+        if (prevLow === null && maArr[i] <= maArr[i - 1] && maArr[i] <= maArr[i - 2] && maArr[i] < maArr[i + 1] && maArr[i] <= maArr[i + 2]) {
+          prevLow = maArr[i];
+        }
+        if (prevHigh !== null && prevLow !== null) break;
       }
-      if (!Number.isFinite(prevHigh) || !Number.isFinite(prevLow)) {
-        return { prevHigh: null, prevLow: null, notBrokenHigh: false, notBrokenLow: false };
+
+      // 2차 폴백: 좌우 1봉 피벗 탐색
+      if (prevHigh === null || prevLow === null) {
+        for (let i = endIdx - 1; i >= startIdx + 1; i--) {
+          if (maArr[i] === null || maArr[i - 1] === null || maArr[i + 1] === null) continue;
+          if (prevHigh === null && maArr[i] >= maArr[i - 1] && maArr[i] > maArr[i + 1]) {
+            prevHigh = maArr[i];
+          }
+          if (prevLow === null && maArr[i] <= maArr[i - 1] && maArr[i] < maArr[i + 1]) {
+            prevLow = maArr[i];
+          }
+          if (prevHigh !== null && prevLow !== null) break;
+        }
       }
 
       return {
         prevHigh,
         prevLow,
-        notBrokenHigh: maArr[endIdx] <= prevHigh,
-        notBrokenLow: maArr[endIdx] >= prevLow
+        notBrokenHigh: prevHigh !== null && maArr[endIdx] <= prevHigh,
+        notBrokenLow: prevLow !== null && maArr[endIdx] >= prevLow
       };
     }
 
@@ -980,8 +997,8 @@
 
         const angClosed = calcMaSlopeAngle(maArr, n - 2, 5, 60);
         const angLive = calcMaSlopeAngle(maArr, n - 1, 5, 60);
-        const swingClosed = checkMaPrevSwing(maArr, n - 2, 60, 3);
-        const swingLive = checkMaPrevSwing(maArr, n - 1, 60, 3);
+        const swingClosed = checkMaPrevSwing(maArr, n - 2, 80);
+        const swingLive = checkMaPrevSwing(maArr, n - 1, 80);
 
         const stochPrevClosed = calcStochAt(klines, n - 3, sk, ssk, ssd);
         const stochClosed = calcStochAt(klines, n - 2, sk, ssk, ssd);
