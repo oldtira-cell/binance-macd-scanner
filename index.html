@@ -142,9 +142,13 @@
 
     .cond-row {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
       margin-bottom: 10px;
+    }
+
+    @media (max-width: 480px) {
+      .cond-row { grid-template-columns: repeat(2, 1fr); }
     }
 
     .cond-btn {
@@ -461,7 +465,8 @@
       <div class="cond-row">
         <button id="condMaBtn" class="cond-btn active" onclick="toggleCond('ma')">✅ 이평선 켜짐</button>
         <button id="condAngleBtn" class="cond-btn active" onclick="toggleCond('angle')">✅ 슈퍼각도 켜짐</button>
-        <button id="condStochBtn" class="cond-btn active" onclick="toggleCond('stoch')">✅ Stoch 켜짐</button>
+        <button id="condStochBtn" class="cond-btn active" onclick="toggleCond('stoch')">✅ Stoch 20/80</button>
+        <button id="condStochCrossBtn" class="cond-btn active" onclick="toggleCond('stochCross')">✅ Stoch GC/DC</button>
       </div>
 
       <div class="action-row">
@@ -528,6 +533,7 @@
     let useMa = true;
     let useAngle = true;
     let useStoch = true;
+    let useStochCross = true;
     let alertEnabled = false;
     let soundEnabled = true;
     let isScanning = false;
@@ -571,6 +577,7 @@
         if (typeof s.useMa === "boolean") useMa = s.useMa;
         if (typeof s.useAngle === "boolean") useAngle = s.useAngle;
         if (typeof s.useStoch === "boolean") useStoch = s.useStoch;
+        if (typeof s.useStochCross === "boolean") useStochCross = s.useStochCross;
       } catch (e) {}
       syncCondUI();
     }
@@ -588,7 +595,8 @@
           stochOversold: document.getElementById("stochOversold").value,
           useMa,
           useAngle,
-          useStoch
+          useStoch,
+          useStochCross
         }));
       } catch (e) {}
     }
@@ -597,12 +605,15 @@
       const maBtn = document.getElementById("condMaBtn");
       const angleBtn = document.getElementById("condAngleBtn");
       const stochBtn = document.getElementById("condStochBtn");
+      const stochCrossBtn = document.getElementById("condStochCrossBtn");
       maBtn.classList.toggle("active", useMa);
       maBtn.textContent = useMa ? "✅ 이평선 켜짐" : "⬜ 이평선 끔";
       angleBtn.classList.toggle("active", useAngle);
       angleBtn.textContent = useAngle ? "✅ 슈퍼각도 켜짐" : "⬜ 슈퍼각도 끔";
       stochBtn.classList.toggle("active", useStoch);
-      stochBtn.textContent = useStoch ? "✅ Stoch 켜짐" : "⬜ Stoch 끔";
+      stochBtn.textContent = useStoch ? "✅ Stoch 20/80" : "⬜ Stoch 20/80 끔";
+      stochCrossBtn.classList.toggle("active", useStochCross);
+      stochCrossBtn.textContent = useStochCross ? "✅ Stoch GC/DC" : "⬜ Stoch 크로스 끔";
       document.getElementById("fieldMa").classList.toggle("field-off", !useMa);
       document.getElementById("fieldAngle").classList.toggle("field-off", !useAngle);
       document.getElementById("fieldOb").classList.toggle("field-off", !useStoch);
@@ -613,6 +624,7 @@
       if (kind === "ma") useMa = !useMa;
       else if (kind === "angle") useAngle = !useAngle;
       else if (kind === "stoch") useStoch = !useStoch;
+      else if (kind === "stochCross") useStochCross = !useStochCross;
       syncCondUI();
       recomputeFromCache();
     }
@@ -974,8 +986,13 @@
         const maLive = calcSmaAt(closes, n - 1, maPeriod);
         const angClosed = calcSwingAngles(klines, n - 2, 60);
         const angLive = calcSwingAngles(klines, n - 1, 60);
+        const stochPrevClosed = calcStoch533At(klines, n - 3, 5, 3, 3);
         const stochClosed = calcStoch533At(klines, n - 2, 5, 3, 3);
         const stochLive = calcStoch533At(klines, n - 1, 5, 3, 3);
+        const isClosedGC = stochPrevClosed.k !== null && stochPrevClosed.d !== null && stochClosed.k !== null && stochClosed.d !== null && stochPrevClosed.k <= stochPrevClosed.d && stochClosed.k > stochClosed.d;
+        const isClosedDC = stochPrevClosed.k !== null && stochPrevClosed.d !== null && stochClosed.k !== null && stochClosed.d !== null && stochPrevClosed.k >= stochPrevClosed.d && stochClosed.k < stochClosed.d;
+        const isLiveGC = stochClosed.k !== null && stochClosed.d !== null && stochLive.k !== null && stochLive.d !== null && stochClosed.k <= stochClosed.d && stochLive.k > stochLive.d;
+        const isLiveDC = stochClosed.k !== null && stochClosed.d !== null && stochLive.k !== null && stochLive.d !== null && stochClosed.k >= stochClosed.d && stochLive.k < stochLive.d;
 
         if (!tClosed) {
           tClosed = formatTime(klines[n - 2][0]);
@@ -995,7 +1012,9 @@
           isPerfect: false,
           angle: null,
           maVal: null,
-          stochK: null
+          stochK: null,
+          stochD: null,
+          stochCross: null
         };
 
         if (h3 <= 0 && h2 > 0) {
@@ -1004,24 +1023,26 @@
           const maOk = !useMa || (maClosed !== null && closedClose > maClosed);
           const angleOk = !useAngle || (angClosed.angleFromLow !== null && angClosed.angleFromLow >= superAngle);
           const stochOk = !useStoch || (stochClosed.k !== null && stochClosed.k <= stochOversold);
+          const stochCrossOk = !useStochCross || isClosedGC;
           const isBuy = useMa && maOk;
           const isSuper = useAngle && maOk && angleOk;
-          const isPerfect = useStoch && maOk && angleOk && stochOk;
+          const isPerfect = (useStoch || useStochCross) && maOk && angleOk && stochOk && stochCrossOk;
           const isNew = trackNew && prevSeenKeys.size > 0 && !prevSeenKeys.has(key);
           if (isNew) newlyFound.push(`${baseItem.name} 확정 ${isPerfect ? "퍼펙트매수" : isSuper ? "슈퍼매수" : isBuy ? "매수시그널" : "양전"}`);
-          r2gClosed.push({ ...baseItem, isNew, signal: isBuy ? "buy" : null, isSuper, isPerfect, angle: angClosed.angleFromLow, maVal: maClosed, stochK: stochClosed.k });
+          r2gClosed.push({ ...baseItem, isNew, signal: isBuy ? "buy" : null, isSuper, isPerfect, angle: angClosed.angleFromLow, maVal: maClosed, stochK: stochClosed.k, stochD: stochClosed.d, stochCross: isClosedGC ? "GC" : isClosedDC ? "DC" : null });
         } else if (h2 <= 0 && h1 > 0) {
           const key = `r2g_l_${sym}_${tLive}`;
           currentKeys.add(key);
           const maOk = !useMa || (maLive !== null && price > maLive);
           const angleOk = !useAngle || (angLive.angleFromLow !== null && angLive.angleFromLow >= superAngle);
           const stochOk = !useStoch || (stochLive.k !== null && stochLive.k <= stochOversold);
+          const stochCrossOk = !useStochCross || isLiveGC;
           const isBuy = useMa && maOk;
           const isSuper = useAngle && maOk && angleOk;
-          const isPerfect = useStoch && maOk && angleOk && stochOk;
+          const isPerfect = (useStoch || useStochCross) && maOk && angleOk && stochOk && stochCrossOk;
           const isNew = trackNew && prevSeenKeys.size > 0 && !prevSeenKeys.has(key);
           if (isNew) newlyFound.push(`${baseItem.name} 진행 ${isPerfect ? "퍼펙트매수" : isSuper ? "슈퍼매수" : isBuy ? "매수시그널" : "양전"}`);
-          r2gLive.push({ ...baseItem, isNew, signal: isBuy ? "buy" : null, isSuper, isPerfect, angle: angLive.angleFromLow, maVal: maLive, stochK: stochLive.k });
+          r2gLive.push({ ...baseItem, isNew, signal: isBuy ? "buy" : null, isSuper, isPerfect, angle: angLive.angleFromLow, maVal: maLive, stochK: stochLive.k, stochD: stochLive.d, stochCross: isLiveGC ? "GC" : isLiveDC ? "DC" : null });
         }
 
         if (h3 >= 0 && h2 < 0) {
@@ -1030,24 +1051,26 @@
           const maOk = !useMa || (maClosed !== null && closedClose < maClosed);
           const angleOk = !useAngle || (angClosed.angleFromHigh !== null && angClosed.angleFromHigh <= -superAngle);
           const stochOk = !useStoch || (stochClosed.k !== null && stochClosed.k >= stochOverbought);
+          const stochCrossOk = !useStochCross || isClosedDC;
           const isSell = useMa && maOk;
           const isSuper = useAngle && maOk && angleOk;
-          const isPerfect = useStoch && maOk && angleOk && stochOk;
+          const isPerfect = (useStoch || useStochCross) && maOk && angleOk && stochOk && stochCrossOk;
           const isNew = trackNew && prevSeenKeys.size > 0 && !prevSeenKeys.has(key);
           if (isNew) newlyFound.push(`${baseItem.name} 확정 ${isPerfect ? "퍼펙트매도" : isSuper ? "슈퍼매도" : isSell ? "매도시그널" : "음전"}`);
-          g2rClosed.push({ ...baseItem, isNew, signal: isSell ? "sell" : null, isSuper, isPerfect, angle: angClosed.angleFromHigh, maVal: maClosed, stochK: stochClosed.k });
+          g2rClosed.push({ ...baseItem, isNew, signal: isSell ? "sell" : null, isSuper, isPerfect, angle: angClosed.angleFromHigh, maVal: maClosed, stochK: stochClosed.k, stochD: stochClosed.d, stochCross: isClosedGC ? "GC" : isClosedDC ? "DC" : null });
         } else if (h2 >= 0 && h1 < 0) {
           const key = `g2r_l_${sym}_${tLive}`;
           currentKeys.add(key);
           const maOk = !useMa || (maLive !== null && price < maLive);
           const angleOk = !useAngle || (angLive.angleFromHigh !== null && angLive.angleFromHigh <= -superAngle);
           const stochOk = !useStoch || (stochLive.k !== null && stochLive.k >= stochOverbought);
+          const stochCrossOk = !useStochCross || isLiveDC;
           const isSell = useMa && maOk;
           const isSuper = useAngle && maOk && angleOk;
-          const isPerfect = useStoch && maOk && angleOk && stochOk;
+          const isPerfect = (useStoch || useStochCross) && maOk && angleOk && stochOk && stochCrossOk;
           const isNew = trackNew && prevSeenKeys.size > 0 && !prevSeenKeys.has(key);
           if (isNew) newlyFound.push(`${baseItem.name} 진행 ${isPerfect ? "퍼펙트매도" : isSuper ? "슈퍼매도" : isSell ? "매도시그널" : "음전"}`);
-          g2rLive.push({ ...baseItem, isNew, signal: isSell ? "sell" : null, isSuper, isPerfect, angle: angLive.angleFromHigh, maVal: maLive, stochK: stochLive.k });
+          g2rLive.push({ ...baseItem, isNew, signal: isSell ? "sell" : null, isSuper, isPerfect, angle: angLive.angleFromHigh, maVal: maLive, stochK: stochLive.k, stochD: stochLive.d, stochCross: isLiveGC ? "GC" : isLiveDC ? "DC" : null });
         }
       }
 
@@ -1162,7 +1185,7 @@
         const newBadge = item.isNew ? `<span class="pill pill-new">NEW</span>` : "";
         const maText = item.maVal ? ` · MA${scanData.maPeriod} $${formatPrice(item.maVal)}` : "";
         const angText = item.angle !== null ? ` · ${item.angle >= 0 ? "+" : ""}${item.angle.toFixed(0)}°` : "";
-        const stochText = item.stochK !== null ? ` · Stoch ${item.stochK.toFixed(1)}` : "";
+        const stochText = item.stochK !== null ? ` · Stoch ${item.stochK.toFixed(1)}${item.stochD !== null ? `/${item.stochD.toFixed(1)}` : ""}${item.stochCross ? ` (${item.stochCross})` : ""}` : "";
         const tvUrl = `https://www.binance.com/ko/futures/${item.symbol}`;
         return `
           <div class="coin-card ${item.isNew ? "is-new" : ""} ${cardSigCls}">
