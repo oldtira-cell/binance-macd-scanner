@@ -382,7 +382,9 @@
         <div class="field">
           <label>타임프레임</label>
           <select id="interval">
+            <option value="3m">3분봉</option>
             <option value="5m">5분봉</option>
+            <option value="10m">10분봉</option>
             <option value="15m" selected>15분봉</option>
             <option value="30m">30분봉</option>
             <option value="1h">1시간봉</option>
@@ -751,6 +753,47 @@
       return [2, 3, 45];
     }
 
+    function aggregate5mTo10m(klines5m) {
+      if (!Array.isArray(klines5m) || klines5m.length === 0) return [];
+      const res = [];
+      let cur = null;
+      let curBucket = -1;
+      for (const k of klines5m) {
+        const openTime = Number(k[0]);
+        const bucket = Math.floor(openTime / 600000) * 600000;
+        const h = parseFloat(k[2]);
+        const l = parseFloat(k[3]);
+        const c = k[4];
+        const v = parseFloat(k[5]);
+        if (bucket !== curBucket) {
+          if (cur) res.push(cur);
+          curBucket = bucket;
+          cur = [
+            bucket,
+            k[1],
+            String(h),
+            String(l),
+            c,
+            String(v),
+            k[6],
+            k[7],
+            k[8],
+            k[9],
+            k[10],
+            k[11]
+          ];
+        } else {
+          if (h > parseFloat(cur[2])) cur[2] = String(h);
+          if (l < parseFloat(cur[3])) cur[3] = String(l);
+          cur[4] = c;
+          cur[5] = String(parseFloat(cur[5]) + v);
+          cur[6] = k[6];
+        }
+      }
+      if (cur) res.push(cur);
+      return res;
+    }
+
     async function runScan(isAuto) {
       if (isScanning) return;
       isScanning = true;
@@ -803,7 +846,10 @@
           await Promise.all(batch.map(async (pair) => {
             const sym = pair.symbol;
             try {
-              const klines = await fetchJson(`/klines?symbol=${sym}&interval=${interval}&limit=250`);
+              const fetchInterval = interval === "10m" ? "5m" : interval;
+              const fetchLimit = interval === "10m" ? 500 : 250;
+              const rawKlines = await fetchJson(`/klines?symbol=${sym}&interval=${fetchInterval}&limit=${fetchLimit}`);
+              const klines = interval === "10m" ? aggregate5mTo10m(rawKlines) : rawKlines;
               if (klines && klines.length >= 150) {
                 klinesCache.set(sym, klines);
               }
