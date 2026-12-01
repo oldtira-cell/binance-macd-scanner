@@ -434,9 +434,13 @@
           <label>목표 각도(° ±15°)</label>
           <input id="targetAngle" type="number" min="5" max="85" value="45" />
         </div>
+        <div class="field" id="fieldAtrPeriod">
+          <label>ATR 기간(봉)</label>
+          <input id="atrPeriod" type="number" min="1" max="100" value="14" onchange="recomputeFromCache()" />
+        </div>
         <div class="field" id="fieldAtr">
-          <label>ATR14 기준(%)</label>
-          <input id="minAtrPct" type="number" min="0.1" max="50" step="0.1" value="1.5" onchange="recomputeFromCache()" />
+          <label>ATR 기준(%)</label>
+          <input id="minAtrPct" type="number" min="0.05" max="50" step="0.05" value="1.5" onchange="recomputeFromCache()" />
         </div>
         <div class="field" id="fieldVol24">
           <label>24h 등락폭(%)</label>
@@ -562,6 +566,7 @@
         if (s.stochOverbought) document.getElementById("stochOverbought").value = s.stochOverbought;
         if (s.stochOversold) document.getElementById("stochOversold").value = s.stochOversold;
         if (s.targetAngle) document.getElementById("targetAngle").value = s.targetAngle;
+        if (s.atrPeriod) document.getElementById("atrPeriod").value = s.atrPeriod;
         if (s.minAtrPct) document.getElementById("minAtrPct").value = s.minAtrPct;
         if (s.minVol24h) document.getElementById("minVol24h").value = s.minVol24h;
         if (typeof s.useMacd === "boolean") useMacd = s.useMacd;
@@ -586,6 +591,7 @@
           stochOverbought: document.getElementById("stochOverbought").value,
           stochOversold: document.getElementById("stochOversold").value,
           targetAngle: document.getElementById("targetAngle").value,
+          atrPeriod: document.getElementById("atrPeriod").value,
           minAtrPct: document.getElementById("minAtrPct").value,
           minVol24h: document.getElementById("minVol24h").value,
           useMacd,
@@ -618,9 +624,11 @@
     }
 
     function getVolThresholds() {
+      const atrP = parseInt(document.getElementById("atrPeriod").value, 10);
       const atr = parseFloat(document.getElementById("minAtrPct").value);
       const vol24 = parseFloat(document.getElementById("minVol24h").value);
       return {
+        atrPeriod: Number.isFinite(atrP) && atrP >= 1 && atrP <= 100 ? atrP : 14,
         minAtrPct: Number.isFinite(atr) && atr > 0 && atr <= 50 ? atr : 1.5,
         minVol24h: Number.isFinite(vol24) && vol24 > 0 && vol24 <= 100 ? vol24 : 8
       };
@@ -1035,7 +1043,7 @@
       const anyCondOn = useMacd || useStoch || useStochCross || useMaAngle || useMaSwing || useVolatility;
       const anyOtherOn = useStoch || useStochCross || useMaAngle || useMaSwing || useVolatility;
       const onlyVolOn = !useMacd && !useStoch && !useStochCross && !useMaAngle && !useMaSwing && useVolatility;
-      const { minAtrPct, minVol24h } = getVolThresholds();
+      const { atrPeriod, minAtrPct, minVol24h } = getVolThresholds();
       const minAng = Math.max(0, targetAngle - ANGLE_TOLERANCE);
       const maxAng = Math.min(90, targetAngle + ANGLE_TOLERANCE);
 
@@ -1075,8 +1083,8 @@
         const high24 = parseFloat(t.highPrice);
         const low24 = parseFloat(t.lowPrice);
         const range24h = low24 > 0 ? ((high24 - low24) / low24) * 100 : Math.abs(chg24h);
-        const atrClosed = calcAtrPct(klines, n - 2, 14);
-        const atrLive = calcAtrPct(klines, n - 1, 14);
+        const atrClosed = calcAtrPct(klines, n - 2, atrPeriod);
+        const atrLive = calcAtrPct(klines, n - 1, atrPeriod);
         const isHighVolC = (atrClosed !== null && atrClosed >= minAtrPct) || Math.abs(chg24h) >= minVol24h || range24h >= minVol24h;
         const isHighVolL = (atrLive !== null && atrLive >= minAtrPct) || Math.abs(chg24h) >= minVol24h || range24h >= minVol24h;
 
@@ -1204,7 +1212,7 @@
       if (useStochCross) condParts.push("GC/DC");
       if (useMaAngle) condParts.push(`${maPeriod}선 ${targetAngle}°±${ANGLE_TOLERANCE}°`);
       if (useMaSwing) condParts.push(`${maPeriod}선 전고/전저`);
-      if (useVolatility) condParts.push(`고변동(ATR${minAtrPct}%/24h${minVol24h}%)`);
+      if (useVolatility) condParts.push(`고변동(ATR${atrPeriod} ${minAtrPct}%/24h ${minVol24h}%)`);
       const activeCondLabel = condParts.length > 0 ? condParts.join("·") : "조건 없음";
 
       scanData = {
@@ -1212,6 +1220,7 @@
         tLive,
         maPeriod,
         targetAngle,
+        atrPeriod,
         stochLabel: `${sk},${ssk},${ssd}`,
         activeCondLabel,
         buyClosed,
@@ -1326,7 +1335,7 @@
               ? "is-high-vol"
               : "";
         const newBadge = item.isNew ? `<span class="pill pill-new">NEW</span>` : "";
-        const atrText = item.atrPct !== null ? ` · ATR14 ${item.atrPct.toFixed(2)}%` : "";
+        const atrText = item.atrPct !== null ? ` · ATR${scanData.atrPeriod || 14} ${item.atrPct.toFixed(2)}%` : "";
         const range24Text = Number.isFinite(item.range24h) ? ` (폭 ${item.range24h.toFixed(1)}%)` : "";
         const maText = item.maAngle !== null ? ` · MA${scanData.maPeriod} ${item.maAngle >= 0 ? "+" : ""}${item.maAngle.toFixed(0)}°` : "";
         const swingText = item.swingText ? ` (${item.swingText})` : "";
