@@ -435,6 +435,10 @@
           <label>목표 각도(° ±15°)</label>
           <input id="targetAngle" type="number" min="5" max="85" value="45" />
         </div>
+        <div class="field" id="fieldAngleHold">
+          <label>각도 유지 봉 수</label>
+          <input id="angleHoldBars" type="number" min="1" max="30" value="1" />
+        </div>
         <div class="field" id="fieldAtrPeriod">
           <label>ATR 기간(봉)</label>
           <input id="atrPeriod" type="number" min="1" max="100" value="14" onchange="recomputeFromCache()" />
@@ -567,6 +571,7 @@
         if (s.stochOverbought) document.getElementById("stochOverbought").value = s.stochOverbought;
         if (s.stochOversold) document.getElementById("stochOversold").value = s.stochOversold;
         if (s.targetAngle) document.getElementById("targetAngle").value = s.targetAngle;
+        if (s.angleHoldBars) document.getElementById("angleHoldBars").value = s.angleHoldBars;
         if (s.atrPeriod) document.getElementById("atrPeriod").value = s.atrPeriod;
         if (s.minAtrPct) document.getElementById("minAtrPct").value = s.minAtrPct;
         if (s.minVol24h) document.getElementById("minVol24h").value = s.minVol24h;
@@ -592,6 +597,7 @@
           stochOverbought: document.getElementById("stochOverbought").value,
           stochOversold: document.getElementById("stochOversold").value,
           targetAngle: document.getElementById("targetAngle").value,
+          angleHoldBars: document.getElementById("angleHoldBars").value,
           atrPeriod: document.getElementById("atrPeriod").value,
           minAtrPct: document.getElementById("minAtrPct").value,
           minVol24h: document.getElementById("minVol24h").value,
@@ -613,6 +619,11 @@
     function getTargetAngle() {
       const v = parseFloat(document.getElementById("targetAngle").value);
       return Number.isFinite(v) && v >= 5 && v <= 85 ? v : 45;
+    }
+
+    function getAngleHoldBars() {
+      const v = parseInt(document.getElementById("angleHoldBars").value, 10);
+      return Number.isFinite(v) && v >= 1 && v <= 30 ? v : 1;
     }
 
     function getStochThresholds() {
@@ -638,6 +649,7 @@
     function syncCondUI() {
       const maP = getMaPeriod();
       const ang = getTargetAngle();
+      const holdBars = getAngleHoldBars();
       const macdBtn = document.getElementById("condMacdBtn");
       const stochBtn = document.getElementById("condStochBtn");
       const crossBtn = document.getElementById("condStochCrossBtn");
@@ -655,7 +667,9 @@
       crossBtn.textContent = useStochCross ? "✅ Stoch GC/DC" : "⬜ GC/DC 끔";
 
       angleBtn.classList.toggle("active", useMaAngle);
-      angleBtn.textContent = useMaAngle ? `✅ ${maP}선 ${ang}°` : `⬜ ${maP}선 각도 끔`;
+      angleBtn.textContent = useMaAngle
+        ? (holdBars > 1 ? `✅ ${maP}선 ${ang}° (${holdBars}봉)` : `✅ ${maP}선 ${ang}°`)
+        : `⬜ ${maP}선 각도 끔`;
 
       swingBtn.classList.toggle("active", useMaSwing);
       swingBtn.textContent = useMaSwing ? `✅ ${maP}선 전고/전저` : `⬜ 전고/전저 끔`;
@@ -669,6 +683,7 @@
       document.getElementById("fieldOs").classList.toggle("field-off", !useStoch);
       document.getElementById("fieldMa").classList.toggle("field-off", !useMaAngle && !useMaSwing);
       document.getElementById("fieldAngle").classList.toggle("field-off", !useMaAngle);
+      document.getElementById("fieldAngleHold").classList.toggle("field-off", !useMaAngle);
     }
 
     function toggleCond(kind) {
@@ -797,6 +812,24 @@
       const dx = (endIdx - fromIdx) / span;
       const dy = (maArr[endIdx] - maArr[fromIdx]) / range;
       return Math.atan2(dy, dx) * 180 / Math.PI;
+    }
+
+    function angleInRange(angle, minAng, maxAng, dir) {
+      if (angle === null || !Number.isFinite(angle)) return false;
+      if (dir === "down") return angle <= -minAng && angle >= -maxAng;
+      return angle >= minAng && angle <= maxAng;
+    }
+
+    // endIdx 봉부터 거슬러 올라가 holdBars개 봉이 연속으로 해당 각도 범위를 유지했는지 검사
+    function checkMaAngleHold(maArr, endIdx, holdBars, dir, minAng, maxAng) {
+      const hold = Math.max(1, holdBars);
+      for (let k = 0; k < hold; k++) {
+        const idx = endIdx - k;
+        if (idx < 0) return false;
+        const a = calcMaSlopeAngle(maArr, idx, 5, 60);
+        if (!angleInRange(a, minAng, maxAng, dir)) return false;
+      }
+      return true;
     }
 
     function checkMaPrevSwing(maArr, endIdx, windowSize = 80) {
@@ -1047,6 +1080,7 @@
       const { atrPeriod, minAtrPct, minVol24h } = getVolThresholds();
       const minAng = Math.max(0, targetAngle - ANGLE_TOLERANCE);
       const maxAng = Math.min(90, targetAngle + ANGLE_TOLERANCE);
+      const holdBars = getAngleHoldBars();
 
       for (const pair of lastUsdtPairs) {
         const sym = pair.symbol;
@@ -1110,14 +1144,14 @@
         // 매수 조건 (하락 각도 + 전저점 미이탈 + 침체 + GC + 고변동 + MACD 양전)
         const buyStochC = !useStoch || (stochClosed.k !== null && stochClosed.k <= stochOversold);
         const buyCrossC = !useStochCross || isClosedGC;
-        const buyAngleC = !useMaAngle || (angClosed !== null && angClosed <= -minAng && angClosed >= -maxAng);
+        const buyAngleC = !useMaAngle || checkMaAngleHold(maArr, n - 2, holdBars, "down", minAng, maxAng);
         const buySwingC = !useMaSwing || swingClosed.notBrokenLow;
         const buyVolC = !useVolatility || (isHighVolC && (!onlyVolOn || chg24h >= 0));
         const buyMatchedC = anyCondOn && buyStochC && buyCrossC && buyAngleC && buySwingC && buyVolC;
 
         const buyStochL = !useStoch || (stochLive.k !== null && stochLive.k <= stochOversold);
         const buyCrossL = !useStochCross || isLiveGC;
-        const buyAngleL = !useMaAngle || (angLive !== null && angLive <= -minAng && angLive >= -maxAng);
+        const buyAngleL = !useMaAngle || checkMaAngleHold(maArr, n - 1, holdBars, "down", minAng, maxAng);
         const buySwingL = !useMaSwing || swingLive.notBrokenLow;
         const buyVolL = !useVolatility || (isHighVolL && (!onlyVolOn || chg24h >= 0));
         const buyMatchedL = anyCondOn && buyStochL && buyCrossL && buyAngleL && buySwingL && buyVolL;
@@ -1125,14 +1159,14 @@
         // 매도 조건 (상승 각도 + 전고점 미돌파 + 과열 + DC + 고변동 + MACD 음전)
         const sellStochC = !useStoch || (stochClosed.k !== null && stochClosed.k >= stochOverbought);
         const sellCrossC = !useStochCross || isClosedDC;
-        const sellAngleC = !useMaAngle || (angClosed !== null && angClosed >= minAng && angClosed <= maxAng);
+        const sellAngleC = !useMaAngle || checkMaAngleHold(maArr, n - 2, holdBars, "up", minAng, maxAng);
         const sellSwingC = !useMaSwing || swingClosed.notBrokenHigh;
         const sellVolC = !useVolatility || (isHighVolC && (!onlyVolOn || chg24h < 0));
         const sellMatchedC = anyCondOn && sellStochC && sellCrossC && sellAngleC && sellSwingC && sellVolC;
 
         const sellStochL = !useStoch || (stochLive.k !== null && stochLive.k >= stochOverbought);
         const sellCrossL = !useStochCross || isLiveDC;
-        const sellAngleL = !useMaAngle || (angLive !== null && angLive >= minAng && angLive <= maxAng);
+        const sellAngleL = !useMaAngle || checkMaAngleHold(maArr, n - 1, holdBars, "up", minAng, maxAng);
         const sellSwingL = !useMaSwing || swingLive.notBrokenHigh;
         const sellVolL = !useVolatility || (isHighVolL && (!onlyVolOn || chg24h < 0));
         const sellMatchedL = anyCondOn && sellStochL && sellCrossL && sellAngleL && sellSwingL && sellVolL;
@@ -1211,7 +1245,7 @@
       if (useMacd) condParts.push(`MACD(${fast},${slow},${sig})`);
       if (useStoch) condParts.push(`Stoch ${stochOversold}/${stochOverbought}`);
       if (useStochCross) condParts.push("GC/DC");
-      if (useMaAngle) condParts.push(`${maPeriod}선 ${targetAngle}°±${ANGLE_TOLERANCE}°`);
+      if (useMaAngle) condParts.push(`${maPeriod}선 ${targetAngle}°±${ANGLE_TOLERANCE}°${holdBars > 1 ? ` ${holdBars}봉유지` : ""}`);
       if (useMaSwing) condParts.push(`${maPeriod}선 전고/전저`);
       if (useVolatility) condParts.push(`고변동(ATR${atrPeriod} ${minAtrPct}%/24h ${minVol24h}%)`);
       const activeCondLabel = condParts.length > 0 ? condParts.join("·") : "조건 없음";
@@ -1221,6 +1255,7 @@
         tLive,
         maPeriod,
         targetAngle,
+        angleHoldBars: holdBars,
         atrPeriod,
         stochLabel: `${sk},${ssk},${ssd}`,
         activeCondLabel,
@@ -1338,7 +1373,7 @@
         const newBadge = item.isNew ? `<span class="pill pill-new">NEW</span>` : "";
         const atrText = item.atrPct !== null ? ` · ATR${scanData.atrPeriod || 14} ${item.atrPct.toFixed(2)}%` : "";
         const range24Text = Number.isFinite(item.range24h) ? ` (폭 ${item.range24h.toFixed(1)}%)` : "";
-        const maText = item.maAngle !== null ? ` · MA${scanData.maPeriod} ${item.maAngle >= 0 ? "+" : ""}${item.maAngle.toFixed(0)}°` : "";
+        const maText = item.maAngle !== null ? ` · MA${scanData.maPeriod} ${item.maAngle >= 0 ? "+" : ""}${item.maAngle.toFixed(0)}°${scanData.angleHoldBars > 1 ? ` (${scanData.angleHoldBars}봉유지)` : ""}` : "";
         const swingText = item.swingText ? ` (${item.swingText})` : "";
         const stochText = item.stochK !== null ? ` · Stoch(${scanData.stochLabel}) ${item.stochK.toFixed(1)}/${item.stochD !== null ? item.stochD.toFixed(1) : "-"}${item.stochCross ? ` ${item.stochCross}` : ""}` : "";
         const tvUrl = `https://www.binance.com/ko/futures/${item.symbol}`;
@@ -1422,6 +1457,7 @@
     document.getElementById("stochOverbought").addEventListener("change", recomputeFromCache);
     document.getElementById("stochOversold").addEventListener("change", recomputeFromCache);
     document.getElementById("targetAngle").addEventListener("change", recomputeFromCache);
+    document.getElementById("angleHoldBars").addEventListener("change", recomputeFromCache);
     window.addEventListener("load", () => { loadSettings(); runScan(false); });
   </script>
 </body>
