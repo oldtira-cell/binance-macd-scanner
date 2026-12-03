@@ -1247,7 +1247,7 @@
             stochD: stochClosed.d,
             stochCross: isClosedGC ? "GC" : isClosedDC ? "DC" : null,
             macdVal: m2,
-            zeroCross: zeroUpC ? "up" : zeroDownC ? "down" : null
+            zeroCross: zeroUpC ? "up" : null
           });
         } else if ((useMacd && h2 <= 0 && h1 > 0) || (useMacdZero && zeroUpL) || (!useMacd && !useMacdZero && anyOtherOn && buyMatchedL)) {
           const key = `buy_l_${sym}_${tLive}`;
@@ -1265,7 +1265,7 @@
             stochD: stochLive.d,
             stochCross: isLiveGC ? "GC" : isLiveDC ? "DC" : null,
             macdVal: m1,
-            zeroCross: zeroUpL ? "up" : zeroDownL ? "down" : null
+            zeroCross: zeroUpL ? "up" : null
           });
         }
 
@@ -1287,7 +1287,7 @@
             stochD: stochClosed.d,
             stochCross: isClosedGC ? "GC" : isClosedDC ? "DC" : null,
             macdVal: m2,
-            zeroCross: zeroDownC ? "down" : zeroUpC ? "up" : null
+            zeroCross: zeroDownC ? "down" : null
           });
         } else if ((useMacd && h2 >= 0 && h1 < 0) || (useMacdZero && zeroDownL) || (!useMacd && !useMacdZero && anyOtherOn && sellMatchedL)) {
           const key = `sell_l_${sym}_${tLive}`;
@@ -1305,7 +1305,7 @@
             stochD: stochLive.d,
             stochCross: isLiveGC ? "GC" : isLiveDC ? "DC" : null,
             macdVal: m1,
-            zeroCross: zeroDownL ? "down" : zeroUpL ? "up" : null
+            zeroCross: zeroDownL ? "down" : null
           });
         }
       }
