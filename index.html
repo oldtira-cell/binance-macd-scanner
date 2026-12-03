@@ -436,8 +436,8 @@
           <input id="targetAngle" type="number" min="5" max="85" value="45" />
         </div>
         <div class="field" id="fieldAngleHold">
-          <label>각도 유지 봉 수</label>
-          <input id="angleHoldBars" type="number" min="1" max="30" value="1" />
+          <label>각도 유지 (봉 이상)</label>
+          <input id="angleHoldBars" type="number" min="1" max="30" value="1" title="N봉 이상 연속으로 5이평선 각도가 목표 범위 안에 있어야 통과" />
         </div>
         <div class="field" id="fieldAtrPeriod">
           <label>ATR 기간(봉)</label>
@@ -668,7 +668,7 @@
 
       angleBtn.classList.toggle("active", useMaAngle);
       angleBtn.textContent = useMaAngle
-        ? (holdBars > 1 ? `✅ ${maP}선 ${ang}° (${holdBars}봉)` : `✅ ${maP}선 ${ang}°`)
+        ? `✅ ${maP}선 ${ang}°(${holdBars}봉↑)`
         : `⬜ ${maP}선 각도 끔`;
 
       swingBtn.classList.toggle("active", useMaSwing);
@@ -821,6 +821,7 @@
     }
 
     // endIdx 봉부터 거슬러 올라가 해당 각도 범위가 연속으로 몇 봉 유지됐는지 센다 (최대 30봉)
+    // 판정은 streak >= holdBars, 즉 '최소 N봉 이상' 유지면 통과 (더 길게 유지 중이어도 통과)
     function calcMaAngleHoldStreak(maArr, endIdx, dir, minAng, maxAng) {
       let cnt = 0;
       for (let idx = endIdx; idx >= 0; idx--) {
@@ -832,10 +833,10 @@
       return cnt;
     }
 
-    // 카드 표시용: 지정 봉 수 대비 실제 유지 봉 수 (예: " (5봉유지 ✓)" / " (2/3봉)")
+    // 카드 표시용: 'N봉 이상' 기준 대비 실제 유지 봉 수 (예: " (5봉↑)" / " (2/3봉)")
     function angleHoldTag(streak, holdBars) {
       if (holdBars <= 1) return "";
-      if (streak >= holdBars) return ` (${streak}봉유지 ✓)`;
+      if (streak >= holdBars) return ` (${streak}봉↑)`;
       if (streak > 0) return ` (${streak}/${holdBars}봉)`;
       return "";
     }
@@ -1262,7 +1263,7 @@
       if (useMacd) condParts.push(`MACD(${fast},${slow},${sig})`);
       if (useStoch) condParts.push(`Stoch ${stochOversold}/${stochOverbought}`);
       if (useStochCross) condParts.push("GC/DC");
-      if (useMaAngle) condParts.push(`${maPeriod}선 ${targetAngle}°±${ANGLE_TOLERANCE}°${holdBars > 1 ? ` ${holdBars}봉유지` : ""}`);
+      if (useMaAngle) condParts.push(`${maPeriod}선 ${targetAngle}°±${ANGLE_TOLERANCE}° ${holdBars}봉↑`);
       if (useMaSwing) condParts.push(`${maPeriod}선 전고/전저`);
       if (useVolatility) condParts.push(`고변동(ATR${atrPeriod} ${minAtrPct}%/24h ${minVol24h}%)`);
       const activeCondLabel = condParts.length > 0 ? condParts.join("·") : "조건 없음";
