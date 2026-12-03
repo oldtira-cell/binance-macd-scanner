@@ -820,16 +820,24 @@
       return angle >= minAng && angle <= maxAng;
     }
 
-    // endIdx 봉부터 거슬러 올라가 holdBars개 봉이 연속으로 해당 각도 범위를 유지했는지 검사
-    function checkMaAngleHold(maArr, endIdx, holdBars, dir, minAng, maxAng) {
-      const hold = Math.max(1, holdBars);
-      for (let k = 0; k < hold; k++) {
-        const idx = endIdx - k;
-        if (idx < 0) return false;
+    // endIdx 봉부터 거슬러 올라가 해당 각도 범위가 연속으로 몇 봉 유지됐는지 센다 (최대 30봉)
+    function calcMaAngleHoldStreak(maArr, endIdx, dir, minAng, maxAng) {
+      let cnt = 0;
+      for (let idx = endIdx; idx >= 0; idx--) {
         const a = calcMaSlopeAngle(maArr, idx, 5, 60);
-        if (!angleInRange(a, minAng, maxAng, dir)) return false;
+        if (!angleInRange(a, minAng, maxAng, dir)) break;
+        cnt++;
+        if (cnt >= 30) break;
       }
-      return true;
+      return cnt;
+    }
+
+    // 카드 표시용: 지정 봉 수 대비 실제 유지 봉 수 (예: " (5봉유지 ✓)" / " (2/3봉)")
+    function angleHoldTag(streak, holdBars) {
+      if (holdBars <= 1) return "";
+      if (streak >= holdBars) return ` (${streak}봉유지 ✓)`;
+      if (streak > 0) return ` (${streak}/${holdBars}봉)`;
+      return "";
     }
 
     function checkMaPrevSwing(maArr, endIdx, windowSize = 80) {
@@ -1096,6 +1104,10 @@
 
         const angClosed = calcMaSlopeAngle(maArr, n - 2, 5, 60);
         const angLive = calcMaSlopeAngle(maArr, n - 1, 5, 60);
+        const streakClosedDown = useMaAngle ? calcMaAngleHoldStreak(maArr, n - 2, "down", minAng, maxAng) : 0;
+        const streakClosedUp = useMaAngle ? calcMaAngleHoldStreak(maArr, n - 2, "up", minAng, maxAng) : 0;
+        const streakLiveDown = useMaAngle ? calcMaAngleHoldStreak(maArr, n - 1, "down", minAng, maxAng) : 0;
+        const streakLiveUp = useMaAngle ? calcMaAngleHoldStreak(maArr, n - 1, "up", minAng, maxAng) : 0;
         const swingClosed = checkMaPrevSwing(maArr, n - 2, 80);
         const swingLive = checkMaPrevSwing(maArr, n - 1, 80);
 
@@ -1135,6 +1147,7 @@
           isNew: false,
           signal: null,
           maAngle: null,
+          holdTag: "",
           swingText: "",
           stochK: null,
           stochD: null,
@@ -1144,14 +1157,14 @@
         // 매수 조건 (하락 각도 + 전저점 미이탈 + 침체 + GC + 고변동 + MACD 양전)
         const buyStochC = !useStoch || (stochClosed.k !== null && stochClosed.k <= stochOversold);
         const buyCrossC = !useStochCross || isClosedGC;
-        const buyAngleC = !useMaAngle || checkMaAngleHold(maArr, n - 2, holdBars, "down", minAng, maxAng);
+        const buyAngleC = !useMaAngle || streakClosedDown >= holdBars;
         const buySwingC = !useMaSwing || swingClosed.notBrokenLow;
         const buyVolC = !useVolatility || (isHighVolC && (!onlyVolOn || chg24h >= 0));
         const buyMatchedC = anyCondOn && buyStochC && buyCrossC && buyAngleC && buySwingC && buyVolC;
 
         const buyStochL = !useStoch || (stochLive.k !== null && stochLive.k <= stochOversold);
         const buyCrossL = !useStochCross || isLiveGC;
-        const buyAngleL = !useMaAngle || checkMaAngleHold(maArr, n - 1, holdBars, "down", minAng, maxAng);
+        const buyAngleL = !useMaAngle || streakLiveDown >= holdBars;
         const buySwingL = !useMaSwing || swingLive.notBrokenLow;
         const buyVolL = !useVolatility || (isHighVolL && (!onlyVolOn || chg24h >= 0));
         const buyMatchedL = anyCondOn && buyStochL && buyCrossL && buyAngleL && buySwingL && buyVolL;
@@ -1159,14 +1172,14 @@
         // 매도 조건 (상승 각도 + 전고점 미돌파 + 과열 + DC + 고변동 + MACD 음전)
         const sellStochC = !useStoch || (stochClosed.k !== null && stochClosed.k >= stochOverbought);
         const sellCrossC = !useStochCross || isClosedDC;
-        const sellAngleC = !useMaAngle || checkMaAngleHold(maArr, n - 2, holdBars, "up", minAng, maxAng);
+        const sellAngleC = !useMaAngle || streakClosedUp >= holdBars;
         const sellSwingC = !useMaSwing || swingClosed.notBrokenHigh;
         const sellVolC = !useVolatility || (isHighVolC && (!onlyVolOn || chg24h < 0));
         const sellMatchedC = anyCondOn && sellStochC && sellCrossC && sellAngleC && sellSwingC && sellVolC;
 
         const sellStochL = !useStoch || (stochLive.k !== null && stochLive.k >= stochOverbought);
         const sellCrossL = !useStochCross || isLiveDC;
-        const sellAngleL = !useMaAngle || checkMaAngleHold(maArr, n - 1, holdBars, "up", minAng, maxAng);
+        const sellAngleL = !useMaAngle || streakLiveUp >= holdBars;
         const sellSwingL = !useMaSwing || swingLive.notBrokenHigh;
         const sellVolL = !useVolatility || (isHighVolL && (!onlyVolOn || chg24h < 0));
         const sellMatchedL = anyCondOn && sellStochL && sellCrossL && sellAngleL && sellSwingL && sellVolL;
@@ -1183,6 +1196,7 @@
             isNew,
             signal: buyMatchedC ? "buy" : null,
             maAngle: angClosed,
+            holdTag: angleHoldTag(streakClosedDown, holdBars),
             swingText: swingClosed.prevLow ? (swingClosed.notBrokenLow ? "전저지지" : "전저이탈") : "",
             stochK: stochClosed.k,
             stochD: stochClosed.d,
@@ -1198,6 +1212,7 @@
             isNew,
             signal: buyMatchedL ? "buy" : null,
             maAngle: angLive,
+            holdTag: angleHoldTag(streakLiveDown, holdBars),
             swingText: swingLive.prevLow ? (swingLive.notBrokenLow ? "전저지지" : "전저이탈") : "",
             stochK: stochLive.k,
             stochD: stochLive.d,
@@ -1217,6 +1232,7 @@
             isNew,
             signal: sellMatchedC ? "sell" : null,
             maAngle: angClosed,
+            holdTag: angleHoldTag(streakClosedUp, holdBars),
             swingText: swingClosed.prevHigh ? (swingClosed.notBrokenHigh ? "전고저항" : "전고돌파") : "",
             stochK: stochClosed.k,
             stochD: stochClosed.d,
@@ -1232,6 +1248,7 @@
             isNew,
             signal: sellMatchedL ? "sell" : null,
             maAngle: angLive,
+            holdTag: angleHoldTag(streakLiveUp, holdBars),
             swingText: swingLive.prevHigh ? (swingLive.notBrokenHigh ? "전고저항" : "전고돌파") : "",
             stochK: stochLive.k,
             stochD: stochLive.d,
@@ -1373,7 +1390,7 @@
         const newBadge = item.isNew ? `<span class="pill pill-new">NEW</span>` : "";
         const atrText = item.atrPct !== null ? ` · ATR${scanData.atrPeriod || 14} ${item.atrPct.toFixed(2)}%` : "";
         const range24Text = Number.isFinite(item.range24h) ? ` (폭 ${item.range24h.toFixed(1)}%)` : "";
-        const maText = item.maAngle !== null ? ` · MA${scanData.maPeriod} ${item.maAngle >= 0 ? "+" : ""}${item.maAngle.toFixed(0)}°${scanData.angleHoldBars > 1 ? ` (${scanData.angleHoldBars}봉유지)` : ""}` : "";
+        const maText = item.maAngle !== null ? ` · MA${scanData.maPeriod} ${item.maAngle >= 0 ? "+" : ""}${item.maAngle.toFixed(0)}°${item.holdTag || ""}` : "";
         const swingText = item.swingText ? ` (${item.swingText})` : "";
         const stochText = item.stochK !== null ? ` · Stoch(${scanData.stochLabel}) ${item.stochK.toFixed(1)}/${item.stochD !== null ? item.stochD.toFixed(1) : "-"}${item.stochCross ? ` ${item.stochCross}` : ""}` : "";
         const tvUrl = `https://www.binance.com/ko/futures/${item.symbol}`;
@@ -1457,7 +1474,11 @@
     document.getElementById("stochOverbought").addEventListener("change", recomputeFromCache);
     document.getElementById("stochOversold").addEventListener("change", recomputeFromCache);
     document.getElementById("targetAngle").addEventListener("change", recomputeFromCache);
-    document.getElementById("angleHoldBars").addEventListener("change", recomputeFromCache);
+    document.getElementById("angleHoldBars").addEventListener("change", () => {
+      const el = document.getElementById("angleHoldBars");
+      el.value = String(getAngleHoldBars());
+      recomputeFromCache();
+    });
     window.addEventListener("load", () => { loadSettings(); runScan(false); });
   </script>
 </body>
