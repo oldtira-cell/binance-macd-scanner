@@ -524,6 +524,14 @@
           <label>이평선 기간</label>
           <input id="maPeriod" type="number" min="2" max="200" value="5" />
         </div>
+        <div class="field" id="fieldMaShort">
+          <label>단기 이평(봉)</label>
+          <input id="maShortPeriod" type="number" min="1" max="200" step="1" value="5" title="이평 골든/데드크로스의 단기선 기간" onchange="recomputeFromCache()" />
+        </div>
+        <div class="field" id="fieldMaLong">
+          <label>장기 이평(봉)</label>
+          <input id="maLongPeriod" type="number" min="2" max="300" step="1" value="20" title="이평 골든/데드크로스의 장기선 기간" onchange="recomputeFromCache()" />
+        </div>
         <div class="field" id="fieldOb">
           <label>Stoch 과열(과매수)</label>
           <input id="stochOverbought" type="number" min="50" max="99" value="80" />
@@ -562,6 +570,7 @@
         <button id="condMaAngleBtn" class="cond-btn active" onclick="toggleCond('maAngle')">✅ 5선 45°</button>
         <button id="condMaSwingBtn" class="cond-btn active" onclick="toggleCond('maSwing')">✅ 5선 전고/전저</button>
         <button id="condVolBtn" class="cond-btn" onclick="toggleCond('vol')">⬜ 고변동 끔</button>
+        <button id="condMaCrossBtn" class="cond-btn" onclick="toggleCond('maCross')">⬜ 이평 GC/DC 끔</button>
       </div>
 
       <div class="action-row">
@@ -683,6 +692,7 @@
     let useStochCross = true;
     let useMaAngle = true;
     let useMaSwing = true;
+    let useMaCross = false;
     let useVolatility = false;
     let alertEnabled = false;
     let soundEnabled = true;
@@ -700,6 +710,9 @@
       tClosed: "",
       tLive: "",
       maPeriod: 5,
+      maShort: 5,
+      maLong: 20,
+      useMaCross: false,
       targetAngle: 45,
       stochLabel: "5,3,3",
       activeCondLabel: "",
@@ -723,6 +736,8 @@
         if (s.macdParams) document.getElementById("macdParams").value = s.macdParams;
         if (s.stochParams) document.getElementById("stochParams").value = s.stochParams;
         if (s.maPeriod) document.getElementById("maPeriod").value = s.maPeriod;
+        if (s.maShortPeriod) document.getElementById("maShortPeriod").value = s.maShortPeriod;
+        if (s.maLongPeriod) document.getElementById("maLongPeriod").value = s.maLongPeriod;
         if (s.stochOverbought) document.getElementById("stochOverbought").value = s.stochOverbought;
         if (s.stochOversold) document.getElementById("stochOversold").value = s.stochOversold;
         if (s.targetAngle) document.getElementById("targetAngle").value = s.targetAngle;
@@ -736,6 +751,7 @@
         if (typeof s.useStochCross === "boolean") useStochCross = s.useStochCross;
         if (typeof s.useMaAngle === "boolean") useMaAngle = s.useMaAngle;
         if (typeof s.useMaSwing === "boolean") useMaSwing = s.useMaSwing;
+        if (typeof s.useMaCross === "boolean") useMaCross = s.useMaCross;
         if (typeof s.useVolatility === "boolean") useVolatility = s.useVolatility;
       } catch (e) {}
       syncCondUI();
@@ -750,6 +766,8 @@
           macdParams: document.getElementById("macdParams").value,
           stochParams: document.getElementById("stochParams").value,
           maPeriod: document.getElementById("maPeriod").value,
+          maShortPeriod: document.getElementById("maShortPeriod").value,
+          maLongPeriod: document.getElementById("maLongPeriod").value,
           stochOverbought: document.getElementById("stochOverbought").value,
           stochOversold: document.getElementById("stochOversold").value,
           targetAngle: document.getElementById("targetAngle").value,
@@ -763,6 +781,7 @@
           useStochCross,
           useMaAngle,
           useMaSwing,
+          useMaCross,
           useVolatility
         }));
       } catch (e) {}
@@ -776,6 +795,20 @@
     function getTargetAngle() {
       const v = parseFloat(document.getElementById("targetAngle").value);
       return Number.isFinite(v) && v >= 5 && v <= 85 ? v : 45;
+    }
+
+    function getMaShortPeriod() {
+      const v = parseInt(document.getElementById("maShortPeriod").value, 10);
+      return Number.isFinite(v) && v >= 1 && v <= 200 ? v : 5;
+    }
+
+    function getMaLongPeriod() {
+      const v = parseInt(document.getElementById("maLongPeriod").value, 10);
+      return Number.isFinite(v) && v >= 2 && v <= 300 ? v : 20;
+    }
+
+    function getMaCrossPeriods() {
+      return { shortP: getMaShortPeriod(), longP: getMaLongPeriod() };
     }
 
     function getAngleHoldBars() {
@@ -815,6 +848,8 @@
       const angleBtn = document.getElementById("condMaAngleBtn");
       const swingBtn = document.getElementById("condMaSwingBtn");
       const volBtn = document.getElementById("condVolBtn");
+      const maCrossBtn = document.getElementById("condMaCrossBtn");
+      const { shortP: maShortP, longP: maLongP } = getMaCrossPeriods();
 
       macdBtn.classList.toggle("active", useMacd);
       macdBtn.textContent = useMacd ? "✅ MACD 전환" : "⬜ MACD 끔";
@@ -839,6 +874,11 @@
       volBtn.classList.toggle("active", useVolatility);
       volBtn.textContent = useVolatility ? "✅ 고변동" : "⬜ 고변동 끔";
 
+      maCrossBtn.classList.toggle("active", useMaCross);
+      maCrossBtn.textContent = useMaCross
+        ? `✅ 이평 GC/DC(${maShortP}/${maLongP})`
+        : "⬜ 이평 GC/DC 끔";
+
       document.getElementById("fieldMacd").classList.toggle("field-off", !useMacd && !useMacdZero);
       document.getElementById("fieldStochParams").classList.toggle("field-off", !useStoch && !useStochCross);
       document.getElementById("fieldOb").classList.toggle("field-off", !useStoch);
@@ -846,6 +886,8 @@
       document.getElementById("fieldMa").classList.toggle("field-off", !useMaAngle && !useMaSwing);
       document.getElementById("fieldAngle").classList.toggle("field-off", !useMaAngle);
       document.getElementById("fieldAngleHold").classList.toggle("field-off", !useMaAngle);
+      document.getElementById("fieldMaShort").classList.toggle("field-off", !useMaCross);
+      document.getElementById("fieldMaLong").classList.toggle("field-off", !useMaCross);
     }
 
     function toggleCond(kind) {
@@ -855,6 +897,7 @@
       else if (kind === "stochCross") useStochCross = !useStochCross;
       else if (kind === "maAngle") useMaAngle = !useMaAngle;
       else if (kind === "maSwing") useMaSwing = !useMaSwing;
+      else if (kind === "maCross") useMaCross = !useMaCross;
       else if (kind === "vol") useVolatility = !useVolatility;
       syncCondUI();
       recomputeFromCache();
@@ -955,6 +998,21 @@
         if (i >= period - 1) res[i] = sum / period;
       }
       return res;
+    }
+
+    // 두 SMA 배열의 endIdx 봉 교차 판정: 'GC'(골든크로스) / 'DC'(데드크로스) / null
+    // 골든: 직전 봉 short <= long 이고 현재 봉 short > long
+    // 데드: 직전 봉 short >= long 이고 현재 봉 short < long
+    function calcMaCross(shortArr, longArr, endIdx) {
+      if (endIdx < 1) return null;
+      const sPrev = shortArr[endIdx - 1];
+      const lPrev = longArr[endIdx - 1];
+      const sCurr = shortArr[endIdx];
+      const lCurr = longArr[endIdx];
+      if (sPrev === null || lPrev === null || sCurr === null || lCurr === null) return null;
+      if (sPrev <= lPrev && sCurr > lCurr) return "GC";
+      if (sPrev >= lPrev && sCurr < lCurr) return "DC";
+      return null;
     }
 
     function calcAtrPct(klines, endIdx, period = 14) {
@@ -1184,6 +1242,7 @@
       const [fast, slow, sig] = parseTriplet("macdParams", [3, 5, 45]);
       const [sk, ssk, ssd] = parseTriplet("stochParams", [5, 3, 3]);
       const maPeriod = getMaPeriod();
+      const { longP: maLongP } = getMaCrossPeriods();
       const targetAngle = getTargetAngle();
       const { overbought, oversold } = getStochThresholds();
       saveSettings();
@@ -1218,7 +1277,9 @@
             const sym = pair.symbol;
             try {
               const fetchInterval = interval === "10m" ? "5m" : interval;
-              const fetchLimit = interval === "10m" ? 500 : 250;
+              // 장기 이평 기간이 길면 그만큼 봉을 더 받아온다 (바이낸스 최대 1500봉)
+              const needBars = Math.min(1500, Math.max(250, maLongP + 120));
+              const fetchLimit = interval === "10m" ? Math.min(1500, needBars * 2) : needBars;
               const rawKlines = await fetchJson(`/klines?symbol=${sym}&interval=${fetchInterval}&limit=${fetchLimit}`);
               const klines = interval === "10m" ? aggregate5mTo10m(rawKlines) : rawKlines;
               if (klines && klines.length >= 150) {
@@ -1263,13 +1324,14 @@
       const newlyFound = [];
       const currentKeys = new Set();
 
-      const anyCondOn = useMacd || useMacdZero || useStoch || useStochCross || useMaAngle || useMaSwing || useVolatility;
-      const anyOtherOn = useMacdZero || useStoch || useStochCross || useMaAngle || useMaSwing || useVolatility;
-      const onlyVolOn = !useMacd && !useMacdZero && !useStoch && !useStochCross && !useMaAngle && !useMaSwing && useVolatility;
+      const anyCondOn = useMacd || useMacdZero || useStoch || useStochCross || useMaAngle || useMaSwing || useMaCross || useVolatility;
+      const anyOtherOn = useMacdZero || useStoch || useStochCross || useMaAngle || useMaSwing || useMaCross || useVolatility;
+      const onlyVolOn = !useMacd && !useMacdZero && !useStoch && !useStochCross && !useMaAngle && !useMaSwing && !useMaCross && useVolatility;
       const { atrPeriod, minAtrPct, minVol24h } = getVolThresholds();
       const minAng = Math.max(0, targetAngle - ANGLE_TOLERANCE);
       const maxAng = Math.min(90, targetAngle + ANGLE_TOLERANCE);
       const holdBars = getAngleHoldBars();
+      const { shortP: maShortP, longP: maLongP } = getMaCrossPeriods();
 
       for (const pair of lastUsdtPairs) {
         const sym = pair.symbol;
@@ -1281,6 +1343,8 @@
         const hist = macdData.hist;
         const macdLine = macdData.macd;
         const maArr = calcSmaSeries(closes, maPeriod);
+        const shortMaArr = calcSmaSeries(closes, maShortP);
+        const longMaArr = calcSmaSeries(closes, maLongP);
         const n = hist.length;
         const h3 = hist[n - 3], h2 = hist[n - 2], h1 = hist[n - 1];
         const m3 = macdLine[n - 3], m2 = macdLine[n - 2], m1 = macdLine[n - 1];
@@ -1305,6 +1369,10 @@
         const streakLiveUp = useMaAngle ? calcMaAngleHoldStreak(maArr, n - 1, "up", minAng, maxAng) : 0;
         const swingClosed = checkMaPrevSwing(maArr, n - 2, 80);
         const swingLive = checkMaPrevSwing(maArr, n - 1, 80);
+
+        // 이평 골든/데드크로스: 확정봉은 n-3→n-2, 진행봉은 n-2→n-1
+        const crossClosed = calcMaCross(shortMaArr, longMaArr, n - 2);
+        const crossLive = calcMaCross(shortMaArr, longMaArr, n - 1);
 
         const stochPrevClosed = calcStochAt(klines, n - 3, sk, ssk, ssd);
         const stochClosed = calcStochAt(klines, n - 2, sk, ssk, ssd);
@@ -1348,7 +1416,8 @@
           stochD: null,
           stochCross: null,
           macdVal: null,
-          zeroCross: null
+          zeroCross: null,
+          maCross: null
         };
 
         // 매수 조건 (하락 각도 + 전저점 미이탈 + 침체 + GC + 고변동 + MACD 양전)
@@ -1356,30 +1425,34 @@
         const buyCrossC = !useStochCross || isClosedGC;
         const buyAngleC = !useMaAngle || streakClosedDown >= holdBars;
         const buySwingC = !useMaSwing || swingClosed.notBrokenLow;
+        const buyMaCrossC = !useMaCross || crossClosed === "GC";
         const buyVolC = !useVolatility || (isHighVolC && (!onlyVolOn || chg24h >= 0));
-        const buyMatchedC = anyCondOn && buyStochC && buyCrossC && buyAngleC && buySwingC && buyVolC && buyZeroC;
+        const buyMatchedC = anyCondOn && buyStochC && buyCrossC && buyAngleC && buySwingC && buyMaCrossC && buyVolC && buyZeroC;
 
         const buyStochL = !useStoch || (stochLive.k !== null && stochLive.k <= stochOversold);
         const buyCrossL = !useStochCross || isLiveGC;
         const buyAngleL = !useMaAngle || streakLiveDown >= holdBars;
         const buySwingL = !useMaSwing || swingLive.notBrokenLow;
+        const buyMaCrossL = !useMaCross || crossLive === "GC";
         const buyVolL = !useVolatility || (isHighVolL && (!onlyVolOn || chg24h >= 0));
-        const buyMatchedL = anyCondOn && buyStochL && buyCrossL && buyAngleL && buySwingL && buyVolL && buyZeroL;
+        const buyMatchedL = anyCondOn && buyStochL && buyCrossL && buyAngleL && buySwingL && buyMaCrossL && buyVolL && buyZeroL;
 
         // 매도 조건 (상승 각도 + 전고점 미돌파 + 과열 + DC + 고변동 + MACD 음전)
         const sellStochC = !useStoch || (stochClosed.k !== null && stochClosed.k >= stochOverbought);
         const sellCrossC = !useStochCross || isClosedDC;
         const sellAngleC = !useMaAngle || streakClosedUp >= holdBars;
         const sellSwingC = !useMaSwing || swingClosed.notBrokenHigh;
+        const sellMaCrossC = !useMaCross || crossClosed === "DC";
         const sellVolC = !useVolatility || (isHighVolC && (!onlyVolOn || chg24h < 0));
-        const sellMatchedC = anyCondOn && sellStochC && sellCrossC && sellAngleC && sellSwingC && sellVolC && sellZeroC;
+        const sellMatchedC = anyCondOn && sellStochC && sellCrossC && sellAngleC && sellSwingC && sellMaCrossC && sellVolC && sellZeroC;
 
         const sellStochL = !useStoch || (stochLive.k !== null && stochLive.k >= stochOverbought);
         const sellCrossL = !useStochCross || isLiveDC;
         const sellAngleL = !useMaAngle || streakLiveUp >= holdBars;
         const sellSwingL = !useMaSwing || swingLive.notBrokenHigh;
+        const sellMaCrossL = !useMaCross || crossLive === "DC";
         const sellVolL = !useVolatility || (isHighVolL && (!onlyVolOn || chg24h < 0));
-        const sellMatchedL = anyCondOn && sellStochL && sellCrossL && sellAngleL && sellSwingL && sellVolL && sellZeroL;
+        const sellMatchedL = anyCondOn && sellStochL && sellCrossL && sellAngleL && sellSwingL && sellMaCrossL && sellVolL && sellZeroL;
 
         // 리스트를 끄는 트리거: 켜진 MACD 계열(히스토그램 전환 / 영선 돌파)이 우선하고,
         // 둘 다 꺼져 있을 때만 나머지 켜진 조건의 조합으로 상위 종목을 훑는다.
@@ -1401,7 +1474,8 @@
             stochD: stochClosed.d,
             stochCross: isClosedGC ? "GC" : isClosedDC ? "DC" : null,
             macdVal: m2,
-            zeroCross: zeroUpC ? "up" : null
+            zeroCross: zeroUpC ? "up" : null,
+            maCross: crossClosed
           });
         } else if ((useMacd && h2 <= 0 && h1 > 0) || (useMacdZero && zeroUpL) || (!useMacd && !useMacdZero && anyOtherOn && buyMatchedL)) {
           const key = `buy_l_${sym}_${tLive}`;
@@ -1419,7 +1493,8 @@
             stochD: stochLive.d,
             stochCross: isLiveGC ? "GC" : isLiveDC ? "DC" : null,
             macdVal: m1,
-            zeroCross: zeroUpL ? "up" : null
+            zeroCross: zeroUpL ? "up" : null,
+            maCross: crossLive
           });
         }
 
@@ -1441,7 +1516,8 @@
             stochD: stochClosed.d,
             stochCross: isClosedGC ? "GC" : isClosedDC ? "DC" : null,
             macdVal: m2,
-            zeroCross: zeroDownC ? "down" : null
+            zeroCross: zeroDownC ? "down" : null,
+            maCross: crossClosed
           });
         } else if ((useMacd && h2 >= 0 && h1 < 0) || (useMacdZero && zeroDownL) || (!useMacd && !useMacdZero && anyOtherOn && sellMatchedL)) {
           const key = `sell_l_${sym}_${tLive}`;
@@ -1459,7 +1535,8 @@
             stochD: stochLive.d,
             stochCross: isLiveGC ? "GC" : isLiveDC ? "DC" : null,
             macdVal: m1,
-            zeroCross: zeroDownL ? "down" : null
+            zeroCross: zeroDownL ? "down" : null,
+            maCross: crossLive
           });
         }
       }
@@ -1472,6 +1549,7 @@
       if (useStochCross) condParts.push("GC/DC");
       if (useMaAngle) condParts.push(`${maPeriod}선 ${targetAngle}°±${ANGLE_TOLERANCE}° ${holdBars}봉↑`);
       if (useMaSwing) condParts.push(`${maPeriod}선 전고/전저`);
+      if (useMaCross) condParts.push(`이평 ${maShortP}/${maLongP} GC/DC`);
       if (useVolatility) condParts.push(`고변동(ATR${atrPeriod} ${minAtrPct}%/24h ${minVol24h}%)`);
       const activeCondLabel = condParts.length > 0 ? condParts.join("·") : "조건 없음";
 
@@ -1479,6 +1557,9 @@
         tClosed,
         tLive,
         maPeriod,
+        maShort: maShortP,
+        maLong: maLongP,
+        useMaCross,
         targetAngle,
         angleHoldBars: holdBars,
         atrPeriod,
@@ -1502,10 +1583,25 @@
       return newlyFound;
     }
 
+    // 장기 이평을 계산하려면 캐시된 봉이 모자란지 확인 (모자라면 다시 스캔해 더 받아온다)
+    function needsMoreKlines() {
+      if (klinesCache.size === 0) return false;
+      const { longP } = getMaCrossPeriods();
+      let maxLen = 0;
+      for (const kl of klinesCache.values()) {
+        if (kl.length > maxLen) maxLen = kl.length;
+      }
+      return maxLen > 0 && maxLen < longP + 3;
+    }
+
     function recomputeFromCache() {
       syncCondUI();
       saveSettings();
       if (klinesCache.size === 0) return;
+      if (needsMoreKlines()) {
+        runScan(false);
+        return;
+      }
       const [fast, slow, sig] = parseTriplet("macdParams", [3, 5, 45]);
       const [sk, ssk, ssd] = parseTriplet("stochParams", [5, 3, 3]);
       const { overbought, oversold } = getStochThresholds();
@@ -1594,6 +1690,11 @@
           : item.zeroCross === "down"
             ? `<span class="pill pill-red">영선 붕괴</span>`
             : "";
+        const maCrossBadge = item.maCross === "GC"
+          ? `<span class="pill pill-green">골든크로스</span>`
+          : item.maCross === "DC"
+            ? `<span class="pill pill-red">데드크로스</span>`
+            : "";
         const cardSigCls = item.signal === "buy"
           ? "is-signal-buy"
           : item.signal === "sell"
@@ -1610,6 +1711,9 @@
         const macdText = Number.isFinite(item.macdVal) && (scanData.useMacdZero || item.zeroCross)
           ? ` · MACD0선 ${item.macdVal >= 0 ? "+" : ""}${formatIndicator(item.macdVal)}${item.zeroCross === "up" ? " (영선 돌파)" : item.zeroCross === "down" ? " (영선 붕괴)" : ""}`
           : "";
+        const maCrossText = item.maCross
+          ? ` · MA${scanData.maShort ?? 5}/${scanData.maLong ?? 20} ${item.maCross === "GC" ? "골든크로스" : "데드크로스"}`
+          : "";
         const tvUrl = `https://www.binance.com/ko/futures/${item.symbol}`;
         return `
           <div class="coin-card ${item.isNew ? "is-new" : ""} ${cardSigCls}">
@@ -1619,11 +1723,12 @@
                 <span class="pill ${pillCls}">${tagText}</span>
                 ${sigBadge}
                 ${zeroBadge}
+                ${maCrossBadge}
                 ${volBadge}
                 ${newBadge}
               </div>
               <div class="coin-meta">
-                24h <span class="${chgColor}">${chgSign}${item.changePct.toFixed(2)}%</span>${range24Text}${atrText} · 거래대금 $${formatVol(item.quoteVol)}${maText}${swingText}${stochText}${macdText}
+                24h <span class="${chgColor}">${chgSign}${item.changePct.toFixed(2)}%</span>${range24Text}${atrText} · 거래대금 $${formatVol(item.quoteVol)}${maText}${swingText}${stochText}${macdText}${maCrossText}
               </div>
             </div>
             <div class="coin-right">
