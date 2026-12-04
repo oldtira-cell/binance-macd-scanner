@@ -361,6 +361,99 @@
     }
     .toast.show { opacity: 1; }
 
+    /* 화면 전환 탭: 내 조건식 / 추천 조건식 */
+    .view-tabs {
+      display: flex;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+    .view-tab {
+      flex: 1;
+      padding: 11px 8px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .view-tab.active {
+      background: var(--yellow-bg);
+      border-color: var(--yellow);
+      color: var(--yellow);
+    }
+
+    /* 추천 조건식 탭 */
+    .rec-top {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 8px;
+      align-items: end;
+      margin-bottom: 10px;
+    }
+    .strategy-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .strategy-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 11px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .strategy-card.active {
+      border-color: var(--yellow);
+      background: var(--card-hover);
+    }
+    .strategy-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .st-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      background: var(--yellow-bg);
+      color: var(--yellow);
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+    .st-count {
+      margin-left: auto;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .strategy-card.active .st-count { color: var(--yellow); }
+    .strategy-cond {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .strategy-cond b { color: var(--text); font-weight: 600; }
+    .rec-note {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 10px;
+      line-height: 1.5;
+    }
+    .pill-s1 { background: rgba(59, 130, 246, 0.18); color: #60a5fa; }
+    .pill-s2 { background: rgba(168, 85, 247, 0.2); color: #c084fc; }
+    .pill-s3 { background: rgba(45, 212, 191, 0.16); color: #2dd4bf; }
+
     @media (max-width: 480px) {
       .control-row { grid-template-columns: repeat(2, 1fr); }
       .cond-row { grid-template-columns: repeat(2, 1fr); }
@@ -380,6 +473,12 @@
       </div>
     </header>
 
+    <div class="view-tabs">
+      <button class="view-tab active" id="viewTabMine" onclick="switchView('mine')">📊 내 조건식</button>
+      <button class="view-tab" id="viewTabRec" onclick="switchView('recommended')">✨ 추천 조건식</button>
+    </div>
+
+    <div id="viewMine">
     <section class="controls">
       <div class="control-row">
         <div class="field">
@@ -509,6 +608,58 @@
 
     <div class="ad-slot">
       광고 / 제휴 배너 영역 (AdSense 또는 거래소 레퍼럴 연결 자리)
+    </div>
+    </div>
+
+    <div id="viewRecommended" style="display: none;">
+      <section class="controls">
+        <div class="rec-top">
+          <div class="field">
+            <label>타임프레임</label>
+            <select id="recInterval">
+              <option value="1m">1분봉</option>
+              <option value="3m">3분봉</option>
+              <option value="5m">5분봉</option>
+              <option value="15m" selected>15분봉 (권장)</option>
+              <option value="30m">30분봉</option>
+              <option value="1h">1시간봉</option>
+              <option value="4h">4시간봉</option>
+            </select>
+          </div>
+          <button id="recScanBtn" class="btn btn-primary" onclick="runRecScan()">✨ 추천 조건식 스캔</button>
+        </div>
+
+        <div class="strategy-grid">
+          <div class="strategy-card" id="strCardS1" onclick="setRecStrategy('s1')">
+            <div class="strategy-head"><span class="st-num">1</span> 추세 눌림목 <span class="st-count" id="stCountS1">-</span></div>
+            <div class="strategy-cond">20EMA <b>위(매수) / 아래(매도)</b> · MACD(2,3,45) 히스토그램 <b>양전(매수) / 음전(매도)</b> · ATR14 <b>1.0% 이상</b></div>
+          </div>
+          <div class="strategy-card" id="strCardS2" onclick="setRecStrategy('s2')">
+            <div class="strategy-head"><span class="st-num">2</span> 거래량 돌파 <span class="st-count" id="stCountS2">-</span></div>
+            <div class="strategy-cond">최근 20봉 <b>고점 돌파(매수) / 저점 이탈(매도)</b> · 거래량 <b>20봉 평균의 2.0배 이상</b> · 5선 <b>45°±15°</b></div>
+          </div>
+          <div class="strategy-card" id="strCardS3" onclick="setRecStrategy('s3')">
+            <div class="strategy-head"><span class="st-num">3</span> 과매도·과매수 되돌림 <span class="st-count" id="stCountS3">-</span></div>
+            <div class="strategy-cond">RSI(14) <b>30 이하(매수) / 70 이상(매도)</b> · 볼린저밴드(20,2) <b>하단·상단 이탈 후 안쪽 복귀</b></div>
+          </div>
+        </div>
+
+        <div class="rec-note">
+          대상: 24h 거래대금 상위 150종목 · 판정 기준: 마지막 확정봉(마감) · 전략 카드를 누르면 그 전략만 볼 수 있어요.
+        </div>
+      </section>
+
+      <div class="status-bar">
+        <span id="recStatusText">대기 중 · 전략을 고르고 스캔을 눌러 주세요</span>
+      </div>
+
+      <div class="progress-wrap" id="recProgressWrap">
+        <div class="progress-bar" id="recProgressBar"></div>
+      </div>
+
+      <div id="recResultsArea">
+        <div class="empty-box">전략을 고르고 <b>✨ 추천 조건식 스캔</b>을 누르면 조건에 맞는 종목이 여기에 표시됩니다.</div>
+      </div>
     </div>
   </div>
 
@@ -1014,6 +1165,7 @@
 
     async function runScan(isAuto) {
       if (isScanning) return;
+      if (isAuto && activeView !== "mine") return;
       isScanning = true;
 
       const scanBtn = document.getElementById("scanBtn");
@@ -1512,12 +1664,435 @@
       area.innerHTML = html;
     }
 
+    /* ===== 화면 전환: 내 조건식 / 추천 조건식 ===== */
+    const REC_SETTINGS_KEY = "macd_scanner_rec_settings_v1";
+    const REC_TOP_N = 150;
+    const REC_ATR_MIN = 1.0;
+    const REC_VOL_MULT = 2.0;
+    const REC_RSI_OS = 30;
+    const REC_RSI_OB = 70;
+    const REC_ORDER = { s1: 1, s2: 2, s3: 3 };
+    const REC_STRATEGY_META = {
+      s1: { num: "1", name: "추세 눌림목", pill: "pill-s1", desc: "20EMA 위/아래 · MACD(2,3,45) 히스토그램 양전/음전 · ATR14 1.0% 이상" },
+      s2: { num: "2", name: "거래량 돌파", pill: "pill-s2", desc: "20봉 고점 돌파/저점 이탈 · 거래량 20봉 평균 2.0배 이상 · 5선 45°±15°" },
+      s3: { num: "3", name: "되돌림", pill: "pill-s3", desc: "RSI(14) 30 이하/70 이상 · 볼린저밴드(20,2) 이탈 후 안쪽 복귀" }
+    };
+
+    let activeView = "mine";
+    let recStrategy = "all";
+    let recScanning = false;
+    let recPairs = [];
+    let recTickerMap = new Map();
+    let recKlinesCache = new Map();
+    let recHasScanned = false;
+    let recData = { tClosed: "", interval: "15m", scanAt: "", items: [] };
+
+    function loadRecSettings() {
+      try {
+        const raw = localStorage.getItem(REC_SETTINGS_KEY);
+        if (!raw) return;
+        const s = JSON.parse(raw);
+        const sel = document.getElementById("recInterval");
+        if (s.interval && Array.prototype.some.call(sel.options, o => o.value === s.interval)) {
+          sel.value = s.interval;
+        }
+        if (s.strategy === "all" || s.strategy === "s1" || s.strategy === "s2" || s.strategy === "s3") {
+          recStrategy = s.strategy;
+        }
+      } catch (e) {}
+      syncRecStrategyUI();
+    }
+
+    function saveRecSettings() {
+      try {
+        localStorage.setItem(REC_SETTINGS_KEY, JSON.stringify({
+          interval: document.getElementById("recInterval").value,
+          strategy: recStrategy
+        }));
+      } catch (e) {}
+    }
+
+    function switchView(view) {
+      activeView = view === "recommended" ? "recommended" : "mine";
+      document.getElementById("viewMine").style.display = activeView === "mine" ? "block" : "none";
+      document.getElementById("viewRecommended").style.display = activeView === "recommended" ? "block" : "none";
+      document.getElementById("viewTabMine").classList.toggle("active", activeView === "mine");
+      document.getElementById("viewTabRec").classList.toggle("active", activeView === "recommended");
+      if (activeView === "mine") {
+        scheduleAutoScan();
+      } else {
+        clearTimeout(autoTimer);
+        clearInterval(countdownTimer);
+        document.getElementById("nextScanText").textContent = "";
+      }
+      window.scrollTo(0, 0);
+    }
+
+    function syncRecStrategyUI() {
+      document.getElementById("strCardS1").classList.toggle("active", recStrategy === "s1");
+      document.getElementById("strCardS2").classList.toggle("active", recStrategy === "s2");
+      document.getElementById("strCardS3").classList.toggle("active", recStrategy === "s3");
+    }
+
+    function setRecStrategy(s) {
+      recStrategy = (s === recStrategy || s === "all") ? "all" : s;
+      saveRecSettings();
+      syncRecStrategyUI();
+      renderRecResults();
+    }
+
+    function updateRecCounts() {
+      const c = { s1: [0, 0], s2: [0, 0], s3: [0, 0] };
+      if (recHasScanned) {
+        recData.items.forEach(it => { c[it.strategy][it.dir === "buy" ? 0 : 1] += 1; });
+      }
+      ["s1", "s2", "s3"].forEach(k => {
+        const el = document.getElementById("stCount" + k.toUpperCase());
+        el.textContent = recHasScanned ? `매수 ${c[k][0]} · 매도 ${c[k][1]}` : "-";
+      });
+      return c;
+    }
+
+    function makeRecCard(item) {
+      const meta = REC_STRATEGY_META[item.strategy];
+      const dirCls = item.dir === "buy" ? "pill-buy" : "pill-sell";
+      const dirText = item.dir === "buy" ? "매수" : "매도";
+      const cardCls = item.dir === "buy" ? "is-signal-buy" : "is-signal-sell";
+      const chgColor = item.changePct >= 0 ? "c-green" : "c-red";
+      const chgSign = item.changePct >= 0 ? "+" : "";
+      const tvUrl = `https://www.binance.com/ko/futures/${item.symbol}`;
+      return `
+          <div class="coin-card ${cardCls}">
+            <div class="coin-left">
+              <div class="coin-name">
+                ${item.name}
+                <span class="pill ${dirCls}">${dirText}</span>
+                <span class="pill ${meta.pill}">${meta.name}</span>
+              </div>
+              <div class="coin-meta">${item.metrics.join(" · ")}</div>
+              <div class="coin-meta">
+                24h <span class="${chgColor}">${chgSign}${item.changePct.toFixed(2)}%</span> · 거래대금 $${formatVol(item.quoteVol)} · 기준 ${item.barTime} 확정봉
+              </div>
+            </div>
+            <div class="coin-right">
+              <div class="coin-price">$${formatPrice(item.price)}</div>
+              <div class="coin-links">
+                <button class="mini-link" onclick="copyTicker('${item.symbol}')">복사</button>
+                <a class="mini-link" href="${tvUrl}" target="_blank" rel="noopener">차트 ↗</a>
+              </div>
+            </div>
+          </div>`;
+    }
+
+    function renderRecResults() {
+      const area = document.getElementById("recResultsArea");
+      updateRecCounts();
+      if (!recHasScanned) {
+        area.innerHTML = `<div class="empty-box">전략을 고르고 <b>✨ 추천 조건식 스캔</b>을 누르면 조건에 맞는 종목이 여기에 표시됩니다.</div>`;
+        return;
+      }
+      const all = recData.items;
+      const shown = recStrategy === "all" ? all : all.filter(x => x.strategy === recStrategy);
+      const filterLabel = recStrategy === "all"
+        ? `전체 전략 · ${shown.length}종목`
+        : `${REC_STRATEGY_META[recStrategy].num}. ${REC_STRATEGY_META[recStrategy].name} · ${shown.length}종목`;
+      const head = `<div class="status-bar" style="margin-bottom: 8px; padding: 0;">
+          <span>${filterLabel}</span>
+          ${recStrategy === "all" ? "" : `<button class="mini-link" onclick="setRecStrategy('all')">전체 보기</button>`}
+        </div>`;
+      if (shown.length === 0) {
+        const desc = recStrategy === "all" ? "세 전략 모두" : REC_STRATEGY_META[recStrategy].desc;
+        area.innerHTML = head + `<div class="empty-box">${recData.tClosed} 확정봉 기준으로 조건을 모두 만족한 종목이 없습니다.<br><span style="font-size: 11.5px;">${desc}</span><br><span style="font-size: 11.5px;">거래량 돌파·되돌림은 조건이 엄격해 한 타임프레임에 0~2건이 흔합니다. 잠시 뒤 다시 스캔해 보세요.</span></div>`;
+        return;
+      }
+      let html = head;
+      if (recStrategy === "all") {
+        ["s1", "s2", "s3"].forEach(k => {
+          const rows = shown.filter(x => x.strategy === k);
+          if (rows.length === 0) return;
+          const buys = rows.filter(x => x.dir === "buy").length;
+          html += `<div class="section-label"><span>${REC_STRATEGY_META[k].num}. ${REC_STRATEGY_META[k].name}</span><span>매수 ${buys} · 매도 ${rows.length - buys}</span></div>`;
+          html += `<div class="coin-list">` + rows.map(makeRecCard).join("") + `</div>`;
+        });
+      } else {
+        html += `<div class="coin-list">` + shown.map(makeRecCard).join("") + `</div>`;
+      }
+      area.innerHTML = html;
+    }
+
+    function calcRsiSeries(closes, period = 14) {
+      const n = closes.length;
+      const res = new Array(n).fill(null);
+      if (n <= period) return res;
+      let gain = 0;
+      let loss = 0;
+      for (let i = 1; i <= period; i++) {
+        const ch = closes[i] - closes[i - 1];
+        if (ch >= 0) gain += ch;
+        else loss -= ch;
+      }
+      let avgGain = gain / period;
+      let avgLoss = loss / period;
+      res[period] = avgLoss === 0 ? 100 : 100 - 100 / (1 + avgGain / avgLoss);
+      for (let i = period + 1; i < n; i++) {
+        const ch = closes[i] - closes[i - 1];
+        const g = ch > 0 ? ch : 0;
+        const l = ch < 0 ? -ch : 0;
+        avgGain = (avgGain * (period - 1) + g) / period;
+        avgLoss = (avgLoss * (period - 1) + l) / period;
+        res[i] = avgLoss === 0 ? 100 : 100 - 100 / (1 + avgGain / avgLoss);
+      }
+      return res;
+    }
+
+    function calcBollingerSeries(closes, period = 20, mult = 2) {
+      const n = closes.length;
+      const res = new Array(n).fill(null);
+      let sum = 0;
+      let sumSq = 0;
+      for (let i = 0; i < n; i++) {
+        sum += closes[i];
+        sumSq += closes[i] * closes[i];
+        if (i >= period) {
+          sum -= closes[i - period];
+          sumSq -= closes[i - period] * closes[i - period];
+        }
+        if (i >= period - 1) {
+          const mean = sum / period;
+          const sd = Math.sqrt(Math.max(0, sumSq / period - mean * mean));
+          res[i] = { mid: mean, upper: mean + mult * sd, lower: mean - mult * sd };
+        }
+      }
+      return res;
+    }
+
+    function computeRecSignals(interval) {
+      const items = [];
+      let tClosed = "";
+      const minAng = Math.max(0, 45 - ANGLE_TOLERANCE);
+      const maxAng = Math.min(90, 45 + ANGLE_TOLERANCE);
+
+      for (const pair of recPairs) {
+        const sym = pair.symbol;
+        const klines = recKlinesCache.get(sym);
+        if (!klines || klines.length < 70) continue;
+        const n = klines.length;
+        const iC = n - 2; // 마지막 확정봉 (n-1은 진행 중인 봉)
+        const closes = klines.map(k => parseFloat(k[4]));
+        const highs = klines.map(k => parseFloat(k[2]));
+        const lows = klines.map(k => parseFloat(k[3]));
+        if (!tClosed) tClosed = formatTime(klines[iC][0]);
+        const t = recTickerMap.get(sym);
+        const atrPct = calcAtrPct(klines, iC, 14);
+        const base = {
+          symbol: sym,
+          name: sym.replace("USDT", ""),
+          price: closes[iC],
+          changePct: t ? parseFloat(t.priceChangePercent) : 0,
+          quoteVol: t ? parseFloat(t.quoteVolume) : 0,
+          atrPct,
+          barTime: formatTime(klines[iC][0])
+        };
+
+        // 전략 1: 추세 눌림목 — 20EMA 위/아래 + MACD(2,3,45) 히스토그램 양전/음전 + ATR14 1.0% 이상
+        {
+          const ema20 = ema(closes, 20);
+          const macd = calcMacd(closes, 2, 3, 45);
+          const histNow = macd.hist[iC];
+          const histPrev = macd.hist[iC - 1];
+          const above = closes[iC] > ema20[iC];
+          const gapPct = ema20[iC] > 0 ? ((closes[iC] - ema20[iC]) / ema20[iC]) * 100 : 0;
+          const atrOk = atrPct !== null && atrPct >= REC_ATR_MIN;
+          if (atrOk && above && histNow > 0) {
+            items.push({
+              ...base,
+              strategy: "s1",
+              dir: "buy",
+              metrics: [
+                `ATR14 ${atrPct.toFixed(2)}%`,
+                `20EMA 위 +${gapPct.toFixed(2)}%`,
+                `MACD hist ${histPrev <= 0 ? "양전 전환" : "양전 유지"} ${formatIndicator(histNow)}`
+              ]
+            });
+          } else if (atrOk && !above && histNow < 0) {
+            items.push({
+              ...base,
+              strategy: "s1",
+              dir: "sell",
+              metrics: [
+                `ATR14 ${atrPct.toFixed(2)}%`,
+                `20EMA 아래 ${gapPct.toFixed(2)}%`,
+                `MACD hist ${histPrev >= 0 ? "음전 전환" : "음전 유지"} ${formatIndicator(histNow)}`
+              ]
+            });
+          }
+        }
+
+        // 전략 2: 거래량 돌파 — 20봉 고점/저점 돌파 + 거래량 2.0배 + 5선 45°
+        if (iC >= 21) {
+          let prevHigh = -Infinity;
+          let prevLow = Infinity;
+          let volSum = 0;
+          for (let i = iC - 20; i <= iC - 1; i++) {
+            if (highs[i] > prevHigh) prevHigh = highs[i];
+            if (lows[i] < prevLow) prevLow = lows[i];
+            volSum += parseFloat(klines[i][5]);
+          }
+          const avgVol = volSum / 20;
+          const volNow = parseFloat(klines[iC][5]);
+          const volMult = avgVol > 0 ? volNow / avgVol : 0;
+          const ma5 = calcSmaSeries(closes, 5);
+          const ang = calcMaSlopeAngle(ma5, iC, 5, 60);
+          const angUp = angleInRange(ang, minAng, maxAng, "up");
+          const angDown = angleInRange(ang, minAng, maxAng, "down");
+          const angText = ang === null ? "각도 -" : `5선 ${ang >= 0 ? "+" : ""}${ang.toFixed(0)}°`;
+          if (closes[iC] > prevHigh && volMult >= REC_VOL_MULT && angUp) {
+            items.push({
+              ...base,
+              strategy: "s2",
+              dir: "buy",
+              metrics: [
+                `20봉 고점 ${formatPrice(prevHigh)} 돌파`,
+                `거래량 ${volMult.toFixed(1)}배`,
+                angText
+              ]
+            });
+          } else if (closes[iC] < prevLow && volMult >= REC_VOL_MULT && angDown) {
+            items.push({
+              ...base,
+              strategy: "s2",
+              dir: "sell",
+              metrics: [
+                `20봉 저점 ${formatPrice(prevLow)} 이탈`,
+                `거래량 ${volMult.toFixed(1)}배`,
+                angText
+              ]
+            });
+          }
+        }
+
+        // 전략 3: 과매도·과매수 되돌림 — RSI(14) + 볼린저밴드 이탈 후 복귀
+        {
+          const rsiArr = calcRsiSeries(closes, 14);
+          const bb = calcBollingerSeries(closes, 20, 2);
+          const rNow = rsiArr[iC];
+          const rPrev = rsiArr[iC - 1];
+          const bNow = bb[iC];
+          const bPrev = bb[iC - 1];
+          if (bNow && bPrev && rNow !== null && rPrev !== null) {
+            const pctB = bNow.upper > bNow.lower ? ((closes[iC] - bNow.lower) / (bNow.upper - bNow.lower)) * 100 : 50;
+            const bbText = `BB ${pctB.toFixed(0)}%`;
+            const atrText = atrPct !== null ? `ATR14 ${atrPct.toFixed(2)}%` : null;
+            const oversold = rNow <= REC_RSI_OS || rPrev <= REC_RSI_OS;
+            const overbought = rNow >= REC_RSI_OB || rPrev >= REC_RSI_OB;
+            const leftLower = closes[iC - 1] < bPrev.lower || lows[iC - 1] < bPrev.lower;
+            const leftUpper = closes[iC - 1] > bPrev.upper || highs[iC - 1] > bPrev.upper;
+            if (oversold && leftLower && closes[iC] >= bNow.lower) {
+              const m = [`RSI14 ${rNow.toFixed(1)}`, `BB 하단 이탈 후 복귀 (${bbText})`];
+              if (atrText) m.push(atrText);
+              items.push({ ...base, strategy: "s3", dir: "buy", metrics: m });
+            } else if (overbought && leftUpper && closes[iC] <= bNow.upper) {
+              const m = [`RSI14 ${rNow.toFixed(1)}`, `BB 상단 이탈 후 복귀 (${bbText})`];
+              if (atrText) m.push(atrText);
+              items.push({ ...base, strategy: "s3", dir: "sell", metrics: m });
+            }
+          }
+        }
+      }
+
+      items.sort((a, b) => {
+        const s = REC_ORDER[a.strategy] - REC_ORDER[b.strategy];
+        if (s !== 0) return s;
+        if (a.dir !== b.dir) return a.dir === "buy" ? -1 : 1;
+        return (b.atrPct || 0) - (a.atrPct || 0);
+      });
+
+      recData = {
+        tClosed,
+        interval,
+        scanAt: formatTime(Date.now()),
+        items
+      };
+    }
+
+    async function runRecScan() {
+      if (recScanning) return;
+      recScanning = true;
+      const btn = document.getElementById("recScanBtn");
+      const statusText = document.getElementById("recStatusText");
+      const progressWrap = document.getElementById("recProgressWrap");
+      const progressBar = document.getElementById("recProgressBar");
+      btn.disabled = true;
+      btn.textContent = "스캔 중...";
+      progressWrap.style.display = "block";
+      progressBar.style.width = "5%";
+      statusText.textContent = "바이낸스 선물 종목 목록 불러오는 중...";
+
+      const interval = document.getElementById("recInterval").value;
+      saveRecSettings();
+
+      try {
+        const [exInfo, tickers] = await Promise.all([
+          fetchJson("/exchangeInfo"),
+          fetchJson("/ticker/24hr")
+        ]);
+
+        const validSyms = new Set(
+          exInfo.symbols
+            .filter(s => s.status === "TRADING" && s.contractType === "PERPETUAL" && s.quoteAsset === "USDT")
+            .map(s => s.symbol)
+        );
+        const tickerMap = new Map();
+        const pairs = tickers
+          .filter(t => validSyms.has(t.symbol) && parseFloat(t.quoteVolume) > 0)
+          .sort((a, b) => parseFloat(b.quoteVolume) - parseFloat(a.quoteVolume))
+          .slice(0, REC_TOP_N);
+        pairs.forEach(t => tickerMap.set(t.symbol, t));
+        recPairs = pairs;
+        recTickerMap = tickerMap;
+        recKlinesCache = new Map();
+
+        const batchSize = 10;
+        for (let i = 0; i < pairs.length; i += batchSize) {
+          const batch = pairs.slice(i, i + batchSize);
+          await Promise.all(batch.map(async (pair) => {
+            try {
+              const kl = await fetchJson(`/klines?symbol=${pair.symbol}&interval=${interval}&limit=250`);
+              if (kl && kl.length >= 70) recKlinesCache.set(pair.symbol, kl);
+            } catch (err) {}
+          }));
+          const pct = Math.min(100, Math.round(((i + batch.length) / pairs.length) * 100));
+          progressBar.style.width = `${pct}%`;
+          statusText.textContent = `스캔 중... ${Math.min(i + batch.length, pairs.length)}/${pairs.length}`;
+        }
+
+        computeRecSignals(interval);
+        recHasScanned = true;
+        const buys = recData.items.filter(x => x.dir === "buy").length;
+        const sells = recData.items.length - buys;
+        statusText.textContent = `완료 (${recData.tClosed} 확정봉 기준 · 상위 ${pairs.length}개 · 매수 ${buys}/매도 ${sells} · ${recData.scanAt} 스캔)`;
+        renderRecResults();
+      } catch (err) {
+        statusText.textContent = `오류 발생: ${err.message} (네트워크/지역 제한 확인)`;
+      } finally {
+        recScanning = false;
+        btn.disabled = false;
+        btn.textContent = "✨ 추천 조건식 스캔";
+        setTimeout(() => { progressWrap.style.display = "none"; }, 400);
+      }
+    }
+
     function scheduleAutoScan() {
       clearTimeout(autoTimer);
       clearInterval(countdownTimer);
       const sec = parseInt(document.getElementById("autoInterval").value, 10);
       const nextEl = document.getElementById("nextScanText");
       if (!sec) {
+        nextEl.textContent = "";
+        return;
+      }
+      // 추천 조건식 탭을 보는 동안에는 '내 조건식' 자동 스캔을 멈춘다 (탭을 돌아오면 다시 예약됨)
+      if (activeView !== "mine") {
         nextEl.textContent = "";
         return;
       }
@@ -1545,7 +2120,11 @@
       el.value = String(getAngleHoldBars());
       recomputeFromCache();
     });
-    window.addEventListener("load", () => { loadSettings(); runScan(false); });
+    document.getElementById("recInterval").addEventListener("change", () => {
+      saveRecSettings();
+      if (recHasScanned && !recScanning) runRecScan();
+    });
+    window.addEventListener("load", () => { loadSettings(); loadRecSettings(); runScan(false); });
   </script>
 </body>
 </html>
