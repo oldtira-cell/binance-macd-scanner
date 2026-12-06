@@ -476,6 +476,7 @@
     <div class="view-tabs">
       <button class="view-tab active" id="viewTabMine" onclick="switchView('mine')">📊 내 조건식</button>
       <button class="view-tab" id="viewTabRec" onclick="switchView('recommended')">✨ 추천 조건식</button>
+      <button class="view-tab" id="viewTabHidden" onclick="switchView('hidden')">🔮 히든</button>
     </div>
 
     <div id="viewMine">
@@ -673,6 +674,97 @@
 
       <div id="recResultsArea">
         <div class="empty-box">전략을 고르고 <b>✨ 추천 조건식 스캔</b>을 누르면 조건에 맞는 종목이 여기에 표시됩니다.</div>
+      </div>
+    </div>
+
+    <div id="viewHidden" style="display: none;">
+      <section class="controls">
+        <div class="control-row">
+          <div class="field">
+            <label>타임프레임</label>
+            <select id="hiddenInterval">
+              <option value="1m">1분봉</option>
+              <option value="3m">3분봉</option>
+              <option value="5m">5분봉</option>
+              <option value="10m">10분봉</option>
+              <option value="15m" selected>15분봉</option>
+              <option value="30m">30분봉</option>
+              <option value="1h">1시간봉</option>
+              <option value="4h">4시간봉</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>거래대금 상위</label>
+            <select id="hiddenTopN">
+              <option value="50">상위 50</option>
+              <option value="100">상위 100</option>
+              <option value="150" selected>상위 150</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>BB 돌파 기준</label>
+            <select id="hiddenBbMode">
+              <option value="cross" selected>돌파 순간 (크로스)</option>
+              <option value="outside">밴드 밖 유지</option>
+            </select>
+          </div>
+          <div class="field" id="hiddenFieldBbPeriod">
+            <label>BB 기간(봉)</label>
+            <input id="hiddenBbPeriod" type="number" min="2" max="200" step="1" value="20" />
+          </div>
+          <div class="field" id="hiddenFieldBbMult">
+            <label>BB 승수(σ)</label>
+            <input id="hiddenBbMult" type="number" min="0.5" max="5" step="0.1" value="2" />
+          </div>
+          <div class="field" id="hiddenFieldMacd">
+            <label>MACD 설정</label>
+            <input id="hiddenMacdParams" type="text" value="12,26,9" placeholder="12,26,9" />
+          </div>
+        </div>
+
+        <div class="cond-row" style="grid-template-columns: repeat(3, 1fr);">
+          <button id="hiddenCondBbBtn" class="cond-btn active" onclick="toggleHiddenCond('bb')">✅ BB 상/하한 돌파</button>
+          <button id="hiddenCondOscBtn" class="cond-btn active" onclick="toggleHiddenCond('osc')">✅ MACD 오실레이터</button>
+          <button id="hiddenCondZeroBtn" class="cond-btn active" onclick="toggleHiddenCond('zero')">✅ MACD 0선 돌파</button>
+        </div>
+
+        <button id="hiddenScanBtn" class="btn btn-primary" style="width: 100%;" onclick="runHiddenScan()">🔮 히든 조건식 스캔</button>
+
+        <div class="rec-note">
+          <b>매수</b>: BB 상한선 돌파 · MACD 오실레이터 양전 · MACD 0선 상향 돌파<br>
+          <b>매도</b>: BB 하한선 돌파 · MACD 오실레이터 음전 · MACD 0선 하향 돌파 (켜진 조건 AND 결합)
+        </div>
+      </section>
+
+      <div class="status-bar">
+        <span id="hiddenStatusText">대기 중 · 변수를 맞추고 스캔을 눌러 주세요</span>
+      </div>
+
+      <div class="progress-wrap" id="hiddenProgressWrap">
+        <div class="progress-bar" id="hiddenProgressBar"></div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-card active-green" id="hiddenCardBuy" onclick="setHiddenFilter('buy')">
+          <div class="summary-title">🟢 매수 조건</div>
+          <div class="summary-count c-green" id="hiddenCountBuy">0</div>
+          <div class="sub" id="hiddenSubBuy">확정 0 · 진행 0</div>
+        </div>
+        <div class="summary-card" id="hiddenCardSell" onclick="setHiddenFilter('sell')">
+          <div class="summary-title">🔴 매도 조건</div>
+          <div class="summary-count c-red" id="hiddenCountSell">0</div>
+          <div class="sub" id="hiddenSubSell">확정 0 · 진행 0</div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" id="hiddenTabBoth" onclick="setHiddenCandleTab('both')">전체 보기</button>
+        <button class="tab-btn" id="hiddenTabClosed" onclick="setHiddenCandleTab('closed')">확정봉만</button>
+        <button class="tab-btn" id="hiddenTabLive" onclick="setHiddenCandleTab('live')">진행봉만</button>
+      </div>
+
+      <div id="hiddenResultsArea">
+        <div class="empty-box">변수를 설정하고 <b>🔮 히든 조건식 스캔</b>을 누르면 조건에 맞는 종목이 여기에 표시됩니다.</div>
       </div>
     </div>
   </div>
@@ -1885,11 +1977,13 @@
     }
 
     function switchView(view) {
-      activeView = view === "recommended" ? "recommended" : "mine";
+      activeView = view === "recommended" ? "recommended" : view === "hidden" ? "hidden" : "mine";
       document.getElementById("viewMine").style.display = activeView === "mine" ? "block" : "none";
       document.getElementById("viewRecommended").style.display = activeView === "recommended" ? "block" : "none";
+      document.getElementById("viewHidden").style.display = activeView === "hidden" ? "block" : "none";
       document.getElementById("viewTabMine").classList.toggle("active", activeView === "mine");
       document.getElementById("viewTabRec").classList.toggle("active", activeView === "recommended");
+      document.getElementById("viewTabHidden").classList.toggle("active", activeView === "hidden");
       if (activeView === "mine") {
         scheduleAutoScan();
       } else {
@@ -2254,6 +2348,427 @@
       }
     }
 
+    /* ===== 히든 탭 ===== */
+    const HIDDEN_SETTINGS_KEY = "macd_scanner_hidden_settings_v1";
+    let hiddenUseBb = true;
+    let hiddenUseOsc = true;
+    let hiddenUseZero = true;
+    let hiddenFilter = "buy"; // buy | sell
+    let hiddenCandleTab = "both"; // both | closed | live
+    let hiddenScanning = false;
+    let hiddenPairs = [];
+    let hiddenTickerMap = new Map();
+    let hiddenKlinesCache = new Map();
+    let hiddenHasScanned = false;
+    let hiddenData = {
+      tClosed: "",
+      tLive: "",
+      bbPeriod: 20,
+      bbMult: 2,
+      macdLabel: "12,26,9",
+      activeLabel: "",
+      buyClosed: [],
+      buyLive: [],
+      sellClosed: [],
+      sellLive: []
+    };
+
+    function getHiddenBbPeriod() {
+      const v = parseInt(document.getElementById("hiddenBbPeriod").value, 10);
+      return Number.isFinite(v) && v >= 2 && v <= 200 ? v : 20;
+    }
+
+    function getHiddenBbMult() {
+      const v = parseFloat(document.getElementById("hiddenBbMult").value);
+      return Number.isFinite(v) && v >= 0.5 && v <= 5 ? v : 2;
+    }
+
+    function syncHiddenUI() {
+      const bbP = getHiddenBbPeriod();
+      const bbM = getHiddenBbMult();
+      const bbBtn = document.getElementById("hiddenCondBbBtn");
+      const oscBtn = document.getElementById("hiddenCondOscBtn");
+      const zeroBtn = document.getElementById("hiddenCondZeroBtn");
+
+      bbBtn.classList.toggle("active", hiddenUseBb);
+      bbBtn.textContent = hiddenUseBb ? `✅ BB(${bbP},${bbM}) 돌파` : "⬜ BB 돌파 끔";
+
+      oscBtn.classList.toggle("active", hiddenUseOsc);
+      oscBtn.textContent = hiddenUseOsc ? "✅ MACD 오실레이터" : "⬜ 오실레이터 끔";
+
+      zeroBtn.classList.toggle("active", hiddenUseZero);
+      zeroBtn.textContent = hiddenUseZero ? "✅ MACD 0선 돌파" : "⬜ 0선 돌파 끔";
+
+      document.getElementById("hiddenFieldBbPeriod").classList.toggle("field-off", !hiddenUseBb);
+      document.getElementById("hiddenFieldBbMult").classList.toggle("field-off", !hiddenUseBb);
+      document.getElementById("hiddenFieldMacd").classList.toggle("field-off", !hiddenUseOsc && !hiddenUseZero);
+    }
+
+    function loadHiddenSettings() {
+      try {
+        const raw = localStorage.getItem(HIDDEN_SETTINGS_KEY);
+        if (raw) {
+          const s = JSON.parse(raw);
+          if (s.interval) document.getElementById("hiddenInterval").value = s.interval;
+          if (s.topN) document.getElementById("hiddenTopN").value = s.topN;
+          if (s.bbMode) document.getElementById("hiddenBbMode").value = s.bbMode;
+          if (s.bbPeriod) document.getElementById("hiddenBbPeriod").value = s.bbPeriod;
+          if (s.bbMult) document.getElementById("hiddenBbMult").value = s.bbMult;
+          if (s.macdParams) document.getElementById("hiddenMacdParams").value = s.macdParams;
+          if (typeof s.hiddenUseBb === "boolean") hiddenUseBb = s.hiddenUseBb;
+          if (typeof s.hiddenUseOsc === "boolean") hiddenUseOsc = s.hiddenUseOsc;
+          if (typeof s.hiddenUseZero === "boolean") hiddenUseZero = s.hiddenUseZero;
+        }
+      } catch (e) {}
+      syncHiddenUI();
+    }
+
+    function saveHiddenSettings() {
+      try {
+        localStorage.setItem(HIDDEN_SETTINGS_KEY, JSON.stringify({
+          interval: document.getElementById("hiddenInterval").value,
+          topN: document.getElementById("hiddenTopN").value,
+          bbMode: document.getElementById("hiddenBbMode").value,
+          bbPeriod: document.getElementById("hiddenBbPeriod").value,
+          bbMult: document.getElementById("hiddenBbMult").value,
+          macdParams: document.getElementById("hiddenMacdParams").value,
+          hiddenUseBb,
+          hiddenUseOsc,
+          hiddenUseZero
+        }));
+      } catch (e) {}
+    }
+
+    function toggleHiddenCond(kind) {
+      if (kind === "bb") hiddenUseBb = !hiddenUseBb;
+      else if (kind === "osc") hiddenUseOsc = !hiddenUseOsc;
+      else if (kind === "zero") hiddenUseZero = !hiddenUseZero;
+      syncHiddenUI();
+      recomputeHiddenFromCache();
+    }
+
+    function setHiddenFilter(f) {
+      hiddenFilter = f;
+      document.getElementById("hiddenCardBuy").classList.toggle("active-green", f === "buy");
+      document.getElementById("hiddenCardSell").classList.toggle("active-red", f === "sell");
+      renderHiddenResults();
+    }
+
+    function setHiddenCandleTab(t) {
+      hiddenCandleTab = t;
+      document.getElementById("hiddenTabBoth").classList.toggle("active", t === "both");
+      document.getElementById("hiddenTabClosed").classList.toggle("active", t === "closed");
+      document.getElementById("hiddenTabLive").classList.toggle("active", t === "live");
+      renderHiddenResults();
+    }
+
+    function computeHiddenSignals() {
+      const bbPeriod = getHiddenBbPeriod();
+      const bbMult = getHiddenBbMult();
+      const bbMode = document.getElementById("hiddenBbMode").value;
+      const [fast, slow, sig] = parseTriplet("hiddenMacdParams", [12, 26, 9]);
+      const anyOn = hiddenUseBb || hiddenUseOsc || hiddenUseZero;
+
+      const buyClosed = [], buyLive = [], sellClosed = [], sellLive = [];
+      let tClosed = "", tLive = "";
+
+      for (const pair of hiddenPairs) {
+        const sym = pair.symbol;
+        const klines = hiddenKlinesCache.get(sym);
+        if (!klines || klines.length < Math.max(bbPeriod + 3, slow + sig + 5, 40)) continue;
+
+        const closes = klines.map(k => parseFloat(k[4]));
+        const n = closes.length;
+        const iC = n - 2;
+        const iL = n - 1;
+        if (!tClosed) {
+          tClosed = formatTime(klines[iC][0]);
+          tLive = formatTime(klines[iL][0]);
+        }
+
+        const bb = calcBollingerSeries(closes, bbPeriod, bbMult);
+        const macdData = calcMacd(closes, fast, slow, sig);
+        const hist = macdData.hist;
+        const macdLine = macdData.macd;
+        const t = hiddenTickerMap.get(sym);
+        const atrLive = calcAtrPct(klines, iL, 14);
+        const atrClosed = calcAtrPct(klines, iC, 14);
+
+        const evalBar = (idx) => {
+          const bCurr = bb[idx];
+          const bPrev = bb[idx - 1];
+          const cCurr = closes[idx];
+          const cPrev = closes[idx - 1];
+          const hCurr = hist[idx];
+          const hPrev = hist[idx - 1];
+          const mCurr = macdLine[idx];
+          const mPrev = macdLine[idx - 1];
+
+          let bbBuy = true, bbSell = true, bbTag = "";
+          if (hiddenUseBb) {
+            if (!bCurr || !bPrev) {
+              bbBuy = false;
+              bbSell = false;
+            } else if (bbMode === "outside") {
+              bbBuy = cCurr > bCurr.upper;
+              bbSell = cCurr < bCurr.lower;
+            } else {
+              bbBuy = cPrev <= bPrev.upper && cCurr > bCurr.upper;
+              bbSell = cPrev >= bPrev.lower && cCurr < bCurr.lower;
+            }
+            if (bCurr) {
+              const pctB = bCurr.upper > bCurr.lower ? ((cCurr - bCurr.lower) / (bCurr.upper - bCurr.lower)) * 100 : 50;
+              bbTag = `BB ${pctB.toFixed(0)}%`;
+            }
+          }
+
+          const oscBuy = !hiddenUseOsc || (hPrev <= 0 && hCurr > 0);
+          const oscSell = !hiddenUseOsc || (hPrev >= 0 && hCurr < 0);
+          const zeroBuy = !hiddenUseZero || (mPrev <= 0 && mCurr > 0);
+          const zeroSell = !hiddenUseZero || (mPrev >= 0 && mCurr < 0);
+
+          const isBuy = anyOn && bbBuy && oscBuy && zeroBuy;
+          const isSell = anyOn && bbSell && oscSell && zeroSell;
+          return {
+            isBuy,
+            isSell,
+            bbTag,
+            hCurr,
+            mCurr,
+            oscText: `오실 ${hCurr >= 0 ? "+" : ""}${formatIndicator(hCurr)}`,
+            zeroText: `MACD ${mCurr >= 0 ? "+" : ""}${formatIndicator(mCurr)}`
+          };
+        };
+
+        const base = {
+          symbol: sym,
+          name: sym.replace("USDT", ""),
+          price: closes[iL],
+          changePct: t ? parseFloat(t.priceChangePercent) : 0,
+          quoteVol: t ? parseFloat(t.quoteVolume) : 0
+        };
+
+        const resC = evalBar(iC);
+        const resL = evalBar(iL);
+
+        if (resC.isBuy) {
+          buyClosed.push({
+            ...base,
+            price: closes[iC],
+            atrPct: atrClosed,
+            bbTag: resC.bbTag,
+            oscText: resC.oscText,
+            zeroText: resC.zeroText
+          });
+        }
+        if (resL.isBuy) {
+          buyLive.push({
+            ...base,
+            atrPct: atrLive,
+            bbTag: resL.bbTag,
+            oscText: resL.oscText,
+            zeroText: resL.zeroText
+          });
+        }
+        if (resC.isSell) {
+          sellClosed.push({
+            ...base,
+            price: closes[iC],
+            atrPct: atrClosed,
+            bbTag: resC.bbTag,
+            oscText: resC.oscText,
+            zeroText: resC.zeroText
+          });
+        }
+        if (resL.isSell) {
+          sellLive.push({
+            ...base,
+            atrPct: atrLive,
+            bbTag: resL.bbTag,
+            oscText: resL.oscText,
+            zeroText: resL.zeroText
+          });
+        }
+      }
+
+      const parts = [];
+      if (hiddenUseBb) parts.push(`BB(${bbPeriod},${bbMult}) ${bbMode === "outside" ? "밖 유지" : "돌파"}`);
+      if (hiddenUseOsc) parts.push(`MACD오실(${fast},${slow},${sig})`);
+      if (hiddenUseZero) parts.push(`MACD 0선돌파`);
+      const activeLabel = parts.length ? parts.join(" · ") : "조건 없음";
+
+      hiddenData = {
+        tClosed,
+        tLive,
+        bbPeriod,
+        bbMult,
+        macdLabel: `${fast},${slow},${sig}`,
+        activeLabel,
+        buyClosed,
+        buyLive,
+        sellClosed,
+        sellLive
+      };
+
+      document.getElementById("hiddenCountBuy").textContent = buyClosed.length + buyLive.length;
+      document.getElementById("hiddenCountSell").textContent = sellClosed.length + sellLive.length;
+      document.getElementById("hiddenSubBuy").textContent = `확정 ${buyClosed.length} · 진행 ${buyLive.length}`;
+      document.getElementById("hiddenSubSell").textContent = `확정 ${sellClosed.length} · 진행 ${sellLive.length}`;
+
+      renderHiddenResults();
+    }
+
+    function recomputeHiddenFromCache() {
+      syncHiddenUI();
+      saveHiddenSettings();
+      if (!hiddenHasScanned || hiddenKlinesCache.size === 0) return;
+      const needMin = getHiddenBbPeriod() + 5;
+      let maxLen = 0;
+      for (const kl of hiddenKlinesCache.values()) {
+        if (kl.length > maxLen) maxLen = kl.length;
+      }
+      if (maxLen > 0 && maxLen < needMin) {
+        runHiddenScan();
+        return;
+      }
+      computeHiddenSignals();
+    }
+
+    function makeHiddenCards(list, isBuy, tagText) {
+      const sorted = [...list].sort((a, b) => (b.atrPct || 0) - (a.atrPct || 0));
+      if (sorted.length === 0) {
+        return `<div class="empty-box">해당 구간에 선택한 조건(${hiddenData.activeLabel || "없음"})을 충족한 종목이 없습니다.</div>`;
+      }
+      const pillCls = isBuy ? "pill-green" : "pill-red";
+      const sigCls = isBuy ? "is-signal-buy" : "is-signal-sell";
+      const dirBadge = isBuy
+        ? `<span class="pill pill-buy">매수 조건</span>`
+        : `<span class="pill pill-sell">매도 조건</span>`;
+      return `<div class="coin-list">` + sorted.map(item => {
+        const chgColor = item.changePct >= 0 ? "c-green" : "c-red";
+        const chgSign = item.changePct >= 0 ? "+" : "";
+        const atrText = item.atrPct !== null ? ` · ATR14 ${item.atrPct.toFixed(2)}%` : "";
+        const bbBadge = hiddenUseBb && item.bbTag ? `<span class="pill ${pillCls}">${item.bbTag}</span>` : "";
+        const tvUrl = `https://www.binance.com/ko/futures/${item.symbol}`;
+        return `
+          <div class="coin-card ${sigCls}">
+            <div class="coin-left">
+              <div class="coin-name">
+                ${item.name}
+                <span class="pill ${pillCls}">${tagText}</span>
+                ${dirBadge}
+                ${bbBadge}
+              </div>
+              <div class="coin-meta">
+                24h <span class="${chgColor}">${chgSign}${item.changePct.toFixed(2)}%</span>${atrText} · 거래대금 $${formatVol(item.quoteVol)} · ${item.oscText} · ${item.zeroText}
+              </div>
+            </div>
+            <div class="coin-right">
+              <div class="coin-price">$${formatPrice(item.price)}</div>
+              <div class="coin-links">
+                <button class="mini-link" onclick="copyTicker('${item.symbol}')">복사</button>
+                <a class="mini-link" href="${tvUrl}" target="_blank" rel="noopener">차트 ↗</a>
+              </div>
+            </div>
+          </div>`;
+      }).join("") + `</div>`;
+    }
+
+    function renderHiddenResults() {
+      const area = document.getElementById("hiddenResultsArea");
+      if (!hiddenHasScanned) {
+        area.innerHTML = `<div class="empty-box">변수를 설정하고 <b>🔮 히든 조건식 스캔</b>을 누르면 조건에 맞는 종목이 여기에 표시됩니다.</div>`;
+        return;
+      }
+      const isBuy = hiddenFilter === "buy";
+      const closedList = isBuy ? hiddenData.buyClosed : hiddenData.sellClosed;
+      const liveList = isBuy ? hiddenData.buyLive : hiddenData.sellLive;
+      const dirLabel = isBuy ? "매수 방향" : "매도 방향";
+
+      let html = "";
+      if (hiddenCandleTab === "both" || hiddenCandleTab === "closed") {
+        html += `<div class="section-label"><span>✅ 확정봉 (${hiddenData.tClosed} 마감) · ${dirLabel}</span><span>${closedList.length}종목</span></div>`;
+        html += makeHiddenCards(closedList, isBuy, "확정");
+      }
+      if (hiddenCandleTab === "both" || hiddenCandleTab === "live") {
+        html += `<div class="section-label"><span>⏳ 진행봉 (${hiddenData.tLive} 시작) · 마감 전 변동 가능</span><span>${liveList.length}종목</span></div>`;
+        html += makeHiddenCards(liveList, isBuy, "진행중");
+      }
+      area.innerHTML = html;
+    }
+
+    async function runHiddenScan() {
+      if (hiddenScanning) return;
+      hiddenScanning = true;
+      const btn = document.getElementById("hiddenScanBtn");
+      const statusText = document.getElementById("hiddenStatusText");
+      const progressWrap = document.getElementById("hiddenProgressWrap");
+      const progressBar = document.getElementById("hiddenProgressBar");
+
+      btn.disabled = true;
+      btn.textContent = "스캔 중...";
+      progressWrap.style.display = "block";
+      progressBar.style.width = "5%";
+      statusText.textContent = "바이낸스 선물 종목 목록 불러오는 중...";
+
+      const interval = document.getElementById("hiddenInterval").value;
+      const topN = parseInt(document.getElementById("hiddenTopN").value, 10) || 150;
+      const bbPeriod = getHiddenBbPeriod();
+      saveHiddenSettings();
+
+      try {
+        const [exInfo, tickers] = await Promise.all([
+          fetchJson("/exchangeInfo"),
+          fetchJson("/ticker/24hr")
+        ]);
+
+        const validSyms = new Set(
+          exInfo.symbols
+            .filter(s => s.status === "TRADING" && s.contractType === "PERPETUAL" && s.quoteAsset === "USDT")
+            .map(s => s.symbol)
+        );
+        const tickerMap = new Map();
+        const pairs = tickers
+          .filter(t => validSyms.has(t.symbol) && parseFloat(t.quoteVolume) > 0)
+          .sort((a, b) => parseFloat(b.quoteVolume) - parseFloat(a.quoteVolume))
+          .slice(0, topN);
+        pairs.forEach(t => tickerMap.set(t.symbol, t));
+        hiddenPairs = pairs;
+        hiddenTickerMap = tickerMap;
+        hiddenKlinesCache = new Map();
+
+        const batchSize = 10;
+        const needBars = Math.min(1500, Math.max(250, bbPeriod + 120));
+        const fetchInterval = interval === "10m" ? "5m" : interval;
+        const fetchLimit = interval === "10m" ? Math.min(1500, needBars * 2) : needBars;
+
+        for (let i = 0; i < pairs.length; i += batchSize) {
+          const batch = pairs.slice(i, i + batchSize);
+          await Promise.all(batch.map(async (pair) => {
+            try {
+              const rawKlines = await fetchJson(`/klines?symbol=${pair.symbol}&interval=${fetchInterval}&limit=${fetchLimit}`);
+              const kl = interval === "10m" ? aggregate5mTo10m(rawKlines) : rawKlines;
+              if (kl && kl.length >= 40) hiddenKlinesCache.set(pair.symbol, kl);
+            } catch (err) {}
+          }));
+          const pct = Math.min(100, Math.round(((i + batch.length) / pairs.length) * 100));
+          progressBar.style.width = `${pct}%`;
+          statusText.textContent = `스캔 중... ${Math.min(i + batch.length, pairs.length)}/${pairs.length}`;
+        }
+
+        hiddenHasScanned = true;
+        computeHiddenSignals();
+        statusText.textContent = `완료 (${formatTime(Date.now())} 기준 · 상위 ${pairs.length}개 · ${hiddenData.activeLabel})`;
+      } catch (err) {
+        statusText.textContent = `오류 발생: ${err.message} (네트워크/지역 제한 확인)`;
+      } finally {
+        hiddenScanning = false;
+        btn.disabled = false;
+        btn.textContent = "🔮 히든 조건식 스캔";
+        setTimeout(() => { progressWrap.style.display = "none"; }, 400);
+      }
+    }
+
     function scheduleAutoScan() {
       clearTimeout(autoTimer);
       clearInterval(countdownTimer);
@@ -2296,7 +2811,19 @@
       saveRecSettings();
       if (recHasScanned && !recScanning) runRecScan();
     });
-    window.addEventListener("load", () => { loadSettings(); loadRecSettings(); runScan(false); });
+    document.getElementById("hiddenInterval").addEventListener("change", () => {
+      saveHiddenSettings();
+      if (hiddenHasScanned && !hiddenScanning) runHiddenScan();
+    });
+    document.getElementById("hiddenTopN").addEventListener("change", () => {
+      saveHiddenSettings();
+      if (hiddenHasScanned && !hiddenScanning) runHiddenScan();
+    });
+    document.getElementById("hiddenBbMode").addEventListener("change", recomputeHiddenFromCache);
+    document.getElementById("hiddenBbPeriod").addEventListener("change", recomputeHiddenFromCache);
+    document.getElementById("hiddenBbMult").addEventListener("change", recomputeHiddenFromCache);
+    document.getElementById("hiddenMacdParams").addEventListener("change", recomputeHiddenFromCache);
+    window.addEventListener("load", () => { loadSettings(); loadRecSettings(); loadHiddenSettings(); runScan(false); });
   </script>
 </body>
 </html>
