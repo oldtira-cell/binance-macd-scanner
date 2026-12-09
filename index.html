@@ -537,6 +537,14 @@
           <label>고저 비교(봉 전)</label>
           <input id="priceRangeBars" type="number" min="1" max="200" step="1" value="20" title="직전 N봉(현재 봉 제외)의 최저점보다 높으면 매수, 최고점보다 낮으면 매도" onchange="recomputeFromCache()" />
         </div>
+        <div class="field" id="fieldBbPeriod">
+          <label>BB 기간(봉)</label>
+          <input id="bbPeriod" type="number" min="2" max="200" step="1" value="20" title="볼린저 밴드 기간(봉) — BB선 꺾임 조건에 쓰입니다" onchange="recomputeFromCache()" />
+        </div>
+        <div class="field" id="fieldBbMult">
+          <label>BB 승수(σ)</label>
+          <input id="bbMult" type="number" min="0.5" max="5" step="0.1" value="2" title="볼린저 밴드 표준편차 승수 — BB선 꺾임 조건에 쓰입니다" onchange="recomputeFromCache()" />
+        </div>
         <div class="field" id="fieldOb">
           <label>Stoch 과열(과매수)</label>
           <input id="stochOverbought" type="number" min="50" max="99" value="80" />
@@ -577,6 +585,7 @@
         <button id="condVolBtn" class="cond-btn" onclick="toggleCond('vol')">⬜ 고변동 끔</button>
         <button id="condMaCrossBtn" class="cond-btn" onclick="toggleCond('maCross')">⬜ 이평 정/역배열 끔</button>
         <button id="condPriceRangeBtn" class="cond-btn" onclick="toggleCond('priceRange')">⬜ N봉 고저 끔</button>
+        <button id="condBbTurnBtn" class="cond-btn" onclick="toggleCond('bbTurn')">⬜ BB선 꺾임 끔</button>
       </div>
 
       <div class="action-row">
@@ -793,6 +802,7 @@
     let useMaSwing = true;
     let useMaCross = false;
     let usePriceRange = false;
+    let useBbTurn = false;
     let useVolatility = false;
     let alertEnabled = false;
     let soundEnabled = true;
@@ -815,6 +825,9 @@
       useMaCross: false,
       priceRangeBars: 20,
       usePriceRange: false,
+      useBbTurn: false,
+      bbPeriod: 20,
+      bbMult: 2,
       targetAngle: 45,
       stochLabel: "5,3,3",
       activeCondLabel: "",
@@ -841,6 +854,8 @@
         if (s.maShortPeriod) document.getElementById("maShortPeriod").value = s.maShortPeriod;
         if (s.maLongPeriod) document.getElementById("maLongPeriod").value = s.maLongPeriod;
         if (s.priceRangeBars) document.getElementById("priceRangeBars").value = s.priceRangeBars;
+        if (s.bbPeriod) document.getElementById("bbPeriod").value = s.bbPeriod;
+        if (s.bbMult) document.getElementById("bbMult").value = s.bbMult;
         if (s.stochOverbought) document.getElementById("stochOverbought").value = s.stochOverbought;
         if (s.stochOversold) document.getElementById("stochOversold").value = s.stochOversold;
         if (s.targetAngle) document.getElementById("targetAngle").value = s.targetAngle;
@@ -856,6 +871,7 @@
         if (typeof s.useMaSwing === "boolean") useMaSwing = s.useMaSwing;
         if (typeof s.useMaCross === "boolean") useMaCross = s.useMaCross;
         if (typeof s.usePriceRange === "boolean") usePriceRange = s.usePriceRange;
+        if (typeof s.useBbTurn === "boolean") useBbTurn = s.useBbTurn;
         if (typeof s.useVolatility === "boolean") useVolatility = s.useVolatility;
       } catch (e) {}
       syncCondUI();
@@ -873,6 +889,8 @@
           maShortPeriod: document.getElementById("maShortPeriod").value,
           maLongPeriod: document.getElementById("maLongPeriod").value,
           priceRangeBars: document.getElementById("priceRangeBars").value,
+          bbPeriod: document.getElementById("bbPeriod").value,
+          bbMult: document.getElementById("bbMult").value,
           stochOverbought: document.getElementById("stochOverbought").value,
           stochOversold: document.getElementById("stochOversold").value,
           targetAngle: document.getElementById("targetAngle").value,
@@ -888,6 +906,7 @@
           useMaSwing,
           useMaCross,
           usePriceRange,
+          useBbTurn,
           useVolatility
         }));
       } catch (e) {}
@@ -921,6 +940,16 @@
       const v = parseInt(document.getElementById("priceRangeBars").value, 10);
       if (!Number.isFinite(v)) return 20;
       return Math.min(200, Math.max(1, v));
+    }
+
+    function getBbPeriod() {
+      const v = parseInt(document.getElementById("bbPeriod").value, 10);
+      return Number.isFinite(v) && v >= 2 && v <= 200 ? v : 20;
+    }
+
+    function getBbMult() {
+      const v = parseFloat(document.getElementById("bbMult").value);
+      return Number.isFinite(v) && v >= 0.5 && v <= 5 ? v : 2;
     }
 
     function getAngleHoldBars() {
@@ -962,8 +991,11 @@
       const volBtn = document.getElementById("condVolBtn");
       const maCrossBtn = document.getElementById("condMaCrossBtn");
       const priceRangeBtn = document.getElementById("condPriceRangeBtn");
+      const bbTurnBtn = document.getElementById("condBbTurnBtn");
       const { shortP: maShortP, longP: maLongP } = getMaCrossPeriods();
       const priceRangeBars = getPriceRangeBars();
+      const bbP = getBbPeriod();
+      const bbM = getBbMult();
 
       macdBtn.classList.toggle("active", useMacd);
       macdBtn.textContent = useMacd ? "✅ MACD 전환" : "⬜ MACD 끔";
@@ -998,6 +1030,11 @@
         ? `✅ ${priceRangeBars}봉 고저`
         : "⬜ N봉 고저 끔";
 
+      bbTurnBtn.classList.toggle("active", useBbTurn);
+      bbTurnBtn.textContent = useBbTurn
+        ? `✅ BB(${bbP},${bbM}) 선 꺾임`
+        : "⬜ BB선 꺾임 끔";
+
       document.getElementById("fieldMacd").classList.toggle("field-off", !useMacd && !useMacdZero);
       document.getElementById("fieldStochParams").classList.toggle("field-off", !useStoch && !useStochCross);
       document.getElementById("fieldOb").classList.toggle("field-off", !useStoch);
@@ -1008,6 +1045,8 @@
       document.getElementById("fieldMaShort").classList.toggle("field-off", !useMaCross);
       document.getElementById("fieldMaLong").classList.toggle("field-off", !useMaCross);
       document.getElementById("fieldPriceRangeBars").classList.toggle("field-off", !usePriceRange);
+      document.getElementById("fieldBbPeriod").classList.toggle("field-off", !useBbTurn);
+      document.getElementById("fieldBbMult").classList.toggle("field-off", !useBbTurn);
     }
 
     function toggleCond(kind) {
@@ -1019,6 +1058,7 @@
       else if (kind === "maSwing") useMaSwing = !useMaSwing;
       else if (kind === "maCross") useMaCross = !useMaCross;
       else if (kind === "priceRange") usePriceRange = !usePriceRange;
+      else if (kind === "bbTurn") useBbTurn = !useBbTurn;
       else if (kind === "vol") useVolatility = !useVolatility;
       syncCondUI();
       recomputeFromCache();
@@ -1266,6 +1306,21 @@
       };
     }
 
+    // 볼린저 밴드 선 꺾임 판정 (직전 2봉 비교)
+    // 매수: 상한선이 직전 봉 대비 위로 꺾임 / 매도: 하한선이 직전 봉 대비 아래로 꺾임
+    function checkBbTurn(bbSeries, idx) {
+      const bCurr = bbSeries ? bbSeries[idx] : null;
+      const bPrev = bbSeries ? bbSeries[idx - 1] : null;
+      const bPrev2 = bbSeries ? bbSeries[idx - 2] : null;
+      if (!bCurr || !bPrev || !bPrev2) {
+        return { buy: false, sell: false };
+      }
+      return {
+        buy: bPrev.upper <= bPrev2.upper && bCurr.upper > bPrev.upper,
+        sell: bPrev.lower >= bPrev2.lower && bCurr.lower < bPrev.lower
+      };
+    }
+
     function calcStochAt(klines, endIdx, kPeriod = 5, smoothK = 3, smoothD = 3) {
       if (endIdx + 1 < kPeriod + smoothK + smoothD) {
         return { k: null, d: null };
@@ -1423,7 +1478,7 @@
             try {
               const fetchInterval = interval === "10m" ? "5m" : interval;
               // 장기 이평 기간이 길면 그만큼 봉을 더 받아온다 (바이낸스 최대 1500봉)
-              const needBars = Math.min(1500, Math.max(250, maLongP + 120));
+              const needBars = Math.min(1500, Math.max(250, maLongP + 120, getBbPeriod() + 120));
               const fetchLimit = interval === "10m" ? Math.min(1500, needBars * 2) : needBars;
               const rawKlines = await fetchJson(`/klines?symbol=${sym}&interval=${fetchInterval}&limit=${fetchLimit}`);
               const klines = interval === "10m" ? aggregate5mTo10m(rawKlines) : rawKlines;
@@ -1469,15 +1524,17 @@
       const newlyFound = [];
       const currentKeys = new Set();
 
-      const anyCondOn = useMacd || useMacdZero || useStoch || useStochCross || useMaAngle || useMaSwing || useMaCross || usePriceRange || useVolatility;
-      const anyOtherOn = useMacdZero || useStoch || useStochCross || useMaAngle || useMaSwing || useMaCross || usePriceRange || useVolatility;
-      const onlyVolOn = !useMacd && !useMacdZero && !useStoch && !useStochCross && !useMaAngle && !useMaSwing && !useMaCross && !usePriceRange && useVolatility;
+      const anyCondOn = useMacd || useMacdZero || useStoch || useStochCross || useMaAngle || useMaSwing || useMaCross || usePriceRange || useBbTurn || useVolatility;
+      const anyOtherOn = useMacdZero || useStoch || useStochCross || useMaAngle || useMaSwing || useMaCross || usePriceRange || useBbTurn || useVolatility;
+      const onlyVolOn = !useMacd && !useMacdZero && !useStoch && !useStochCross && !useMaAngle && !useMaSwing && !useMaCross && !usePriceRange && !useBbTurn && useVolatility;
       const { atrPeriod, minAtrPct, minVol24h } = getVolThresholds();
       const minAng = Math.max(0, targetAngle - ANGLE_TOLERANCE);
       const maxAng = Math.min(90, targetAngle + ANGLE_TOLERANCE);
       const holdBars = getAngleHoldBars();
       const { shortP: maShortP, longP: maLongP } = getMaCrossPeriods();
       const priceRangeBars = getPriceRangeBars();
+      const bbTurnPeriod = getBbPeriod();
+      const bbTurnMult = getBbMult();
 
       for (const pair of lastUsdtPairs) {
         const sym = pair.symbol;
@@ -1515,6 +1572,11 @@
         const streakLiveUp = useMaAngle ? calcMaAngleHoldStreak(maArr, n - 1, "up", minAng, maxAng) : 0;
         const swingClosed = checkMaPrevSwing(maArr, n - 2, 80);
         const swingLive = checkMaPrevSwing(maArr, n - 1, 80);
+
+        // 볼린저 밴드 선 꺾임: 확정봉(n-2)은 n-4→n-3→n-2, 진행봉(n-1)은 n-3→n-2→n-1 비교
+        const bbSeries = useBbTurn ? calcBollingerSeries(closes, bbTurnPeriod, bbTurnMult) : null;
+        const bbTurnC = useBbTurn ? checkBbTurn(bbSeries, n - 2) : null;
+        const bbTurnL = useBbTurn ? checkBbTurn(bbSeries, n - 1) : null;
 
         // 이평 정배열/역배열: 확정봉(n-2), 진행봉(n-1) 기준 단기선 vs 장기선 배열 상태
         const crossClosed = calcMaCross(shortMaArr, longMaArr, n - 2);
@@ -1562,6 +1624,7 @@
           maAngle: null,
           holdTag: "",
           swingText: "",
+          bbTurnText: "",
           stochK: null,
           stochD: null,
           stochCross: null,
@@ -1578,8 +1641,9 @@
         const buySwingC = !useMaSwing || swingClosed.notBrokenLow;
         const buyMaCrossC = !useMaCross || crossClosed === "GC";
         const buyPriceRangeC = !usePriceRange || (prClosed !== null && prClosed.higherThanLow);
+        const buyBbTurnC = !useBbTurn || (bbTurnC !== null && bbTurnC.buy);
         const buyVolC = !useVolatility || (isHighVolC && (!onlyVolOn || chg24h >= 0));
-        const buyMatchedC = anyCondOn && buyStochC && buyCrossC && buyAngleC && buySwingC && buyMaCrossC && buyPriceRangeC && buyVolC && buyZeroC;
+        const buyMatchedC = anyCondOn && buyStochC && buyCrossC && buyAngleC && buySwingC && buyMaCrossC && buyPriceRangeC && buyBbTurnC && buyVolC && buyZeroC;
 
         const buyStochL = !useStoch || (stochLive.k !== null && stochLive.k <= stochOversold);
         const buyCrossL = !useStochCross || isLiveGC;
@@ -1587,8 +1651,9 @@
         const buySwingL = !useMaSwing || swingLive.notBrokenLow;
         const buyMaCrossL = !useMaCross || crossLive === "GC";
         const buyPriceRangeL = !usePriceRange || (prLive !== null && prLive.higherThanLow);
+        const buyBbTurnL = !useBbTurn || (bbTurnL !== null && bbTurnL.buy);
         const buyVolL = !useVolatility || (isHighVolL && (!onlyVolOn || chg24h >= 0));
-        const buyMatchedL = anyCondOn && buyStochL && buyCrossL && buyAngleL && buySwingL && buyMaCrossL && buyPriceRangeL && buyVolL && buyZeroL;
+        const buyMatchedL = anyCondOn && buyStochL && buyCrossL && buyAngleL && buySwingL && buyMaCrossL && buyPriceRangeL && buyBbTurnL && buyVolL && buyZeroL;
 
         // 매도 조건 (상승 각도 + 전고점 미돌파 + 과열 + DC + 고변동 + N봉 최고점↓ + MACD 음전)
         const sellStochC = !useStoch || (stochClosed.k !== null && stochClosed.k >= stochOverbought);
@@ -1597,8 +1662,9 @@
         const sellSwingC = !useMaSwing || swingClosed.notBrokenHigh;
         const sellMaCrossC = !useMaCross || crossClosed === "DC";
         const sellPriceRangeC = !usePriceRange || (prClosed !== null && prClosed.lowerThanHigh);
+        const sellBbTurnC = !useBbTurn || (bbTurnC !== null && bbTurnC.sell);
         const sellVolC = !useVolatility || (isHighVolC && (!onlyVolOn || chg24h < 0));
-        const sellMatchedC = anyCondOn && sellStochC && sellCrossC && sellAngleC && sellSwingC && sellMaCrossC && sellPriceRangeC && sellVolC && sellZeroC;
+        const sellMatchedC = anyCondOn && sellStochC && sellCrossC && sellAngleC && sellSwingC && sellMaCrossC && sellPriceRangeC && sellBbTurnC && sellVolC && sellZeroC;
 
         const sellStochL = !useStoch || (stochLive.k !== null && stochLive.k >= stochOverbought);
         const sellCrossL = !useStochCross || isLiveDC;
@@ -1606,8 +1672,9 @@
         const sellSwingL = !useMaSwing || swingLive.notBrokenHigh;
         const sellMaCrossL = !useMaCross || crossLive === "DC";
         const sellPriceRangeL = !usePriceRange || (prLive !== null && prLive.lowerThanHigh);
+        const sellBbTurnL = !useBbTurn || (bbTurnL !== null && bbTurnL.sell);
         const sellVolL = !useVolatility || (isHighVolL && (!onlyVolOn || chg24h < 0));
-        const sellMatchedL = anyCondOn && sellStochL && sellCrossL && sellAngleL && sellSwingL && sellMaCrossL && sellPriceRangeL && sellVolL && sellZeroL;
+        const sellMatchedL = anyCondOn && sellStochL && sellCrossL && sellAngleL && sellSwingL && sellMaCrossL && sellPriceRangeL && sellBbTurnL && sellVolL && sellZeroL;
 
         // 리스트를 끄는 트리거: 켜진 MACD 계열(히스토그램 전환 / 영선 돌파)이 우선하고,
         // 둘 다 꺼져 있을 때만 나머지 켜진 조건의 조합으로 상위 종목을 훑는다.
@@ -1625,6 +1692,7 @@
             maAngle: angClosed,
             holdTag: angleHoldTag(streakClosedDown, holdBars),
             swingText: swingClosed.prevLow ? (swingClosed.notBrokenLow ? "전저지지" : "전저이탈") : "",
+            bbTurnText: bbTurnC && bbTurnC.buy ? "BB상한↑" : "",
             stochK: stochClosed.k,
             stochD: stochClosed.d,
             stochCross: isClosedGC ? "GC" : isClosedDC ? "DC" : null,
@@ -1645,6 +1713,7 @@
             maAngle: angLive,
             holdTag: angleHoldTag(streakLiveDown, holdBars),
             swingText: swingLive.prevLow ? (swingLive.notBrokenLow ? "전저지지" : "전저이탈") : "",
+            bbTurnText: bbTurnL && bbTurnL.buy ? "BB상한↑" : "",
             stochK: stochLive.k,
             stochD: stochLive.d,
             stochCross: isLiveGC ? "GC" : isLiveDC ? "DC" : null,
@@ -1669,6 +1738,7 @@
             maAngle: angClosed,
             holdTag: angleHoldTag(streakClosedUp, holdBars),
             swingText: swingClosed.prevHigh ? (swingClosed.notBrokenHigh ? "전고저항" : "전고돌파") : "",
+            bbTurnText: bbTurnC && bbTurnC.sell ? "BB하한↓" : "",
             stochK: stochClosed.k,
             stochD: stochClosed.d,
             stochCross: isClosedGC ? "GC" : isClosedDC ? "DC" : null,
@@ -1689,6 +1759,7 @@
             maAngle: angLive,
             holdTag: angleHoldTag(streakLiveUp, holdBars),
             swingText: swingLive.prevHigh ? (swingLive.notBrokenHigh ? "전고저항" : "전고돌파") : "",
+            bbTurnText: bbTurnL && bbTurnL.sell ? "BB하한↓" : "",
             stochK: stochLive.k,
             stochD: stochLive.d,
             stochCross: isLiveGC ? "GC" : isLiveDC ? "DC" : null,
@@ -1710,6 +1781,7 @@
       if (useMaSwing) condParts.push(`${maPeriod}선 전고/전저`);
       if (useMaCross) condParts.push(`이평 ${maShortP}/${maLongP} 정/역배열`);
       if (usePriceRange) condParts.push(`${priceRangeBars}봉 고저`);
+      if (useBbTurn) condParts.push(`BB(${bbTurnPeriod},${bbTurnMult}) 선 꺾임`);
       if (useVolatility) condParts.push(`고변동(ATR${atrPeriod} ${minAtrPct}%/24h ${minVol24h}%)`);
       const activeCondLabel = condParts.length > 0 ? condParts.join("·") : "조건 없음";
 
@@ -1725,6 +1797,9 @@
         atrPeriod,
         stochLabel: `${sk},${ssk},${ssd}`,
         useMacdZero,
+        useBbTurn,
+        bbPeriod: bbTurnPeriod,
+        bbMult: bbTurnMult,
         activeCondLabel,
         buyClosed,
         buyLive,
@@ -1747,11 +1822,12 @@
     function needsMoreKlines() {
       if (klinesCache.size === 0) return false;
       const { longP } = getMaCrossPeriods();
+      const bbP = useBbTurn ? getBbPeriod() : 0;
       let maxLen = 0;
       for (const kl of klinesCache.values()) {
         if (kl.length > maxLen) maxLen = kl.length;
       }
-      return maxLen > 0 && maxLen < longP + 3;
+      return maxLen > 0 && (maxLen < longP + 3 || (bbP > 0 && maxLen < bbP + 3));
     }
 
     function recomputeFromCache() {
@@ -1855,6 +1931,9 @@
           : item.maCross === "DC"
             ? `<span class="pill pill-red">역배열</span>`
             : "";
+        const bbTurnBadge = item.bbTurnText
+          ? `<span class="pill ${isGreen ? "pill-green" : "pill-red"}">${item.bbTurnText}</span>`
+          : "";
         const cardSigCls = item.signal === "buy"
           ? "is-signal-buy"
           : item.signal === "sell"
@@ -1875,6 +1954,7 @@
           ? ` · MA${scanData.maShort ?? 5}/${scanData.maLong ?? 20} ${item.maCross === "GC" ? "정배열" : "역배열"}`
           : "";
         const priceRangeMeta = item.priceRangeText ? ` · ${item.priceRangeText}` : "";
+        const bbTurnMeta = item.bbTurnText ? ` · BB(${scanData.bbPeriod ?? 20},${scanData.bbMult ?? 2}) ${item.bbTurnText}` : "";
         const tvUrl = `https://www.binance.com/ko/futures/${item.symbol}`;
         return `
           <div class="coin-card ${item.isNew ? "is-new" : ""} ${cardSigCls}">
@@ -1885,11 +1965,12 @@
                 ${sigBadge}
                 ${zeroBadge}
                 ${maCrossBadge}
+                ${bbTurnBadge}
                 ${volBadge}
                 ${newBadge}
               </div>
               <div class="coin-meta">
-                24h <span class="${chgColor}">${chgSign}${item.changePct.toFixed(2)}%</span>${range24Text}${atrText} · 거래대금 $${formatVol(item.quoteVol)}${maText}${swingText}${stochText}${macdText}${maCrossText}${priceRangeMeta}
+                24h <span class="${chgColor}">${chgSign}${item.changePct.toFixed(2)}%</span>${range24Text}${atrText} · 거래대금 $${formatVol(item.quoteVol)}${maText}${swingText}${stochText}${macdText}${maCrossText}${priceRangeMeta}${bbTurnMeta}
               </div>
             </div>
             <div class="coin-right">
