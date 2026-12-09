@@ -701,7 +701,7 @@
               <option value="150" selected>상위 150</option>
             </select>
           </div>
-          <div class="field">
+          <div class="field" id="hiddenFieldBbMode">
             <label>BB 돌파 기준</label>
             <select id="hiddenBbMode">
               <option value="cross" selected>돌파 순간 (크로스)</option>
@@ -722,8 +722,9 @@
           </div>
         </div>
 
-        <div class="cond-row" style="grid-template-columns: repeat(3, 1fr);">
+        <div class="cond-row" style="grid-template-columns: repeat(2, 1fr);">
           <button id="hiddenCondBbBtn" class="cond-btn active" onclick="toggleHiddenCond('bb')">✅ BB 상/하한 돌파</button>
+          <button id="hiddenCondBbTurnBtn" class="cond-btn active" onclick="toggleHiddenCond('bbTurn')">✅ BB선 꺾임</button>
           <button id="hiddenCondOscBtn" class="cond-btn active" onclick="toggleHiddenCond('osc')">✅ MACD 오실레이터</button>
           <button id="hiddenCondZeroBtn" class="cond-btn active" onclick="toggleHiddenCond('zero')">✅ MACD 0선 돌파</button>
         </div>
@@ -731,8 +732,9 @@
         <button id="hiddenScanBtn" class="btn btn-primary" style="width: 100%;" onclick="runHiddenScan()">🔮 히든 조건식 스캔</button>
 
         <div class="rec-note">
-          <b>매수</b>: BB 상한선 돌파 · MACD 오실레이터 양전 · MACD 0선 상향 돌파<br>
-          <b>매도</b>: BB 하한선 돌파 · MACD 오실레이터 음전 · MACD 0선 하향 돌파 (켜진 조건 AND 결합)
+          <b>매수</b>: BB 상한선 돌파 · BB 상한선 위로 꺾임 · MACD 오실레이터 양전 · MACD 0선 상향 돌파<br>
+          <b>매도</b>: BB 하한선 돌파 · BB 하한선 아래로 꺾임 · MACD 오실레이터 음전 · MACD 0선 하향 돌파 (켜진 조건 AND 결합)<br>
+          <b>BB선 꺾임</b>: 밴드 선 자체의 방향 전환 — 상한선이 내려오다·보합이다 상승 전환하면 매수, 하한선이 올라오다·보합이다 하락 전환하면 매도 (직전 2봉 비교)
         </div>
       </section>
 
@@ -2351,6 +2353,7 @@
     /* ===== 히든 탭 ===== */
     const HIDDEN_SETTINGS_KEY = "macd_scanner_hidden_settings_v1";
     let hiddenUseBb = true;
+    let hiddenUseBbTurn = true;
     let hiddenUseOsc = true;
     let hiddenUseZero = true;
     let hiddenFilter = "buy"; // buy | sell
@@ -2387,11 +2390,15 @@
       const bbP = getHiddenBbPeriod();
       const bbM = getHiddenBbMult();
       const bbBtn = document.getElementById("hiddenCondBbBtn");
+      const bbTurnBtn = document.getElementById("hiddenCondBbTurnBtn");
       const oscBtn = document.getElementById("hiddenCondOscBtn");
       const zeroBtn = document.getElementById("hiddenCondZeroBtn");
 
       bbBtn.classList.toggle("active", hiddenUseBb);
       bbBtn.textContent = hiddenUseBb ? `✅ BB(${bbP},${bbM}) 돌파` : "⬜ BB 돌파 끔";
+
+      bbTurnBtn.classList.toggle("active", hiddenUseBbTurn);
+      bbTurnBtn.textContent = hiddenUseBbTurn ? `✅ BB(${bbP},${bbM}) 선 꺾임` : "⬜ BB선 꺾임 끔";
 
       oscBtn.classList.toggle("active", hiddenUseOsc);
       oscBtn.textContent = hiddenUseOsc ? "✅ MACD 오실레이터" : "⬜ 오실레이터 끔";
@@ -2399,8 +2406,10 @@
       zeroBtn.classList.toggle("active", hiddenUseZero);
       zeroBtn.textContent = hiddenUseZero ? "✅ MACD 0선 돌파" : "⬜ 0선 돌파 끔";
 
-      document.getElementById("hiddenFieldBbPeriod").classList.toggle("field-off", !hiddenUseBb);
-      document.getElementById("hiddenFieldBbMult").classList.toggle("field-off", !hiddenUseBb);
+      const bbFieldsOn = hiddenUseBb || hiddenUseBbTurn;
+      document.getElementById("hiddenFieldBbPeriod").classList.toggle("field-off", !bbFieldsOn);
+      document.getElementById("hiddenFieldBbMult").classList.toggle("field-off", !bbFieldsOn);
+      document.getElementById("hiddenFieldBbMode").classList.toggle("field-off", !hiddenUseBb);
       document.getElementById("hiddenFieldMacd").classList.toggle("field-off", !hiddenUseOsc && !hiddenUseZero);
     }
 
@@ -2416,6 +2425,7 @@
           if (s.bbMult) document.getElementById("hiddenBbMult").value = s.bbMult;
           if (s.macdParams) document.getElementById("hiddenMacdParams").value = s.macdParams;
           if (typeof s.hiddenUseBb === "boolean") hiddenUseBb = s.hiddenUseBb;
+          if (typeof s.hiddenUseBbTurn === "boolean") hiddenUseBbTurn = s.hiddenUseBbTurn;
           if (typeof s.hiddenUseOsc === "boolean") hiddenUseOsc = s.hiddenUseOsc;
           if (typeof s.hiddenUseZero === "boolean") hiddenUseZero = s.hiddenUseZero;
         }
@@ -2433,6 +2443,7 @@
           bbMult: document.getElementById("hiddenBbMult").value,
           macdParams: document.getElementById("hiddenMacdParams").value,
           hiddenUseBb,
+          hiddenUseBbTurn,
           hiddenUseOsc,
           hiddenUseZero
         }));
@@ -2441,6 +2452,7 @@
 
     function toggleHiddenCond(kind) {
       if (kind === "bb") hiddenUseBb = !hiddenUseBb;
+      else if (kind === "bbTurn") hiddenUseBbTurn = !hiddenUseBbTurn;
       else if (kind === "osc") hiddenUseOsc = !hiddenUseOsc;
       else if (kind === "zero") hiddenUseZero = !hiddenUseZero;
       syncHiddenUI();
@@ -2467,7 +2479,7 @@
       const bbMult = getHiddenBbMult();
       const bbMode = document.getElementById("hiddenBbMode").value;
       const [fast, slow, sig] = parseTriplet("hiddenMacdParams", [12, 26, 9]);
-      const anyOn = hiddenUseBb || hiddenUseOsc || hiddenUseZero;
+      const anyOn = hiddenUseBb || hiddenUseBbTurn || hiddenUseOsc || hiddenUseZero;
 
       const buyClosed = [], buyLive = [], sellClosed = [], sellLive = [];
       let tClosed = "", tLive = "";
@@ -2522,17 +2534,33 @@
             }
           }
 
+          let bbTurnBuy = true, bbTurnSell = true, bbTurnTagBuy = "", bbTurnTagSell = "";
+          if (hiddenUseBbTurn) {
+            const bPrev2 = bb[idx - 2];
+            if (!bCurr || !bPrev || !bPrev2) {
+              bbTurnBuy = false;
+              bbTurnSell = false;
+            } else {
+              bbTurnBuy = bPrev.upper <= bPrev2.upper && bCurr.upper > bPrev.upper;
+              bbTurnSell = bPrev.lower >= bPrev2.lower && bCurr.lower < bPrev.lower;
+            }
+            bbTurnTagBuy = bbTurnBuy ? "BB상한↑" : "";
+            bbTurnTagSell = bbTurnSell ? "BB하한↓" : "";
+          }
+
           const oscBuy = !hiddenUseOsc || (hPrev <= 0 && hCurr > 0);
           const oscSell = !hiddenUseOsc || (hPrev >= 0 && hCurr < 0);
           const zeroBuy = !hiddenUseZero || (mPrev <= 0 && mCurr > 0);
           const zeroSell = !hiddenUseZero || (mPrev >= 0 && mCurr < 0);
 
-          const isBuy = anyOn && bbBuy && oscBuy && zeroBuy;
-          const isSell = anyOn && bbSell && oscSell && zeroSell;
+          const isBuy = anyOn && bbBuy && bbTurnBuy && oscBuy && zeroBuy;
+          const isSell = anyOn && bbSell && bbTurnSell && oscSell && zeroSell;
           return {
             isBuy,
             isSell,
             bbTag,
+            bbTurnTagBuy,
+            bbTurnTagSell,
             hCurr,
             mCurr,
             oscText: `오실 ${hCurr >= 0 ? "+" : ""}${formatIndicator(hCurr)}`,
@@ -2557,6 +2585,7 @@
             price: closes[iC],
             atrPct: atrClosed,
             bbTag: resC.bbTag,
+            bbTurnTag: resC.bbTurnTagBuy,
             oscText: resC.oscText,
             zeroText: resC.zeroText
           });
@@ -2566,6 +2595,7 @@
             ...base,
             atrPct: atrLive,
             bbTag: resL.bbTag,
+            bbTurnTag: resL.bbTurnTagBuy,
             oscText: resL.oscText,
             zeroText: resL.zeroText
           });
@@ -2576,6 +2606,7 @@
             price: closes[iC],
             atrPct: atrClosed,
             bbTag: resC.bbTag,
+            bbTurnTag: resC.bbTurnTagSell,
             oscText: resC.oscText,
             zeroText: resC.zeroText
           });
@@ -2585,6 +2616,7 @@
             ...base,
             atrPct: atrLive,
             bbTag: resL.bbTag,
+            bbTurnTag: resL.bbTurnTagSell,
             oscText: resL.oscText,
             zeroText: resL.zeroText
           });
@@ -2593,6 +2625,7 @@
 
       const parts = [];
       if (hiddenUseBb) parts.push(`BB(${bbPeriod},${bbMult}) ${bbMode === "outside" ? "밖 유지" : "돌파"}`);
+      if (hiddenUseBbTurn) parts.push(`BB(${bbPeriod},${bbMult}) 선 꺾임`);
       if (hiddenUseOsc) parts.push(`MACD오실(${fast},${slow},${sig})`);
       if (hiddenUseZero) parts.push(`MACD 0선돌파`);
       const activeLabel = parts.length ? parts.join(" · ") : "조건 없음";
@@ -2649,6 +2682,7 @@
         const chgSign = item.changePct >= 0 ? "+" : "";
         const atrText = item.atrPct !== null ? ` · ATR14 ${item.atrPct.toFixed(2)}%` : "";
         const bbBadge = hiddenUseBb && item.bbTag ? `<span class="pill ${pillCls}">${item.bbTag}</span>` : "";
+        const bbTurnBadge = hiddenUseBbTurn && item.bbTurnTag ? `<span class="pill ${pillCls}">${item.bbTurnTag}</span>` : "";
         const tvUrl = `https://www.binance.com/ko/futures/${item.symbol}`;
         return `
           <div class="coin-card ${sigCls}">
@@ -2658,6 +2692,7 @@
                 <span class="pill ${pillCls}">${tagText}</span>
                 ${dirBadge}
                 ${bbBadge}
+                ${bbTurnBadge}
               </div>
               <div class="coin-meta">
                 24h <span class="${chgColor}">${chgSign}${item.changePct.toFixed(2)}%</span>${atrText} · 거래대금 $${formatVol(item.quoteVol)} · ${item.oscText} · ${item.zeroText}
