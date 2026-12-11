@@ -578,6 +578,7 @@
       <div class="cond-row">
         <button id="condMacdBtn" class="cond-btn active" onclick="toggleCond('macd')">✅ MACD 전환</button>
         <button id="condMacdZeroBtn" class="cond-btn" onclick="toggleCond('macdZero')">⬜ MACD 영선돌파 끔</button>
+        <button id="condDeaZeroBtn" class="cond-btn" onclick="toggleCond('deaZero')" title="DEA(시그널선)가 0선을 상향 돌파하면 매수, 하향 이탈하면 매도로 봅니다. MACD 전환을 끄고 이것만 켜면 DEA 영선 돌파/이탈 종목만 훑습니다.">⬜ DEA 영선돌파 끔</button>
         <button id="condStochBtn" class="cond-btn active" onclick="toggleCond('stoch')">✅ 과열/침체</button>
         <button id="condStochCrossBtn" class="cond-btn active" onclick="toggleCond('stochCross')">✅ Stoch GC/DC</button>
         <button id="condMaAngleBtn" class="cond-btn active" onclick="toggleCond('maAngle')">✅ 5선 45°</button>
@@ -796,6 +797,7 @@
     let sortByVol = false;
     let useMacd = true;
     let useMacdZero = false;
+    let useDeaZero = false;
     let useStoch = true;
     let useStochCross = true;
     let useMaAngle = true;
@@ -865,6 +867,7 @@
         if (s.minVol24h) document.getElementById("minVol24h").value = s.minVol24h;
         if (typeof s.useMacd === "boolean") useMacd = s.useMacd;
         if (typeof s.useMacdZero === "boolean") useMacdZero = s.useMacdZero;
+        if (typeof s.useDeaZero === "boolean") useDeaZero = s.useDeaZero;
         if (typeof s.useStoch === "boolean") useStoch = s.useStoch;
         if (typeof s.useStochCross === "boolean") useStochCross = s.useStochCross;
         if (typeof s.useMaAngle === "boolean") useMaAngle = s.useMaAngle;
@@ -900,6 +903,7 @@
           minVol24h: document.getElementById("minVol24h").value,
           useMacd,
           useMacdZero,
+          useDeaZero,
           useStoch,
           useStochCross,
           useMaAngle,
@@ -984,6 +988,7 @@
       const holdBars = getAngleHoldBars();
       const macdBtn = document.getElementById("condMacdBtn");
       const macdZeroBtn = document.getElementById("condMacdZeroBtn");
+      const deaZeroBtn = document.getElementById("condDeaZeroBtn");
       const stochBtn = document.getElementById("condStochBtn");
       const crossBtn = document.getElementById("condStochCrossBtn");
       const angleBtn = document.getElementById("condMaAngleBtn");
@@ -1002,6 +1007,9 @@
 
       macdZeroBtn.classList.toggle("active", useMacdZero);
       macdZeroBtn.textContent = useMacdZero ? "✅ MACD 영선돌파" : "⬜ MACD 영선돌파 끔";
+
+      deaZeroBtn.classList.toggle("active", useDeaZero);
+      deaZeroBtn.textContent = useDeaZero ? "✅ DEA 영선돌파" : "⬜ DEA 영선돌파 끔";
 
       stochBtn.classList.toggle("active", useStoch);
       stochBtn.textContent = useStoch ? "✅ 과열/침체" : "⬜ 과열/침체 끔";
@@ -1035,7 +1043,7 @@
         ? `✅ BB(${bbP},${bbM}) 선 꺾임`
         : "⬜ BB선 꺾임 끔";
 
-      document.getElementById("fieldMacd").classList.toggle("field-off", !useMacd && !useMacdZero);
+      document.getElementById("fieldMacd").classList.toggle("field-off", !useMacd && !useMacdZero && !useDeaZero);
       document.getElementById("fieldStochParams").classList.toggle("field-off", !useStoch && !useStochCross);
       document.getElementById("fieldOb").classList.toggle("field-off", !useStoch);
       document.getElementById("fieldOs").classList.toggle("field-off", !useStoch);
@@ -1052,6 +1060,7 @@
     function toggleCond(kind) {
       if (kind === "macd") useMacd = !useMacd;
       else if (kind === "macdZero") useMacdZero = !useMacdZero;
+      else if (kind === "deaZero") useDeaZero = !useDeaZero;
       else if (kind === "stoch") useStoch = !useStoch;
       else if (kind === "stochCross") useStochCross = !useStochCross;
       else if (kind === "maAngle") useMaAngle = !useMaAngle;
@@ -1524,9 +1533,9 @@
       const newlyFound = [];
       const currentKeys = new Set();
 
-      const anyCondOn = useMacd || useMacdZero || useStoch || useStochCross || useMaAngle || useMaSwing || useMaCross || usePriceRange || useBbTurn || useVolatility;
-      const anyOtherOn = useMacdZero || useStoch || useStochCross || useMaAngle || useMaSwing || useMaCross || usePriceRange || useBbTurn || useVolatility;
-      const onlyVolOn = !useMacd && !useMacdZero && !useStoch && !useStochCross && !useMaAngle && !useMaSwing && !useMaCross && !usePriceRange && !useBbTurn && useVolatility;
+      const anyCondOn = useMacd || useMacdZero || useDeaZero || useStoch || useStochCross || useMaAngle || useMaSwing || useMaCross || usePriceRange || useBbTurn || useVolatility;
+      const anyOtherOn = useMacdZero || useDeaZero || useStoch || useStochCross || useMaAngle || useMaSwing || useMaCross || usePriceRange || useBbTurn || useVolatility;
+      const onlyVolOn = !useMacd && !useMacdZero && !useDeaZero && !useStoch && !useStochCross && !useMaAngle && !useMaSwing && !useMaCross && !usePriceRange && !useBbTurn && useVolatility;
       const { atrPeriod, minAtrPct, minVol24h } = getVolThresholds();
       const minAng = Math.max(0, targetAngle - ANGLE_TOLERANCE);
       const maxAng = Math.min(90, targetAngle + ANGLE_TOLERANCE);
@@ -1561,6 +1570,18 @@
         const buyZeroL = !useMacdZero || zeroUpL;
         const sellZeroC = !useMacdZero || zeroDownC;
         const sellZeroL = !useMacdZero || zeroDownL;
+
+        // DEA(시그널선)의 0선(영선) 돌파/이탈: 확정봉은 n-3→n-2, 진행봉은 n-2→n-1
+        const deaSeries = macdData.signal;
+        const d3 = deaSeries[n - 3], d2 = deaSeries[n - 2], d1 = deaSeries[n - 1];
+        const deaUpC = d3 <= 0 && d2 > 0;
+        const deaDownC = d3 >= 0 && d2 < 0;
+        const deaUpL = d2 <= 0 && d1 > 0;
+        const deaDownL = d2 >= 0 && d1 < 0;
+        const buyDeaZeroC = !useDeaZero || deaUpC;
+        const buyDeaZeroL = !useDeaZero || deaUpL;
+        const sellDeaZeroC = !useDeaZero || deaDownC;
+        const sellDeaZeroL = !useDeaZero || deaDownL;
 
         const price = closes[n - 1];
 
@@ -1630,6 +1651,8 @@
           stochCross: null,
           macdVal: null,
           zeroCross: null,
+          deaVal: null,
+          deaCross: null,
           maCross: null,
           priceRangeText: ""
         };
@@ -1643,7 +1666,7 @@
         const buyPriceRangeC = !usePriceRange || (prClosed !== null && prClosed.higherThanLow);
         const buyBbTurnC = !useBbTurn || (bbTurnC !== null && bbTurnC.buy);
         const buyVolC = !useVolatility || (isHighVolC && (!onlyVolOn || chg24h >= 0));
-        const buyMatchedC = anyCondOn && buyStochC && buyCrossC && buyAngleC && buySwingC && buyMaCrossC && buyPriceRangeC && buyBbTurnC && buyVolC && buyZeroC;
+        const buyMatchedC = anyCondOn && buyStochC && buyCrossC && buyAngleC && buySwingC && buyMaCrossC && buyPriceRangeC && buyBbTurnC && buyVolC && buyZeroC && buyDeaZeroC;
 
         const buyStochL = !useStoch || (stochLive.k !== null && stochLive.k <= stochOversold);
         const buyCrossL = !useStochCross || isLiveGC;
@@ -1653,7 +1676,7 @@
         const buyPriceRangeL = !usePriceRange || (prLive !== null && prLive.higherThanLow);
         const buyBbTurnL = !useBbTurn || (bbTurnL !== null && bbTurnL.buy);
         const buyVolL = !useVolatility || (isHighVolL && (!onlyVolOn || chg24h >= 0));
-        const buyMatchedL = anyCondOn && buyStochL && buyCrossL && buyAngleL && buySwingL && buyMaCrossL && buyPriceRangeL && buyBbTurnL && buyVolL && buyZeroL;
+        const buyMatchedL = anyCondOn && buyStochL && buyCrossL && buyAngleL && buySwingL && buyMaCrossL && buyPriceRangeL && buyBbTurnL && buyVolL && buyZeroL && buyDeaZeroL;
 
         // 매도 조건 (상승 각도 + 전고점 미돌파 + 과열 + DC + 고변동 + N봉 최고점↓ + MACD 음전)
         const sellStochC = !useStoch || (stochClosed.k !== null && stochClosed.k >= stochOverbought);
@@ -1664,7 +1687,7 @@
         const sellPriceRangeC = !usePriceRange || (prClosed !== null && prClosed.lowerThanHigh);
         const sellBbTurnC = !useBbTurn || (bbTurnC !== null && bbTurnC.sell);
         const sellVolC = !useVolatility || (isHighVolC && (!onlyVolOn || chg24h < 0));
-        const sellMatchedC = anyCondOn && sellStochC && sellCrossC && sellAngleC && sellSwingC && sellMaCrossC && sellPriceRangeC && sellBbTurnC && sellVolC && sellZeroC;
+        const sellMatchedC = anyCondOn && sellStochC && sellCrossC && sellAngleC && sellSwingC && sellMaCrossC && sellPriceRangeC && sellBbTurnC && sellVolC && sellZeroC && sellDeaZeroC;
 
         const sellStochL = !useStoch || (stochLive.k !== null && stochLive.k >= stochOverbought);
         const sellCrossL = !useStochCross || isLiveDC;
@@ -1674,7 +1697,7 @@
         const sellPriceRangeL = !usePriceRange || (prLive !== null && prLive.lowerThanHigh);
         const sellBbTurnL = !useBbTurn || (bbTurnL !== null && bbTurnL.sell);
         const sellVolL = !useVolatility || (isHighVolL && (!onlyVolOn || chg24h < 0));
-        const sellMatchedL = anyCondOn && sellStochL && sellCrossL && sellAngleL && sellSwingL && sellMaCrossL && sellPriceRangeL && sellBbTurnL && sellVolL && sellZeroL;
+        const sellMatchedL = anyCondOn && sellStochL && sellCrossL && sellAngleL && sellSwingL && sellMaCrossL && sellPriceRangeL && sellBbTurnL && sellVolL && sellZeroL && sellDeaZeroL;
 
         // 리스트를 끄는 트리거: 켜진 MACD 계열(히스토그램 전환 / 영선 돌파)이 우선하고,
         // 둘 다 꺼져 있을 때만 나머지 켜진 조건의 조합으로 상위 종목을 훑는다.
@@ -1698,6 +1721,8 @@
             stochCross: isClosedGC ? "GC" : isClosedDC ? "DC" : null,
             macdVal: m2,
             zeroCross: zeroUpC ? "up" : null,
+            deaVal: d2,
+            deaCross: deaUpC ? "up" : null,
             maCross: crossClosed,
             priceRangeText: prClosed ? (prClosed.higherThanLow ? `${priceRangeBars}봉 저점↑` : `${priceRangeBars}봉 저점이탈`) : ""
           });
@@ -1719,6 +1744,8 @@
             stochCross: isLiveGC ? "GC" : isLiveDC ? "DC" : null,
             macdVal: m1,
             zeroCross: zeroUpL ? "up" : null,
+            deaVal: d1,
+            deaCross: deaUpL ? "up" : null,
             maCross: crossLive,
             priceRangeText: prLive ? (prLive.higherThanLow ? `${priceRangeBars}봉 저점↑` : `${priceRangeBars}봉 저점이탈`) : ""
           });
@@ -1744,6 +1771,8 @@
             stochCross: isClosedGC ? "GC" : isClosedDC ? "DC" : null,
             macdVal: m2,
             zeroCross: zeroDownC ? "down" : null,
+            deaVal: d2,
+            deaCross: deaDownC ? "down" : null,
             maCross: crossClosed,
             priceRangeText: prClosed ? (prClosed.lowerThanHigh ? `${priceRangeBars}봉 고점↓` : `${priceRangeBars}봉 고점돌파`) : ""
           });
@@ -1765,6 +1794,8 @@
             stochCross: isLiveGC ? "GC" : isLiveDC ? "DC" : null,
             macdVal: m1,
             zeroCross: zeroDownL ? "down" : null,
+            deaVal: d1,
+            deaCross: deaDownL ? "down" : null,
             maCross: crossLive,
             priceRangeText: prLive ? (prLive.lowerThanHigh ? `${priceRangeBars}봉 고점↓` : `${priceRangeBars}봉 고점돌파`) : ""
           });
@@ -1775,6 +1806,7 @@
       const condParts = [];
       if (useMacd) condParts.push(`MACD(${fast},${slow},${sig})`);
       if (useMacdZero) condParts.push(`MACD영선돌파(${fast},${slow})`);
+      if (useDeaZero) condParts.push(`DEA영선돌파(${sig})`);
       if (useStoch) condParts.push(`Stoch ${stochOversold}/${stochOverbought}`);
       if (useStochCross) condParts.push("GC/DC");
       if (useMaAngle) condParts.push(`${maPeriod}선 ${targetAngle}°±${ANGLE_TOLERANCE}° ${holdBars}봉↑`);
@@ -1797,6 +1829,7 @@
         atrPeriod,
         stochLabel: `${sk},${ssk},${ssd}`,
         useMacdZero,
+        useDeaZero,
         useBbTurn,
         bbPeriod: bbTurnPeriod,
         bbMult: bbTurnMult,
@@ -1926,6 +1959,11 @@
           : item.zeroCross === "down"
             ? `<span class="pill pill-red">영선 붕괴</span>`
             : "";
+        const deaBadge = item.deaCross === "up"
+          ? `<span class="pill pill-green">DEA 영선돌파</span>`
+          : item.deaCross === "down"
+            ? `<span class="pill pill-red">DEA 영선이탈</span>`
+            : "";
         const maCrossBadge = item.maCross === "GC"
           ? `<span class="pill pill-green">정배열</span>`
           : item.maCross === "DC"
@@ -1950,6 +1988,9 @@
         const macdText = Number.isFinite(item.macdVal) && (scanData.useMacdZero || item.zeroCross)
           ? ` · MACD0선 ${item.macdVal >= 0 ? "+" : ""}${formatIndicator(item.macdVal)}${item.zeroCross === "up" ? " (영선 돌파)" : item.zeroCross === "down" ? " (영선 붕괴)" : ""}`
           : "";
+        const deaText = Number.isFinite(item.deaVal) && (scanData.useDeaZero || item.deaCross)
+          ? ` · DEA0선 ${item.deaVal >= 0 ? "+" : ""}${formatIndicator(item.deaVal)}${item.deaCross === "up" ? " (DEA 영선돌파)" : item.deaCross === "down" ? " (DEA 영선이탈)" : ""}`
+          : "";
         const maCrossText = item.maCross
           ? ` · MA${scanData.maShort ?? 5}/${scanData.maLong ?? 20} ${item.maCross === "GC" ? "정배열" : "역배열"}`
           : "";
@@ -1964,13 +2005,14 @@
                 <span class="pill ${pillCls}">${tagText}</span>
                 ${sigBadge}
                 ${zeroBadge}
+                ${deaBadge}
                 ${maCrossBadge}
                 ${bbTurnBadge}
                 ${volBadge}
                 ${newBadge}
               </div>
               <div class="coin-meta">
-                24h <span class="${chgColor}">${chgSign}${item.changePct.toFixed(2)}%</span>${range24Text}${atrText} · 거래대금 $${formatVol(item.quoteVol)}${maText}${swingText}${stochText}${macdText}${maCrossText}${priceRangeMeta}${bbTurnMeta}
+                24h <span class="${chgColor}">${chgSign}${item.changePct.toFixed(2)}%</span>${range24Text}${atrText} · 거래대금 $${formatVol(item.quoteVol)}${maText}${swingText}${stochText}${macdText}${deaText}${maCrossText}${priceRangeMeta}${bbTurnMeta}
               </div>
             </div>
             <div class="coin-right">
