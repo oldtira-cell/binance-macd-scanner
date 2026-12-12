@@ -859,7 +859,7 @@
       </div>
 
       <div id="bandResultsArea">
-        <div class="empty-box">변수를 설정하고 <b>🎯 밴드 복귀 스캔</b>을 누르면 밴드 안으로 되돌아온 종목이 여기에 표시됩니다.</div>
+        <div class="empty-box">변수를 설정하고 <b>🎯 밴드 스캔</b>을 누르면 조건에 맞는 종목이 여기에 표시됩니다.</div>
       </div>
     </div>
   </div>
@@ -3191,11 +3191,13 @@
           const pctB = bCurr.upper > bCurr.lower
             ? ((cCurr - bCurr.lower) / (bCurr.upper - bCurr.lower)) * 100
             : 50;
-          const distPct = retBuy && bCurr.lower > 0
-            ? ((cCurr - bCurr.lower) / bCurr.lower) * 100
-            : retSell && bCurr.upper > 0
-              ? ((bCurr.upper - cCurr) / bCurr.upper) * 100
-              : null;
+          const distPct = !bandUseReturn
+            ? null
+            : retBuy && bCurr.lower > 0
+              ? ((cCurr - bCurr.lower) / bCurr.lower) * 100
+              : retSell && bCurr.upper > 0
+                ? ((bCurr.upper - cCurr) / bCurr.upper) * 100
+                : null;
           const lowerPct = bPrev.lower > 0 ? ((bCurr.lower - bPrev.lower) / bPrev.lower) * 100 : null;
           const upperPct = bPrev.upper > 0 ? ((bCurr.upper - bPrev.upper) / bPrev.upper) * 100 : null;
           return { buy, sell, retBuy, retSell, slopeBuy, slopeSell, pctB, distPct, lowerPct, upperPct };
