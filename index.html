@@ -817,12 +817,17 @@
           </div>
         </div>
 
-        <button id="bandScanBtn" class="btn btn-primary" style="width: 100%;" onclick="runBandScan()">🎯 밴드 복귀 스캔</button>
+        <div class="cond-row" style="grid-template-columns: repeat(2, 1fr);">
+          <button id="bandCondReturnBtn" class="cond-btn active" onclick="toggleBandCond('return')" title="직전 봉 종가가 밴드 밖에 있다가 현재 봉 종가가 밴드 안으로 복귀하면 매수/매도로 봅니다.">✅ 밴드 복귀</button>
+          <button id="bandCondSlopeBtn" class="cond-btn active" onclick="toggleBandCond('slope')" title="하단선이 직전 봉보다 올라가면(하단↑) 매수, 상단선이 직전 봉보다 내려가면(상단↓) 매도로 봅니다.">✅ 밴드선 방향 (상단↓/하단↑)</button>
+        </div>
+
+        <button id="bandScanBtn" class="btn btn-primary" style="width: 100%;" onclick="runBandScan()">🎯 밴드 스캔</button>
 
         <div class="rec-note">
-          <b>매수</b>: 직전 봉 종가가 BB 하단선 밖(아래)에 있다가 현재 봉 종가가 하단선 안(밴드 내부)으로 들어온 종목<br>
-          <b>매도</b>: 직전 봉 종가가 BB 상단선 밖(위)에 있다가 현재 봉 종가가 상단선 안(밴드 내부)으로 들어온 종목<br>
-          판정은 확정봉(마감)과 진행봉(마감 전 변동)으로 나누고, BB 기간·승수를 바꾸면 재스캔 없이 바로 다시 계산합니다.
+          <b>밴드 복귀</b> — 매수: 직전 봉 종가가 하단선 밖(아래) → 현재 봉 종가가 밴드 안 / 매도: 직전 봉 종가가 상단선 밖(위) → 현재 봉 종가가 밴드 안<br>
+          <b>밴드선 방향</b> — 매수: 하단선이 직전 봉보다 상향(하단↑) / 매도: 상단선이 직전 봉보다 하향(상단↓)<br>
+          켜 둔 조건은 <b>모두(AND)</b> 만족해야 잡히고, 토글·BB 기간·승수를 바꾸면 재스캔 없이 바로 다시 계산합니다. 확정봉(마감)·진행봉(마감 전)으로 나눠 판정합니다.
         </div>
       </section>
 
@@ -836,12 +841,12 @@
 
       <div class="summary-grid">
         <div class="summary-card active-green" id="bandCardBuy" onclick="setBandFilter('buy')">
-          <div class="summary-title">🟢 매수 (하단 복귀)</div>
+          <div class="summary-title" id="bandTitleBuy">🟢 매수 (하단 복귀)</div>
           <div class="summary-count c-green" id="bandCountBuy">0</div>
           <div class="sub" id="bandSubBuy">확정 0 · 진행 0</div>
         </div>
         <div class="summary-card" id="bandCardSell" onclick="setBandFilter('sell')">
-          <div class="summary-title">🔴 매도 (상단 복귀)</div>
+          <div class="summary-title" id="bandTitleSell">🔴 매도 (상단 복귀)</div>
           <div class="summary-count c-red" id="bandCountSell">0</div>
           <div class="sub" id="bandSubSell">확정 0 · 진행 0</div>
         </div>
@@ -3016,6 +3021,8 @@
     let bandTickerMap = new Map();
     let bandKlinesCache = new Map();
     let bandHasScanned = false;
+    let bandUseReturn = true;
+    let bandUseSlope = true;
     let bandData = {
       tClosed: "",
       tLive: "",
@@ -3037,9 +3044,46 @@
       return Number.isFinite(v) && v >= 0.5 && v <= 5 ? v : 2;
     }
 
+    function bandCondTag() {
+      if (bandUseReturn && bandUseSlope) return "복귀+방향";
+      if (bandUseReturn) return "복귀";
+      if (bandUseSlope) return "방향";
+      return "조건 없음";
+    }
+
+    function bandScanLabel() {
+      if (bandUseReturn && bandUseSlope) return "🎯 밴드 스캔 (복귀 + 방향)";
+      if (bandUseReturn) return "🎯 밴드 복귀 스캔";
+      if (bandUseSlope) return "🎯 밴드선 방향 스캔";
+      return "🎯 밴드 스캔";
+    }
+
+    function bandTradeLabel(isBuy) {
+      const dir = isBuy ? "하단" : "상단";
+      const slope = isBuy ? "하단↑" : "상단↓";
+      if (bandUseReturn && bandUseSlope) return `${dir} 복귀 + ${slope}`;
+      if (bandUseReturn) return `${dir} 복귀`;
+      if (bandUseSlope) return slope;
+      return "조건 없음";
+    }
+
     function syncBandUI() {
       const btn = document.getElementById("bandScanBtn");
-      if (!bandScanning) btn.textContent = "🎯 밴드 복귀 스캔";
+      if (!bandScanning) btn.textContent = bandScanLabel();
+      const rBtn = document.getElementById("bandCondReturnBtn");
+      const sBtn = document.getElementById("bandCondSlopeBtn");
+      if (rBtn) {
+        rBtn.classList.toggle("active", bandUseReturn);
+        rBtn.textContent = bandUseReturn ? "✅ 밴드 복귀" : "⬜ 밴드 복귀 끔";
+      }
+      if (sBtn) {
+        sBtn.classList.toggle("active", bandUseSlope);
+        sBtn.textContent = bandUseSlope ? "✅ 밴드선 방향 (상단↓/하단↑)" : "⬜ 밴드선 방향 끔";
+      }
+      const tBuy = document.getElementById("bandTitleBuy");
+      const tSell = document.getElementById("bandTitleSell");
+      if (tBuy) tBuy.textContent = `🟢 매수 (${bandTradeLabel(true)})`;
+      if (tSell) tSell.textContent = `🔴 매도 (${bandTradeLabel(false)})`;
     }
 
     function loadBandSettings() {
@@ -3051,6 +3095,8 @@
           if (s.topN) document.getElementById("bandTopN").value = s.topN;
           if (s.bbPeriod) document.getElementById("bandBbPeriod").value = s.bbPeriod;
           if (s.bbMult) document.getElementById("bandBbMult").value = s.bbMult;
+          if (typeof s.useReturn === "boolean") bandUseReturn = s.useReturn;
+          if (typeof s.useSlope === "boolean") bandUseSlope = s.useSlope;
         }
       } catch (e) {}
       syncBandUI();
@@ -3062,7 +3108,9 @@
           interval: document.getElementById("bandInterval").value,
           topN: document.getElementById("bandTopN").value,
           bbPeriod: document.getElementById("bandBbPeriod").value,
-          bbMult: document.getElementById("bandBbMult").value
+          bbMult: document.getElementById("bandBbMult").value,
+          useReturn: bandUseReturn,
+          useSlope: bandUseSlope
         }));
       } catch (e) {}
     }
@@ -3082,9 +3130,26 @@
       renderBandResults();
     }
 
+    function toggleBandCond(kind) {
+      if (kind === "return") bandUseReturn = !bandUseReturn;
+      else if (kind === "slope") bandUseSlope = !bandUseSlope;
+      syncBandUI();
+      recomputeBandFromCache();
+    }
+
     function computeBandSignals() {
       const bbPeriod = getBandBbPeriod();
       const bbMult = getBandBbMult();
+
+      if (!bandUseReturn && !bandUseSlope) {
+        bandData = { tClosed: "", tLive: "", bbPeriod, bbMult, buyClosed: [], buyLive: [], sellClosed: [], sellLive: [] };
+        document.getElementById("bandCountBuy").textContent = "0";
+        document.getElementById("bandCountSell").textContent = "0";
+        document.getElementById("bandSubBuy").textContent = "확정 0 · 진행 0";
+        document.getElementById("bandSubSell").textContent = "확정 0 · 진행 0";
+        renderBandResults();
+        return;
+      }
 
       const buyClosed = [], buyLive = [], sellClosed = [], sellLive = [];
       let tClosed = "", tLive = "";
@@ -3108,24 +3173,32 @@
         const atrLive = calcAtrPct(klines, iL, 14);
         const atrClosed = calcAtrPct(klines, iC, 14);
 
-        // 직전 봉 종가가 밴드 밖 → 현재 봉 종가가 밴드 안으로 복귀
+        // ① 밴드 복귀: 직전 봉 종가가 밴드 밖 → 현재 봉 종가가 밴드 안
+        // ② 밴드선 방향: 하단선 상향(하단↑)=매수, 상단선 하향(상단↓)=매도
+        // 켜 둔 조건은 모두(AND) 만족해야 통과한다
         const evalBar = (idx) => {
           const bCurr = bb[idx];
           const bPrev = bb[idx - 1];
-          if (!bCurr || !bPrev) return { buy: false, sell: false, pctB: null, distPct: null };
+          if (!bCurr || !bPrev) return null;
           const cCurr = closes[idx];
           const cPrev = closes[idx - 1];
-          const buy = cPrev < bPrev.lower && cCurr >= bCurr.lower && cCurr <= bCurr.upper;
-          const sell = cPrev > bPrev.upper && cCurr <= bCurr.upper && cCurr >= bCurr.lower;
+          const retBuy = cPrev < bPrev.lower && cCurr >= bCurr.lower && cCurr <= bCurr.upper;
+          const retSell = cPrev > bPrev.upper && cCurr <= bCurr.upper && cCurr >= bCurr.lower;
+          const slopeBuy = bCurr.lower > bPrev.lower;
+          const slopeSell = bCurr.upper < bPrev.upper;
+          const buy = (bandUseReturn ? retBuy : true) && (bandUseSlope ? slopeBuy : true);
+          const sell = (bandUseReturn ? retSell : true) && (bandUseSlope ? slopeSell : true);
           const pctB = bCurr.upper > bCurr.lower
             ? ((cCurr - bCurr.lower) / (bCurr.upper - bCurr.lower)) * 100
             : 50;
-          const distPct = buy && bCurr.lower > 0
+          const distPct = retBuy && bCurr.lower > 0
             ? ((cCurr - bCurr.lower) / bCurr.lower) * 100
-            : sell && bCurr.upper > 0
+            : retSell && bCurr.upper > 0
               ? ((bCurr.upper - cCurr) / bCurr.upper) * 100
               : null;
-          return { buy, sell, pctB, distPct };
+          const lowerPct = bPrev.lower > 0 ? ((bCurr.lower - bPrev.lower) / bPrev.lower) * 100 : null;
+          const upperPct = bPrev.upper > 0 ? ((bCurr.upper - bPrev.upper) / bPrev.upper) * 100 : null;
+          return { buy, sell, retBuy, retSell, slopeBuy, slopeSell, pctB, distPct, lowerPct, upperPct };
         };
 
         const base = {
@@ -3139,10 +3212,21 @@
         const resC = evalBar(iC);
         const resL = evalBar(iL);
 
-        if (resC.buy) buyClosed.push({ ...base, price: closes[iC], atrPct: atrClosed, pctB: resC.pctB, distPct: resC.distPct });
-        if (resL.buy) buyLive.push({ ...base, atrPct: atrLive, pctB: resL.pctB, distPct: resL.distPct });
-        if (resC.sell) sellClosed.push({ ...base, price: closes[iC], atrPct: atrClosed, pctB: resC.pctB, distPct: resC.distPct });
-        if (resL.sell) sellLive.push({ ...base, atrPct: atrLive, pctB: resL.pctB, distPct: resL.distPct });
+        const mkItem = (res, isBuy, price, atr) => ({
+          ...base,
+          price,
+          atrPct: atr,
+          pctB: res.pctB,
+          distPct: res.distPct,
+          ret: bandUseReturn ? (isBuy ? res.retBuy : res.retSell) : false,
+          slope: bandUseSlope ? (isBuy ? res.slopeBuy : res.slopeSell) : false,
+          slopePct: bandUseSlope ? (isBuy ? res.lowerPct : res.upperPct) : null
+        });
+
+        if (resC && resC.buy) buyClosed.push(mkItem(resC, true, closes[iC], atrClosed));
+        if (resL && resL.buy) buyLive.push(mkItem(resL, true, closes[iL], atrLive));
+        if (resC && resC.sell) sellClosed.push(mkItem(resC, false, closes[iC], atrClosed));
+        if (resL && resL.sell) sellLive.push(mkItem(resL, false, closes[iL], atrLive));
       }
 
       bandData = {
@@ -3167,6 +3251,11 @@
     function recomputeBandFromCache() {
       syncBandUI();
       saveBandSettings();
+      if (!bandUseReturn && !bandUseSlope) {
+        document.getElementById("bandStatusText").textContent = "최소 1개 이상의 조건을 켜 주세요 (밴드 복귀 / 밴드선 방향)";
+        computeBandSignals();
+        return;
+      }
       if (!bandHasScanned || bandKlinesCache.size === 0) return;
       const needMin = getBandBbPeriod() + 4;
       let maxLen = 0;
@@ -3178,14 +3267,15 @@
         return;
       }
       computeBandSignals();
-      document.getElementById("bandStatusText").textContent = `완료 (${formatTime(Date.now())} 기준 · 상위 ${bandPairs.length}개 · BB(${bandData.bbPeriod},${bandData.bbMult}) 복귀)`;
+      document.getElementById("bandStatusText").textContent = `완료 (${formatTime(Date.now())} 기준 · 상위 ${bandPairs.length}개 · BB(${bandData.bbPeriod},${bandData.bbMult}) ${bandCondTag()})`;
     }
 
     function makeBandCards(list, isBuy, tagText) {
       const sorted = [...list].sort((a, b) => (b.atrPct || 0) - (a.atrPct || 0));
       const dirText = isBuy ? "하단 복귀" : "상단 복귀";
+      const slopeText = isBuy ? "하단↑" : "상단↓";
       if (sorted.length === 0) {
-        return `<div class="empty-box">BB(${bandData.bbPeriod},${bandData.bbMult}) ${dirText} 조건을 충족한 종목이 없습니다.</div>`;
+        return `<div class="empty-box">BB(${bandData.bbPeriod},${bandData.bbMult}) ${bandTradeLabel(isBuy)} 조건을 충족한 종목이 없습니다.</div>`;
       }
       const pillCls = isBuy ? "pill-green" : "pill-red";
       const sigCls = isBuy ? "is-signal-buy" : "is-signal-sell";
@@ -3200,18 +3290,24 @@
         const distText = item.distPct !== null && item.distPct !== undefined
           ? ` (${isBuy ? "하단" : "상단"} ${item.distPct >= 0 ? "+" : ""}${item.distPct.toFixed(2)}%)`
           : "";
+        const slopePctText = item.slopePct !== null && item.slopePct !== undefined
+          ? ` · ${slopeText} ${item.slopePct >= 0 ? "+" : ""}${item.slopePct.toFixed(2)}%`
+          : "";
+        const retPill = item.ret ? `<span class="pill ${pillCls}">${dirText}</span>` : "";
+        const slopePill = item.slope ? `<span class="pill ${pillCls}">${slopeText}</span>` : "";
         const tvUrl = `https://www.binance.com/ko/futures/${item.symbol}`;
         return `
           <div class="coin-card ${sigCls}">
             <div class="coin-left">
               <div class="coin-name">
                 ${item.name}
-                <span class="pill ${pillCls}">${dirText}</span>
+                ${retPill}
+                ${slopePill}
                 <span class="pill ${pillCls}">${tagText}</span>
                 ${dirBadge}
               </div>
               <div class="coin-meta">
-                24h <span class="${chgColor}">${chgSign}${item.changePct.toFixed(2)}%</span>${atrText} · 거래대금 $${formatVol(item.quoteVol)}${bbText}${distText}
+                24h <span class="${chgColor}">${chgSign}${item.changePct.toFixed(2)}%</span>${atrText} · 거래대금 $${formatVol(item.quoteVol)}${bbText}${distText}${slopePctText}
               </div>
             </div>
             <div class="coin-right">
@@ -3227,14 +3323,18 @@
 
     function renderBandResults() {
       const area = document.getElementById("bandResultsArea");
+      if (!bandUseReturn && !bandUseSlope) {
+        area.innerHTML = `<div class="empty-box">최소 1개 이상의 조건을 켜 주세요. (밴드 복귀 / 밴드선 방향)<br>조건 버튼을 누르면 스캔 없이 바로 다시 계산됩니다.</div>`;
+        return;
+      }
       if (!bandHasScanned) {
-        area.innerHTML = `<div class="empty-box">변수를 설정하고 <b>🎯 밴드 복귀 스캔</b>을 누르면 밴드 안으로 되돌아온 종목이 여기에 표시됩니다.</div>`;
+        area.innerHTML = `<div class="empty-box">변수를 설정하고 <b>${bandScanLabel()}</b>을 누르면 조건에 맞는 종목이 여기에 표시됩니다.</div>`;
         return;
       }
       const isBuy = bandFilter === "buy";
       const closedList = isBuy ? bandData.buyClosed : bandData.sellClosed;
       const liveList = isBuy ? bandData.buyLive : bandData.sellLive;
-      const dirLabel = isBuy ? "하단 복귀(매수)" : "상단 복귀(매도)";
+      const dirLabel = `${bandTradeLabel(isBuy)}(${isBuy ? "매수" : "매도"})`;
 
       let html = "";
       if (bandCandleTab === "both" || bandCandleTab === "closed") {
@@ -3250,6 +3350,11 @@
 
     async function runBandScan() {
       if (bandScanning) return;
+      if (!bandUseReturn && !bandUseSlope) {
+        document.getElementById("bandStatusText").textContent = "최소 1개 이상의 조건을 켜 주세요 (밴드 복귀 / 밴드선 방향)";
+        renderBandResults();
+        return;
+      }
       bandScanning = true;
       const btn = document.getElementById("bandScanBtn");
       const statusText = document.getElementById("bandStatusText");
@@ -3309,7 +3414,7 @@
 
         bandHasScanned = true;
         computeBandSignals();
-        statusText.textContent = `완료 (${formatTime(Date.now())} 기준 · 상위 ${pairs.length}개 · BB(${bandData.bbPeriod},${bandData.bbMult}) 복귀)`;
+        statusText.textContent = `완료 (${formatTime(Date.now())} 기준 · 상위 ${pairs.length}개 · BB(${bandData.bbPeriod},${bandData.bbMult}) ${bandCondTag()})`;
       } catch (err) {
         statusText.textContent = `오류 발생: ${err.message} (네트워크/지역 제한 확인)`;
       } finally {
