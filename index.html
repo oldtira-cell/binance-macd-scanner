@@ -476,7 +476,11 @@
     .dual-leg-fields { grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
     .dual-leg-fields .field label { font-size: 10.5px; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .dual-leg-fields .field select, .dual-leg-fields .field input { padding: 6px 6px; font-size: 12px; }
-    .dual-cond-row { grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 0; }
+    /* 토글 5개: 데스크톱 3+2, 모바일 2+2+1 */
+    .dual-cond-row { grid-template-columns: repeat(6, 1fr); gap: 5px; margin-bottom: 0; }
+    .dual-cond-row .cond-btn { grid-column: span 2; }
+    .dual-cond-row .cond-btn:nth-child(4),
+    .dual-cond-row .cond-btn:nth-child(5) { grid-column: span 3; }
     .dual-why {
       display: flex;
       flex-wrap: wrap;
@@ -498,6 +502,9 @@
       .view-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
       #viewTabDual { grid-column: 1 / -1; }
       .cond-row.dual-cond-row { grid-template-columns: repeat(2, 1fr); gap: 5px; }
+      .dual-cond-row .cond-btn,
+      .dual-cond-row .cond-btn:nth-child(4) { grid-column: auto; }
+      .dual-cond-row .cond-btn:nth-child(5) { grid-column: span 2; }
       .control-row.dual-leg-fields { grid-template-columns: repeat(2, 1fr); gap: 5px; }
       .dual-cond-row .cond-btn { font-size: 11px; padding: 8px 3px; }
       .dual-leg-head { font-size: 11px; }
@@ -959,6 +966,7 @@
             <button id="dual1SlopeBtn" class="cond-btn" onclick="toggleDualCond(1, 'slope')" title="하단선이 직전 봉보다 올라가면(하단↑) 매수, 상단선이 직전 봉보다 내려가면(상단↓) 매도">⬜ 밴드선 방향 끔</button>
             <button id="dual1TurnBtn" class="cond-btn" onclick="toggleDualCond(1, 'turn')" title="상한선이 내려오다 상승 반전하면 매수, 하한선이 올라오다 하락 반전하면 매도">⬜ BB선 꺾임 끔</button>
             <button id="dual1StateBtn" class="cond-btn" onclick="toggleDualCond(1, 'state')" title="MACD 히스토그램이 0보다 크면(양) 매수, 0보다 작으면(음) 매도 · 전환 여부는 보지 않고 지금 상태만 봅니다">⬜ 오실 양/음 끔</button>
+            <button id="dual1ReturnBtn" class="cond-btn" onclick="toggleDualCond(1, 'bandReturn')" title="직전 봉 종가가 밴드 밖에 있다가 현재 봉 종가가 밴드 안으로 복귀하면 포착 · 하한선 밖→안(하단↑) 매수, 상한선 밖→안(상단↓) 매도">⬜ 밴드 복귀 끔</button>
           </div>
         </div>
 
@@ -999,6 +1007,7 @@
             <button id="dual2SlopeBtn" class="cond-btn" onclick="toggleDualCond(2, 'slope')" title="하단선이 직전 봉보다 올라가면(하단↑) 매수, 상단선이 직전 봉보다 내려가면(상단↓) 매도">⬜ 밴드선 방향 끔</button>
             <button id="dual2TurnBtn" class="cond-btn" onclick="toggleDualCond(2, 'turn')" title="상한선이 내려오다 상승 반전하면 매수, 하한선이 올라오다 하락 반전하면 매도">⬜ BB선 꺾임 끔</button>
             <button id="dual2StateBtn" class="cond-btn" onclick="toggleDualCond(2, 'state')" title="MACD 히스토그램이 0보다 크면(양) 매수, 0보다 작으면(음) 매도 · 전환 여부는 보지 않고 지금 상태만 봅니다">⬜ 오실 양/음 끔</button>
+            <button id="dual2ReturnBtn" class="cond-btn" onclick="toggleDualCond(2, 'bandReturn')" title="직전 봉 종가가 밴드 밖에 있다가 현재 봉 종가가 밴드 안으로 복귀하면 포착 · 하한선 밖→안(하단↑) 매수, 상한선 밖→안(상단↓) 매도">⬜ 밴드 복귀 끔</button>
           </div>
         </div>
 
@@ -1006,7 +1015,7 @@
 
         <div class="rec-note">
           분봉 1과 분봉 2는 <b>분봉·MACD·BB 변수·조건을 각각 따로</b> 정합니다. 각 분봉에서 켠 조건을 <b>모두(AND)</b> 만족해야 그 분봉의 매수/매도가 정해지고, <b>분봉 1과 분봉 2가 같은 방향</b>일 때 포착합니다.<br>
-          <b>MACD 전환</b>: 히스토그램 0선 아래→위 양전(매수) / 0선 위→아래 음전(매도) · <b>오실 양/음</b>: 히스토그램이 0보다 크면 양(매수) / 0보다 작으면 음(매도), 0이면 미충족 · <b>밴드선 방향</b>: 하단선↑(매수) / 상단선↓(매도) · <b>BB선 꺾임</b>: 상한선 상승 반전(매수) / 하한선 하락 반전(매도)<br>
+          <b>MACD 전환</b>: 히스토그램 0선 아래→위 양전(매수) / 0선 위→아래 음전(매도) · <b>오실 양/음</b>: 히스토그램이 0보다 크면 양(매수) / 0보다 작으면 음(매도), 0이면 미충족 · <b>밴드선 방향</b>: 하단선↑(매수) / 상단선↓(매도) · <b>BB선 꺾임</b>: 상한선 상승 반전(매수) / 하한선 하락 반전(매도) · <b>밴드 복귀</b>: 직전 봉 종가가 밴드 밖→현재 봉 종가가 밴드 안으로 복귀, 하한선 복귀(매수) / 상한선 복귀(매도)<br>
           한쪽 분봉의 조건을 모두 끄면 그 분봉은 <b>필터 없이 통과</b>하고 나머지 분봉이 방향을 정합니다. 각 분봉의 변수·토글을 바꾸면 재스캔 없이 그 분봉 계산만 바로 다시 합니다.
         </div>
       </section>
@@ -1590,6 +1599,22 @@
       return {
         buy: bPrev.upper <= bPrev2.upper && bCurr.upper > bPrev.upper,
         sell: bPrev.lower >= bPrev2.lower && bCurr.lower < bPrev.lower
+      };
+    }
+
+    // 밴드 복귀 판정 (직전 봉 대비) — 🎯 밴드 탭 computeBandSignals의 evalBar와 같은 식
+    // 매수: 직전 봉 종가가 하한선 밖(<) → 현재 봉 종가가 하한선 위이면서 밴드 안
+    // 매도: 직전 봉 종가가 상한선 밖(>) → 현재 봉 종가가 상한선 아래이면서 밴드 안
+    function evalBandReturn(bbSeries, klines, idx) {
+      if (!bbSeries || idx < 1) return { buy: false, sell: false };
+      const bCurr = bbSeries[idx];
+      const bPrev = bbSeries[idx - 1];
+      if (!bCurr || !bPrev) return { buy: false, sell: false };
+      const cCurr = parseFloat(klines[idx][4]);
+      const cPrev = parseFloat(klines[idx - 1][4]);
+      return {
+        buy: cPrev < bPrev.lower && cCurr >= bCurr.lower && cCurr <= bCurr.upper,
+        sell: cPrev > bPrev.upper && cCurr <= bCurr.upper && cCurr >= bCurr.lower
       };
     }
 
@@ -3619,8 +3644,8 @@
     let dualPairs = [];
     let dualTickerMap = new Map();
     let dualKlinesCache = new Map(); // 키: `${symbol}|${interval}`
-    let dualUse1 = { macd: true, state: false, slope: false, turn: false };
-    let dualUse2 = { macd: true, state: false, slope: false, turn: false };
+    let dualUse1 = { macd: true, state: false, slope: false, turn: false, bandReturn: false };
+    let dualUse2 = { macd: true, state: false, slope: false, turn: false, bandReturn: false };
     let dualData = {
       i1: "5m",
       i2: "1m",
@@ -3669,7 +3694,7 @@
 
     function dualMacdLabel(leg) { return getDualMacdParams(leg).join(","); }
     function dualBbLabel(leg) { return `${getDualBbPeriod(leg)},${getDualBbMult(leg)}`; }
-    function dualUsesBb(leg) { const u = dualUse(leg); return u.slope || u.turn; }
+    function dualUsesBb(leg) { const u = dualUse(leg); return u.slope || u.turn || u.bandReturn; }
     // MACD 히스토그램을 쓰는 조건(전환·양/음 상태)이 하나라도 켜져 있는지
     function dualUsesMacd(leg) { const u = dualUse(leg); return u.macd || u.state; }
 
@@ -3692,6 +3717,7 @@
       if (dualUsesMacd(leg)) params.push(`MACD(${dualMacdLabel(leg)})`);
       if (u.slope) cond.push("밴드선 방향");
       if (u.turn) cond.push("BB선 꺾임");
+      if (u.bandReturn) cond.push("밴드 복귀");
       if (dualUsesBb(leg)) params.push(`BB(${dualBbLabel(leg)})`);
       return `${cond.join("+")} · ${params.join(" ")}`;
     }
@@ -3705,12 +3731,13 @@
       if (u.state) parts.push("오실");
       if (u.slope) parts.push("방향");
       if (u.turn) parts.push("꺾임");
+      if (u.bandReturn) parts.push("복귀");
       if (dualUsesBb(leg)) parts.push(`BB(${dualBbLabel(leg)})`);
       return parts.join("+");
     }
 
     function dualLegOff(use) {
-      return !use.macd && !use.state && !use.slope && !use.turn;
+      return !use.macd && !use.state && !use.slope && !use.turn && !use.bandReturn;
     }
 
     function dualCondTag(use) {
@@ -3720,17 +3747,18 @@
       if (use.state) parts.push("오실");
       if (use.slope) parts.push("방향");
       if (use.turn) parts.push("꺾임");
+      if (use.bandReturn) parts.push("복귀");
       return parts.join("+");
     }
 
     // 한 분봉의 idx 봉에서 켜진 조건을 모두(AND) 만족하는지 판정
-    // 네 조건(MACD 전환·오실 양/음·밴드선 방향·BB선 꺾임)이 모두 꺼져 있으면 필터 없이 통과(allOff: true → 매수/매도 둘 다 true)
+    // 다섯 조건(MACD 전환·오실 양/음·밴드선 방향·BB선 꺾임·밴드 복귀)이 모두 꺼져 있으면 필터 없이 통과(allOff: true → 매수/매도 둘 다 true)
     function dualLegAt(klines, idx, bb, hist, use) {
       if (idx < 2 || idx >= klines.length) return null;
       const bCurr = bb[idx];
       const bPrev = bb[idx - 1];
       const bPrev2 = bb[idx - 2];
-      const needsBb = !!(use && (use.slope || use.turn));
+      const needsBb = !!(use && (use.slope || use.turn || use.bandReturn));
       if (needsBb && (!bCurr || !bPrev || !bPrev2)) return null;
       const hCurr = hist[idx];
       const hPrev = hist[idx - 1];
@@ -3770,6 +3798,13 @@
         sell = sell && turn.sell;
         buyParts.push("BB선 꺾임(상한↑)");
         sellParts.push("BB선 꺾임(하한↓)");
+      }
+      if (use.bandReturn) {
+        const ret = evalBandReturn(bb, klines, idx);
+        buy = buy && ret.buy;
+        sell = sell && ret.sell;
+        buyParts.push("밴드 복귀(하단↑)");
+        sellParts.push("밴드 복귀(상단↓)");
       }
 
       const allOff = dualLegOff(use);
@@ -3961,10 +3996,12 @@
       apply("dual1StateBtn", dualUse1.state, "오실 양/음", "오실 양/음 끔");
       apply("dual1SlopeBtn", dualUse1.slope, "밴드선 방향", "밴드선 방향 끔");
       apply("dual1TurnBtn", dualUse1.turn, "BB선 꺾임", "BB선 꺾임 끔");
+      apply("dual1ReturnBtn", dualUse1.bandReturn, "밴드 복귀", "밴드 복귀 끔");
       apply("dual2MacdBtn", dualUse2.macd, "MACD 전환", "MACD 전환 끔");
       apply("dual2StateBtn", dualUse2.state, "오실 양/음", "오실 양/음 끔");
       apply("dual2SlopeBtn", dualUse2.slope, "밴드선 방향", "밴드선 방향 끔");
       apply("dual2TurnBtn", dualUse2.turn, "BB선 꺾임", "BB선 꺾임 끔");
+      apply("dual2ReturnBtn", dualUse2.bandReturn, "밴드 복귀", "밴드 복귀 끔");
       // 그 분봉이 쓰지 않는 변수 칸은 흐리게 (MACD 전환·오실 양/음이 다 꺼지면 MACD 칸, BB 조건이 다 꺼지면 BB 칸)
       const dim = (id, offNow) => {
         const f = document.getElementById(id);
@@ -3992,7 +4029,8 @@
         macd: o.useMacd !== undefined ? !!o.useMacd : true,
         state: o.useMacdState !== undefined ? !!o.useMacdState : false,
         slope: !!o.useSlope,
-        turn: !!o.useBbTurn
+        turn: !!o.useBbTurn,
+        bandReturn: !!o.useBandReturn
       };
       if (leg === 2) dualUse2 = use; else dualUse1 = use;
     }
@@ -4046,7 +4084,8 @@
           useMacd: dualUse(leg).macd,
           useMacdState: dualUse(leg).state,
           useSlope: dualUse(leg).slope,
-          useBbTurn: dualUse(leg).turn
+          useBbTurn: dualUse(leg).turn,
+          useBandReturn: dualUse(leg).bandReturn
         });
         localStorage.setItem(DUAL_SETTINGS_KEY, JSON.stringify({
           v: 2,
