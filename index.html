@@ -1222,6 +1222,7 @@
     let leg2Use = { macd: true, macdZero: false, deaZero: false, stoch: true, stochCross: true, maAngle: true, maSwing: true, maCross: false, priceRange: false, bbTurn: false, vol: false };
     let mineKlinesByIv = new Map(); // `${symbol}|${interval}` -> klines
     let lastScanPlan = null; // { i1, i2(없으면 null), topN }
+    let lastScanStamp = "";
 
     let scanData = {
       tClosed: "",
@@ -1952,6 +1953,7 @@
         } else {
           const newlyFound = computeSignals(fast, slow, sig, sk, ssk, ssd, maPeriod, targetAngle, overbought, oversold, true);
           const now = new Date();
+          lastScanStamp = formatTime(now.getTime());
           statusText.textContent = `완료 (${formatTime(now.getTime())} 기준 · 상위 ${usdtPairs.length}개)`;
 
           if (newlyFound.length > 0) {
@@ -2452,6 +2454,19 @@
       } else if (klinesCache.size > 0) {
         recomputeFromCache();
       }
+      // 스캔을 새로 돌리지 않은 경우에는 상태 줄의 분봉 표기만 현재 모드로 맞춘다
+      if (!isScanning) refreshMineStatusLabel();
+    }
+
+    // 마지막 스캔 시각은 그대로 두고, 켜고 끈 모드·조건 표기만 현재 상태로 다시 적는다
+    function refreshMineStatusLabel() {
+      if (!lastScanStamp || lastUsdtPairs.length === 0) return;
+      if (useLeg2) {
+        const p1 = legParamsFromUI(1), p2 = legParamsFromUI(2);
+        document.getElementById("statusText").textContent = `완료 (${lastScanStamp} 기준 · 상위 ${lastUsdtPairs.length}개 · 1(${p1.iv}): ${mineCondLabel(p1)} · 2(${p2.iv}): ${mineCondLabel(p2)})`;
+      } else {
+        document.getElementById("statusText").textContent = `완료 (${lastScanStamp} 기준 · 상위 ${lastUsdtPairs.length}개)`;
+      }
     }
 
     function toggleLeg2Cond(kind) {
@@ -2876,7 +2891,8 @@
       document.getElementById("sigCountSell").textContent = `겹침 ${sellSig} (1:${i1} 2:${i2})`;
       // 상태 줄은 실제 스캔(runScan)에서만 갱신한다 — 토글·변수 변경 재계산은 캐시로 바로 다시 할 뿐
       if (trackNew) {
-        document.getElementById("statusText").textContent = `완료 (${formatTime(Date.now())} 기준 · 상위 ${lastUsdtPairs.length}개 · 1(${i1}): ${lab1} · 2(${i2}): ${lab2})`;
+        lastScanStamp = formatTime(Date.now());
+        document.getElementById("statusText").textContent = `완료 (${lastScanStamp} 기준 · 상위 ${lastUsdtPairs.length}개 · 1(${i1}): ${lab1} · 2(${i2}): ${lab2})`;
       }
 
       renderResults();
