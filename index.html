@@ -473,6 +473,9 @@
       margin: 0 2px 7px;
     }
     .dual-leg-head b { color: var(--yellow); font-size: 12.5px; }
+    .dual-leg-fields { grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+    .dual-leg-fields .field label { font-size: 10.5px; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dual-leg-fields .field select, .dual-leg-fields .field input { padding: 6px 6px; font-size: 12px; }
     .dual-cond-row { grid-template-columns: repeat(3, 1fr); margin-bottom: 0; }
     .dual-why {
       display: flex;
@@ -495,6 +498,7 @@
       .view-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
       #viewTabDual { grid-column: 1 / -1; }
       .cond-row.dual-cond-row { grid-template-columns: repeat(3, 1fr); gap: 4px; }
+      .control-row.dual-leg-fields { grid-template-columns: repeat(2, 1fr); gap: 5px; }
       .dual-cond-row .cond-btn { font-size: 10.5px; padding: 7px 2px; }
       .dual-leg-head { font-size: 11px; }
       .view-tab { padding: 10px 6px; font-size: 13px; white-space: nowrap; }
@@ -907,33 +911,7 @@
 
     <div id="viewDual" style="display: none;">
       <section class="controls">
-        <div class="control-row">
-          <div class="field">
-            <label>분봉 1</label>
-            <select id="dualInterval1">
-              <option value="1m">1분봉</option>
-              <option value="3m">3분봉</option>
-              <option value="5m" selected>5분봉</option>
-              <option value="10m">10분봉</option>
-              <option value="15m">15분봉</option>
-              <option value="30m">30분봉</option>
-              <option value="1h">1시간봉</option>
-              <option value="4h">4시간봉</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>분봉 2</label>
-            <select id="dualInterval2">
-              <option value="1m" selected>1분봉</option>
-              <option value="3m">3분봉</option>
-              <option value="5m">5분봉</option>
-              <option value="10m">10분봉</option>
-              <option value="15m">15분봉</option>
-              <option value="30m">30분봉</option>
-              <option value="1h">1시간봉</option>
-              <option value="4h">4시간봉</option>
-            </select>
-          </div>
+        <div class="control-row" style="grid-template-columns: repeat(2, 1fr); margin-bottom: 12px;">
           <div class="field">
             <label>거래대금 상위</label>
             <select id="dualTopN">
@@ -942,24 +920,39 @@
               <option value="150" selected>상위 150</option>
             </select>
           </div>
-          <div class="field">
-            <label>MACD (단기,장기,시그널)</label>
-            <input id="dualMacdParams" type="text" value="3,5,45" placeholder="3,5,45" />
-          </div>
-          <div class="field">
-            <label>BB 기간(봉)</label>
-            <input id="dualBbPeriod" type="number" min="2" max="200" step="1" value="20" />
-          </div>
-          <div class="field">
-            <label>BB 승수(σ)</label>
-            <input id="dualBbMult" type="number" min="0.5" max="5" step="0.1" value="2" />
-          </div>
         </div>
 
         <div class="dual-leg">
           <div class="dual-leg-head">
             <span>분봉 1 · <b id="dualLeg1Name">5m</b> 조건</span>
             <span>켠 조건 모두(AND)</span>
+          </div>
+          <div class="control-row dual-leg-fields">
+            <div class="field">
+              <label>분봉 1</label>
+              <select id="dualInterval1">
+                <option value="1m">1분봉</option>
+                <option value="3m">3분봉</option>
+                <option value="5m" selected>5분봉</option>
+                <option value="10m">10분봉</option>
+                <option value="15m">15분봉</option>
+                <option value="30m">30분봉</option>
+                <option value="1h">1시간봉</option>
+                <option value="4h">4시간봉</option>
+              </select>
+            </div>
+            <div class="field" id="dualField1Macd">
+              <label>MACD (단기,장기,시그널)</label>
+              <input id="dualMacd1" type="text" value="3,5,45" placeholder="3,5,45" />
+            </div>
+            <div class="field" id="dualField1BbPeriod">
+              <label>BB 기간(봉)</label>
+              <input id="dualBbPeriod1" type="number" min="2" max="200" step="1" value="20" />
+            </div>
+            <div class="field" id="dualField1BbMult">
+              <label>BB 승수(σ)</label>
+              <input id="dualBbMult1" type="number" min="0.5" max="5" step="0.1" value="2" />
+            </div>
           </div>
           <div class="cond-row dual-cond-row">
             <button id="dual1MacdBtn" class="cond-btn active" onclick="toggleDualCond(1, 'macd')">✅ MACD 전환</button>
@@ -973,6 +966,33 @@
             <span>분봉 2 · <b id="dualLeg2Name">1m</b> 조건</span>
             <span>켠 조건 모두(AND)</span>
           </div>
+          <div class="control-row dual-leg-fields">
+            <div class="field">
+              <label>분봉 2</label>
+              <select id="dualInterval2">
+                <option value="1m" selected>1분봉</option>
+                <option value="3m">3분봉</option>
+                <option value="5m">5분봉</option>
+                <option value="10m">10분봉</option>
+                <option value="15m">15분봉</option>
+                <option value="30m">30분봉</option>
+                <option value="1h">1시간봉</option>
+                <option value="4h">4시간봉</option>
+              </select>
+            </div>
+            <div class="field" id="dualField2Macd">
+              <label>MACD (단기,장기,시그널)</label>
+              <input id="dualMacd2" type="text" value="3,5,45" placeholder="3,5,45" />
+            </div>
+            <div class="field" id="dualField2BbPeriod">
+              <label>BB 기간(봉)</label>
+              <input id="dualBbPeriod2" type="number" min="2" max="200" step="1" value="20" />
+            </div>
+            <div class="field" id="dualField2BbMult">
+              <label>BB 승수(σ)</label>
+              <input id="dualBbMult2" type="number" min="0.5" max="5" step="0.1" value="2" />
+            </div>
+          </div>
           <div class="cond-row dual-cond-row">
             <button id="dual2MacdBtn" class="cond-btn active" onclick="toggleDualCond(2, 'macd')">✅ MACD 전환</button>
             <button id="dual2SlopeBtn" class="cond-btn" onclick="toggleDualCond(2, 'slope')" title="하단선이 직전 봉보다 올라가면(하단↑) 매수, 상단선이 직전 봉보다 내려가면(상단↓) 매도">⬜ 밴드선 방향 끔</button>
@@ -983,9 +1003,9 @@
         <button id="dualScanBtn" class="btn btn-primary" style="width: 100%;" onclick="runDualScan()">⏱️ 듀얼분봉 스캔</button>
 
         <div class="rec-note">
-          각 분봉에서 켠 조건을 <b>모두(AND)</b> 만족해야 그 분봉의 매수/매도가 정해지고, <b>분봉 1과 분봉 2가 같은 방향</b>일 때 포착합니다.<br>
+          분봉 1과 분봉 2는 <b>분봉·MACD·BB 변수·조건을 각각 따로</b> 정합니다. 각 분봉에서 켠 조건을 <b>모두(AND)</b> 만족해야 그 분봉의 매수/매도가 정해지고, <b>분봉 1과 분봉 2가 같은 방향</b>일 때 포착합니다.<br>
           <b>MACD 전환</b>: 히스토그램 0선 아래→위 양전(매수) / 0선 위→아래 음전(매도) · <b>밴드선 방향</b>: 하단선↑(매수) / 상단선↓(매도) · <b>BB선 꺾임</b>: 상한선 상승 반전(매수) / 하한선 하락 반전(매도)<br>
-          한쪽 분봉의 조건을 모두 끄면 그 분봉은 <b>필터 없이 통과</b>하고 나머지 분봉이 방향을 정합니다. 토글·MACD·BB 값을 바꾸면 재스캔 없이 바로 다시 계산합니다.
+          한쪽 분봉의 조건을 모두 끄면 그 분봉은 <b>필터 없이 통과</b>하고 나머지 분봉이 방향을 정합니다. 각 분봉의 변수·토글을 바꾸면 재스캔 없이 그 분봉 계산만 바로 다시 합니다.
         </div>
       </section>
 
@@ -3588,7 +3608,8 @@
     }
 
     /* ===== 듀얼분봉 탭 ===== */
-    const DUAL_SETTINGS_KEY = "macd_scanner_dual_settings_v1";
+    const DUAL_SETTINGS_KEY = "macd_scanner_dual_settings_v2";
+    const DUAL_SETTINGS_KEY_V1 = "macd_scanner_dual_settings_v1";
     let dualFilter = "buy"; // buy | sell
     let dualCandleTab = "both"; // both | closed | live
     let dualScanning = false;
@@ -3601,9 +3622,8 @@
     let dualData = {
       i1: "5m",
       i2: "1m",
-      macd: "3,5,45",
-      bbPeriod: 20,
-      bbMult: 2,
+      leg1: "",
+      leg2: "",
       times: {},
       buyClosed: [],
       buyLive: [],
@@ -3626,18 +3646,60 @@
       return [50, 100, 150].includes(v) ? v : 150;
     }
 
-    function getDualBbPeriod() {
-      const v = parseInt(document.getElementById("dualBbPeriod").value, 10);
+    function dualUse(leg) { return leg === 2 ? dualUse2 : dualUse1; }
+    function dualInterval(leg) { return leg === 2 ? getDualInterval2() : getDualInterval1(); }
+
+    function getDualBbPeriod(leg) {
+      const el = document.getElementById(`dualBbPeriod${leg === 2 ? 2 : 1}`);
+      const v = parseInt(el.value, 10);
       return Number.isFinite(v) && v >= 2 && v <= 200 ? v : 20;
     }
 
-    function getDualBbMult() {
-      const v = parseFloat(document.getElementById("dualBbMult").value);
+    function getDualBbMult(leg) {
+      const el = document.getElementById(`dualBbMult${leg === 2 ? 2 : 1}`);
+      const v = parseFloat(el.value);
       return Number.isFinite(v) && v >= 0.5 && v <= 5 ? v : 2;
     }
 
-    function getDualMacdParams() {
-      return parseTriplet("dualMacdParams", [3, 5, 45]);
+    function getDualMacdParams(leg) {
+      return parseTriplet("dualMacd" + (leg === 2 ? 2 : 1), [3, 5, 45]);
+    }
+
+    function dualMacdLabel(leg) { return getDualMacdParams(leg).join(","); }
+    function dualBbLabel(leg) { return `${getDualBbPeriod(leg)},${getDualBbMult(leg)}`; }
+    function dualUsesBb(leg) { const u = dualUse(leg); return u.slope || u.turn; }
+
+    // 한 분봉이 쓸 최소 봉 개수 (그 분봉이 쓰는 지표만큼만 요구한다)
+    function dualNeedBars(leg) {
+      const [, slow] = getDualMacdParams(leg);
+      const needMacd = dualUse(leg).macd ? slow + 5 : 0;
+      const needBb = dualUsesBb(leg) ? getDualBbPeriod(leg) + 3 : 0;
+      return Math.max(needMacd, needBb, 40);
+    }
+
+    // 결과 헤더·상태 줄에 쓸 분봉별 설정 요약
+    function dualLegDesc(leg) {
+      const u = dualUse(leg);
+      if (dualLegOff(u)) return "통과";
+      const cond = [];
+      const params = [];
+      if (u.macd) { cond.push("MACD 전환"); params.push(`MACD(${dualMacdLabel(leg)})`); }
+      if (u.slope) cond.push("밴드선 방향");
+      if (u.turn) cond.push("BB선 꺾임");
+      if (dualUsesBb(leg)) params.push(`BB(${dualBbLabel(leg)})`);
+      return `${cond.join("+")} · ${params.join(" ")}`;
+    }
+
+    // 카드 헤더용 짧은 태그
+    function dualLegShort(leg) {
+      const u = dualUse(leg);
+      if (dualLegOff(u)) return "통과";
+      const parts = [];
+      if (u.macd) parts.push(`MACD(${dualMacdLabel(leg)})`);
+      if (u.slope) parts.push("방향");
+      if (u.turn) parts.push("꺾임");
+      if (dualUsesBb(leg)) parts.push(`BB(${dualBbLabel(leg)})`);
+      return parts.join("+");
     }
 
     function dualLegOff(use) {
@@ -3660,7 +3722,8 @@
       const bCurr = bb[idx];
       const bPrev = bb[idx - 1];
       const bPrev2 = bb[idx - 2];
-      if (!bCurr || !bPrev || !bPrev2) return null;
+      const needsBb = !!(use && (use.slope || use.turn));
+      if (needsBb && (!bCurr || !bPrev || !bPrev2)) return null;
       const hCurr = hist[idx];
       const hPrev = hist[idx - 1];
       if (!Number.isFinite(hCurr) || !Number.isFinite(hPrev)) return null;
@@ -3696,9 +3759,9 @@
 
       const allOff = dualLegOff(use);
       const cCurr = parseFloat(klines[idx][4]);
-      const pctB = bCurr.upper > bCurr.lower
+      const pctB = bCurr && bCurr.upper > bCurr.lower
         ? ((cCurr - bCurr.lower) / (bCurr.upper - bCurr.lower)) * 100
-        : 50;
+        : null;
       return {
         buy,
         sell,
@@ -3710,18 +3773,20 @@
     }
 
     function computeDualSignals() {
-      const bbPeriod = getDualBbPeriod();
-      const bbMult = getDualBbMult();
-      const [fast, slow, sig] = getDualMacdParams();
       const i1 = getDualInterval1();
       const i2 = getDualInterval2();
-      const macdLabel = `${fast},${slow},${sig}`;
+      const macd1 = getDualMacdParams(1);
+      const macd2 = getDualMacdParams(2);
+      const bbP1 = getDualBbPeriod(1), bbM1 = getDualBbMult(1);
+      const bbP2 = getDualBbPeriod(2), bbM2 = getDualBbMult(2);
+      const desc1 = dualLegDesc(1);
+      const desc2 = dualLegDesc(2);
       const off1 = dualLegOff(dualUse1);
       const off2 = dualLegOff(dualUse2);
 
       if (off1 && off2) {
         dualData = {
-          i1, i2, macd: macdLabel, bbPeriod, bbMult, times: {},
+          i1, i2, leg1: desc1, leg2: desc2, times: {},
           buyClosed: [], buyLive: [], sellClosed: [], sellLive: []
         };
         document.getElementById("dualCountBuy").textContent = "0";
@@ -3734,20 +3799,21 @@
 
       const buyClosed = [], buyLive = [], sellClosed = [], sellLive = [];
       const times = {};
-      const needMin = Math.max(bbPeriod + 3, slow + 5, 40);
+      const need1 = dualNeedBars(1);
+      const need2 = dualNeedBars(2);
 
       for (const pair of dualPairs) {
         const sym = pair.symbol;
         const k1 = dualKlinesCache.get(`${sym}|${i1}`);
         const k2 = dualKlinesCache.get(`${sym}|${i2}`);
-        if (!k1 || !k2 || k1.length < needMin || k2.length < needMin) continue;
+        if (!k1 || !k2 || k1.length < need1 || k2.length < need2) continue;
 
         const closes1 = k1.map(k => parseFloat(k[4]));
         const closes2 = k2.map(k => parseFloat(k[4]));
-        const bb1 = calcBollingerSeries(closes1, bbPeriod, bbMult);
-        const bb2 = calcBollingerSeries(closes2, bbPeriod, bbMult);
-        const hist1 = calcMacdHist(closes1, fast, slow, sig);
-        const hist2 = calcMacdHist(closes2, fast, slow, sig);
+        const bb1 = calcBollingerSeries(closes1, bbP1, bbM1);
+        const bb2 = calcBollingerSeries(closes2, bbP2, bbM2);
+        const hist1 = calcMacdHist(closes1, macd1[0], macd1[1], macd1[2]);
+        const hist2 = calcMacdHist(closes2, macd2[0], macd2[1], macd2[2]);
         const c1 = k1.length - 2, l1 = k1.length - 1;
         const c2 = k2.length - 2, l2 = k2.length - 1;
 
@@ -3772,11 +3838,26 @@
           return { a, b, buy: active && a.buy && b.buy, sell: active && a.sell && b.sell };
         };
 
+        // %B는 BB 조건(방향·꺾임)을 켜 둔 분봉만 표시한다
+        const bbText = r => {
+          const on1 = dualUsesBb(1) && Number.isFinite(r.a.pctB);
+          const on2 = dualUsesBb(2) && Number.isFinite(r.b.pctB);
+          if (on1 && on2) {
+            const same = i1 === i2 && bbP1 === bbP2 && bbM1 === bbM2;
+            return same
+              ? `%B ${i1} ${r.a.pctB.toFixed(0)}`
+              : `%B1 ${i1} ${r.a.pctB.toFixed(0)} · %B2 ${i2} ${r.b.pctB.toFixed(0)}`;
+          }
+          if (on1) return `%B ${i1} ${r.a.pctB.toFixed(0)}`;
+          if (on2) return `%B ${i2} ${r.b.pctB.toFixed(0)}`;
+          return "";
+        };
+
         const mkItem = (r, isBuy, price, atr) => ({
           ...base,
           price,
           atrPct: atr,
-          pctB: r.a.pctB,
+          bbText: bbText(r),
           l1: (isBuy ? r.a.buyReasons : r.a.sellReasons).join(" + "),
           l2: (isBuy ? r.b.buyReasons : r.b.sellReasons).join(" + ")
         });
@@ -3789,7 +3870,7 @@
         if (resL && resL.sell) sellLive.push(mkItem(resL, false, closes1[l1], calcAtrPct(k1, l1, 14)));
       }
 
-      dualData = { i1, i2, macd: macdLabel, bbPeriod, bbMult, times, buyClosed, buyLive, sellClosed, sellLive };
+      dualData = { i1, i2, leg1: desc1, leg2: desc2, times, buyClosed, buyLive, sellClosed, sellLive };
 
       document.getElementById("dualCountBuy").textContent = buyClosed.length + buyLive.length;
       document.getElementById("dualCountSell").textContent = sellClosed.length + sellLive.length;
@@ -3800,8 +3881,8 @@
     }
 
     function dualStatusLabel() {
-      const { i1, i2, macd, bbPeriod, bbMult } = dualData;
-      return `완료 (${formatTime(Date.now())} 기준 · 상위 ${dualPairs.length}개 · ${i1}/${i2} · MACD(${macd}) BB(${bbPeriod},${bbMult}) · 1: ${dualCondTag(dualUse1)} / 2: ${dualCondTag(dualUse2)})`;
+      const { i1, i2, leg1, leg2 } = dualData;
+      return `완료 (${formatTime(Date.now())} 기준 · 상위 ${dualPairs.length}개 · 1(${i1}): ${leg1} · 2(${i2}): ${leg2})`;
     }
 
     function recomputeDualFromCache() {
@@ -3813,12 +3894,15 @@
         return;
       }
       if (!dualHasScanned || dualKlinesCache.size === 0) return;
-      const needMin = Math.max(getDualBbPeriod() + 4, getDualMacdParams()[1] + 6, 40);
-      let maxLen = 0;
-      for (const kl of dualKlinesCache.values()) {
-        if (kl.length > maxLen) maxLen = kl.length;
+      const i1 = getDualInterval1(), i2 = getDualInterval2();
+      const need1 = dualNeedBars(1), need2 = dualNeedBars(2);
+      let short = false;
+      for (const [key, kl] of dualKlinesCache) {
+        const iv = key.slice(key.indexOf("|") + 1);
+        const need = iv === i1 && iv === i2 ? Math.max(need1, need2) : iv === i1 ? need1 : iv === i2 ? need2 : 0;
+        if (need > 0 && kl.length < need) { short = true; break; }
       }
-      if (maxLen > 0 && maxLen < needMin) {
+      if (short) {
         runDualScan();
         return;
       }
@@ -3864,10 +3948,35 @@
       apply("dual2MacdBtn", dualUse2.macd, "MACD 전환", "MACD 전환 끔");
       apply("dual2SlopeBtn", dualUse2.slope, "밴드선 방향", "밴드선 방향 끔");
       apply("dual2TurnBtn", dualUse2.turn, "BB선 꺾임", "BB선 꺾임 끔");
+      // 그 분봉이 쓰지 않는 변수 칸은 흐리게 (MACD를 끄면 MACD 칸, BB 조건이 다 꺼지면 BB 칸)
+      const dim = (id, offNow) => {
+        const f = document.getElementById(id);
+        if (f) f.classList.toggle("field-off", offNow);
+      };
+      dim("dualField1Macd", !dualUse1.macd);
+      dim("dualField1BbPeriod", !dualUsesBb(1));
+      dim("dualField1BbMult", !dualUsesBb(1));
+      dim("dualField2Macd", !dualUse2.macd);
+      dim("dualField2BbPeriod", !dualUsesBb(2));
+      dim("dualField2BbMult", !dualUsesBb(2));
       const tBuy = document.getElementById("dualTitleBuy");
       const tSell = document.getElementById("dualTitleSell");
       if (tBuy) tBuy.textContent = `🟢 매수 (${getDualInterval1()}·${getDualInterval2()} 동일 방향)`;
       if (tSell) tSell.textContent = `🔴 매도 (${getDualInterval1()}·${getDualInterval2()} 동일 방향)`;
+    }
+
+    function dualApplyLegInputs(leg, o) {
+      const k = leg === 2 ? 2 : 1;
+      if (o.i && DUAL_INTERVALS.includes(o.i)) document.getElementById("dualInterval" + k).value = o.i;
+      if (typeof o.macd === "string" && o.macd.trim()) document.getElementById("dualMacd" + k).value = o.macd;
+      if (o.bbPeriod !== undefined && o.bbPeriod !== null && o.bbPeriod !== "") document.getElementById("dualBbPeriod" + k).value = o.bbPeriod;
+      if (o.bbMult !== undefined && o.bbMult !== null && o.bbMult !== "") document.getElementById("dualBbMult" + k).value = o.bbMult;
+      const use = {
+        macd: o.useMacd !== undefined ? !!o.useMacd : true,
+        slope: !!o.useSlope,
+        turn: !!o.useBbTurn
+      };
+      if (leg === 2) dualUse2 = use; else dualUse1 = use;
     }
 
     function loadDualSettings() {
@@ -3875,25 +3984,34 @@
         const raw = localStorage.getItem(DUAL_SETTINGS_KEY);
         if (raw) {
           const s = JSON.parse(raw);
-          if (DUAL_INTERVALS.includes(s.i1)) document.getElementById("dualInterval1").value = s.i1;
-          if (DUAL_INTERVALS.includes(s.i2)) document.getElementById("dualInterval2").value = s.i2;
           if (s.topN) document.getElementById("dualTopN").value = String(s.topN);
-          if (s.macd) document.getElementById("dualMacdParams").value = s.macd;
-          if (s.bbPeriod) document.getElementById("dualBbPeriod").value = s.bbPeriod;
-          if (s.bbMult) document.getElementById("dualBbMult").value = s.bbMult;
-          if (s.use1 && typeof s.use1 === "object") {
-            dualUse1 = {
-              macd: !!s.use1.macd,
-              slope: !!s.use1.slope,
-              turn: !!s.use1.turn
-            };
-          }
-          if (s.use2 && typeof s.use2 === "object") {
-            dualUse2 = {
-              macd: !!s.use2.macd,
-              slope: !!s.use2.slope,
-              turn: !!s.use2.turn
-            };
+          if (s.leg1 && typeof s.leg1 === "object") dualApplyLegInputs(1, s.leg1);
+          if (s.leg2 && typeof s.leg2 === "object") dualApplyLegInputs(2, s.leg2);
+        } else {
+          // 예전 v1(분봉 1·2 공통 변수) 설정이 있으면 분봉별 변수로 옮긴다
+          const raw1 = localStorage.getItem(DUAL_SETTINGS_KEY_V1);
+          if (raw1) {
+            const s1 = JSON.parse(raw1);
+            if (s1.topN) document.getElementById("dualTopN").value = String(s1.topN);
+            const shared = {};
+            if (s1.macd) shared.macd = s1.macd;
+            if (s1.bbPeriod) shared.bbPeriod = s1.bbPeriod;
+            if (s1.bbMult) shared.bbMult = s1.bbMult;
+            const leg1 = { ...shared, i: s1.i1 };
+            const leg2 = { ...shared, i: s1.i2 };
+            if (s1.use1 && typeof s1.use1 === "object") {
+              leg1.useMacd = !!s1.use1.macd;
+              leg1.useSlope = !!s1.use1.slope;
+              leg1.useBbTurn = !!s1.use1.turn;
+            }
+            if (s1.use2 && typeof s1.use2 === "object") {
+              leg2.useMacd = !!s1.use2.macd;
+              leg2.useSlope = !!s1.use2.slope;
+              leg2.useBbTurn = !!s1.use2.turn;
+            }
+            dualApplyLegInputs(1, leg1);
+            dualApplyLegInputs(2, leg2);
+            saveDualSettings();
           }
         }
       } catch (e) {}
@@ -3902,15 +4020,20 @@
 
     function saveDualSettings() {
       try {
+        const pack = leg => ({
+          i: dualInterval(leg),
+          macd: document.getElementById("dualMacd" + leg).value,
+          bbPeriod: document.getElementById("dualBbPeriod" + leg).value,
+          bbMult: document.getElementById("dualBbMult" + leg).value,
+          useMacd: dualUse(leg).macd,
+          useSlope: dualUse(leg).slope,
+          useBbTurn: dualUse(leg).turn
+        });
         localStorage.setItem(DUAL_SETTINGS_KEY, JSON.stringify({
-          i1: getDualInterval1(),
-          i2: getDualInterval2(),
+          v: 2,
           topN: getDualTopN(),
-          macd: document.getElementById("dualMacdParams").value,
-          bbPeriod: document.getElementById("dualBbPeriod").value,
-          bbMult: document.getElementById("dualBbMult").value,
-          use1: dualUse1,
-          use2: dualUse2
+          leg1: pack(1),
+          leg2: pack(2)
         }));
       } catch (e) {}
     }
@@ -3929,7 +4052,7 @@
         const chgColor = item.changePct >= 0 ? "c-green" : "c-red";
         const chgSign = item.changePct >= 0 ? "+" : "";
         const atrText = item.atrPct !== null && item.atrPct !== undefined ? ` · ATR14 ${item.atrPct.toFixed(2)}%` : "";
-        const bbText = item.pctB !== null && item.pctB !== undefined ? ` · %B ${item.pctB.toFixed(0)}` : "";
+        const bbText = item.bbText ? ` · ${item.bbText}` : "";
         const tvUrl = `https://www.binance.com/ko/futures/${item.symbol}`;
         return `
           <div class="coin-card ${sigCls}">
@@ -3975,7 +4098,7 @@
       const i2 = dualData.i2;
       const t1 = dualData.times[i1] || {};
       const t2 = dualData.times[i2] || {};
-      const dirLabel = `${isBuy ? "매수" : "매도"} · 1:${dualCondTag(dualUse1)} / 2:${dualCondTag(dualUse2)}`;
+      const dirLabel = `${isBuy ? "매수" : "매도"} · 1(${i1}):${dualLegShort(1)} / 2(${i2}):${dualLegShort(2)}`;
 
       let html = "";
       if (dualCandleTab === "both" || dualCandleTab === "closed") {
@@ -4013,8 +4136,8 @@
       const i1 = getDualInterval1();
       const i2 = getDualInterval2();
       const topN = getDualTopN();
-      const bbPeriod = getDualBbPeriod();
-      const [, slow] = getDualMacdParams();
+      const bbP1 = getDualBbPeriod(1), bbP2 = getDualBbPeriod(2);
+      const slowMax = Math.max(getDualMacdParams(1)[1], getDualMacdParams(2)[1]);
       saveDualSettings();
 
       try {
@@ -4041,9 +4164,14 @@
         // 선택한 분봉들을 실제 요청 분봉으로 묶는다 (10분봉은 5분봉 합성, 같은 분봉은 한 번만 요청)
         const selected = [...new Set([i1, i2])];
         const fetchIntervals = [...new Set(selected.map(x => (x === "10m" ? "5m" : x)))];
-        const baseBars = Math.min(1500, Math.max(250, bbPeriod + 120, slow + 120));
+        const baseBars = Math.min(1500, Math.max(250, bbP1 + 120, bbP2 + 120, slowMax + 120));
         const fetchLimit = selected.includes("10m") ? Math.min(1500, baseBars * 2) : baseBars;
-        const needMin = Math.max(bbPeriod + 3, slow + 5, 40);
+        const needFor = iv => {
+          const need = [];
+          if (iv === i1) need.push(dualNeedBars(1));
+          if (iv === i2) need.push(dualNeedBars(2));
+          return need.length ? Math.max(...need) : 40;
+        };
         const batchSize = 10;
 
         for (let i = 0; i < pairs.length; i += batchSize) {
@@ -4056,7 +4184,7 @@
                 for (const sel of selected) {
                   if ((sel === "10m" ? "5m" : sel) !== fi) continue;
                   const kl = sel === "10m" ? aggregate5mTo10m(raw) : raw;
-                  if (kl && kl.length >= needMin) dualKlinesCache.set(`${sym}|${sel}`, kl);
+                  if (kl && kl.length >= needFor(sel)) dualKlinesCache.set(`${sym}|${sel}`, kl);
                 }
               } catch (err) {}
             }
@@ -4165,19 +4293,15 @@
       saveDualSettings();
       if (dualHasScanned && !dualScanning) runDualScan();
     });
-    document.getElementById("dualMacdParams").addEventListener("change", () => {
-      document.getElementById("dualMacdParams").value = getDualMacdParams().join(",");
-      recomputeDualFromCache();
-    });
-    document.getElementById("dualBbPeriod").addEventListener("change", () => {
-      const el = document.getElementById("dualBbPeriod");
-      el.value = String(getDualBbPeriod());
-      recomputeDualFromCache();
-    });
-    document.getElementById("dualBbMult").addEventListener("change", () => {
-      const el = document.getElementById("dualBbMult");
-      el.value = String(getDualBbMult());
-      recomputeDualFromCache();
+    ["dualMacd1", "dualMacd2", "dualBbPeriod1", "dualBbPeriod2", "dualBbMult1", "dualBbMult2"].forEach(id => {
+      document.getElementById(id).addEventListener("change", () => {
+        const leg = id.endsWith("2") ? 2 : 1;
+        const el = document.getElementById(id);
+        if (id.startsWith("dualMacd")) el.value = getDualMacdParams(leg).join(",");
+        else if (id.startsWith("dualBbPeriod")) el.value = String(getDualBbPeriod(leg));
+        else el.value = String(getDualBbMult(leg));
+        recomputeDualFromCache();
+      });
     });
     window.addEventListener("load", () => { loadSettings(); loadRecSettings(); loadHiddenSettings(); loadBandSettings(); loadDualSettings(); runScan(false); });
   </script>
