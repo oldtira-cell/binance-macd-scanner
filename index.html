@@ -454,8 +454,49 @@
     .pill-s2 { background: rgba(168, 85, 247, 0.2); color: #c084fc; }
     .pill-s3 { background: rgba(45, 212, 191, 0.16); color: #2dd4bf; }
 
+    /* 듀얼분봉 탭 */
+    .dual-leg {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 9px 7px;
+      margin-bottom: 8px;
+    }
+    .dual-leg-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 0 2px 7px;
+    }
+    .dual-leg-head b { color: var(--yellow); font-size: 12.5px; }
+    .dual-cond-row { grid-template-columns: repeat(3, 1fr); margin-bottom: 0; }
+    .dual-why {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 5px;
+    }
+    .dual-leg-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: rgba(240, 185, 11, 0.1);
+      color: #d9b64a;
+      border: 1px solid rgba(240, 185, 11, 0.25);
+    }
+    .dual-leg-pill b { color: var(--yellow); margin-right: 4px; }
+
     @media (max-width: 480px) {
       .view-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+      #viewTabDual { grid-column: 1 / -1; }
+      .cond-row.dual-cond-row { grid-template-columns: repeat(3, 1fr); gap: 4px; }
+      .dual-cond-row .cond-btn { font-size: 10.5px; padding: 7px 2px; }
+      .dual-leg-head { font-size: 11px; }
       .view-tab { padding: 10px 6px; font-size: 13px; white-space: nowrap; }
       .control-row { grid-template-columns: repeat(2, 1fr); }
       .cond-row { grid-template-columns: repeat(2, 1fr); }
@@ -480,6 +521,7 @@
       <button class="view-tab" id="viewTabRec" onclick="switchView('recommended')">✨ 추천 조건식</button>
       <button class="view-tab" id="viewTabHidden" onclick="switchView('hidden')">🔮 히든</button>
       <button class="view-tab" id="viewTabBand" onclick="switchView('band')">🎯 밴드</button>
+      <button class="view-tab" id="viewTabDual" onclick="switchView('dual')">⏱️ 듀얼분봉</button>
     </div>
 
     <div id="viewMine">
@@ -860,6 +902,122 @@
 
       <div id="bandResultsArea">
         <div class="empty-box">변수를 설정하고 <b>🎯 밴드 스캔</b>을 누르면 조건에 맞는 종목이 여기에 표시됩니다.</div>
+      </div>
+    </div>
+
+    <div id="viewDual" style="display: none;">
+      <section class="controls">
+        <div class="control-row">
+          <div class="field">
+            <label>분봉 1</label>
+            <select id="dualInterval1">
+              <option value="1m">1분봉</option>
+              <option value="3m">3분봉</option>
+              <option value="5m" selected>5분봉</option>
+              <option value="10m">10분봉</option>
+              <option value="15m">15분봉</option>
+              <option value="30m">30분봉</option>
+              <option value="1h">1시간봉</option>
+              <option value="4h">4시간봉</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>분봉 2</label>
+            <select id="dualInterval2">
+              <option value="1m" selected>1분봉</option>
+              <option value="3m">3분봉</option>
+              <option value="5m">5분봉</option>
+              <option value="10m">10분봉</option>
+              <option value="15m">15분봉</option>
+              <option value="30m">30분봉</option>
+              <option value="1h">1시간봉</option>
+              <option value="4h">4시간봉</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>거래대금 상위</label>
+            <select id="dualTopN">
+              <option value="50">상위 50</option>
+              <option value="100">상위 100</option>
+              <option value="150" selected>상위 150</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>MACD (단기,장기,시그널)</label>
+            <input id="dualMacdParams" type="text" value="3,5,45" placeholder="3,5,45" />
+          </div>
+          <div class="field">
+            <label>BB 기간(봉)</label>
+            <input id="dualBbPeriod" type="number" min="2" max="200" step="1" value="20" />
+          </div>
+          <div class="field">
+            <label>BB 승수(σ)</label>
+            <input id="dualBbMult" type="number" min="0.5" max="5" step="0.1" value="2" />
+          </div>
+        </div>
+
+        <div class="dual-leg">
+          <div class="dual-leg-head">
+            <span>분봉 1 · <b id="dualLeg1Name">5m</b> 조건</span>
+            <span>켠 조건 모두(AND)</span>
+          </div>
+          <div class="cond-row dual-cond-row">
+            <button id="dual1MacdBtn" class="cond-btn active" onclick="toggleDualCond(1, 'macd')">✅ MACD 전환</button>
+            <button id="dual1SlopeBtn" class="cond-btn" onclick="toggleDualCond(1, 'slope')" title="하단선이 직전 봉보다 올라가면(하단↑) 매수, 상단선이 직전 봉보다 내려가면(상단↓) 매도">⬜ 밴드선 방향 끔</button>
+            <button id="dual1TurnBtn" class="cond-btn" onclick="toggleDualCond(1, 'turn')" title="상한선이 내려오다 상승 반전하면 매수, 하한선이 올라오다 하락 반전하면 매도">⬜ BB선 꺾임 끔</button>
+          </div>
+        </div>
+
+        <div class="dual-leg">
+          <div class="dual-leg-head">
+            <span>분봉 2 · <b id="dualLeg2Name">1m</b> 조건</span>
+            <span>켠 조건 모두(AND)</span>
+          </div>
+          <div class="cond-row dual-cond-row">
+            <button id="dual2MacdBtn" class="cond-btn active" onclick="toggleDualCond(2, 'macd')">✅ MACD 전환</button>
+            <button id="dual2SlopeBtn" class="cond-btn" onclick="toggleDualCond(2, 'slope')" title="하단선이 직전 봉보다 올라가면(하단↑) 매수, 상단선이 직전 봉보다 내려가면(상단↓) 매도">⬜ 밴드선 방향 끔</button>
+            <button id="dual2TurnBtn" class="cond-btn" onclick="toggleDualCond(2, 'turn')" title="상한선이 내려오다 상승 반전하면 매수, 하한선이 올라오다 하락 반전하면 매도">⬜ BB선 꺾임 끔</button>
+          </div>
+        </div>
+
+        <button id="dualScanBtn" class="btn btn-primary" style="width: 100%;" onclick="runDualScan()">⏱️ 듀얼분봉 스캔</button>
+
+        <div class="rec-note">
+          각 분봉에서 켠 조건을 <b>모두(AND)</b> 만족해야 그 분봉의 매수/매도가 정해지고, <b>분봉 1과 분봉 2가 같은 방향</b>일 때 포착합니다.<br>
+          <b>MACD 전환</b>: 히스토그램 0선 아래→위 양전(매수) / 0선 위→아래 음전(매도) · <b>밴드선 방향</b>: 하단선↑(매수) / 상단선↓(매도) · <b>BB선 꺾임</b>: 상한선 상승 반전(매수) / 하한선 하락 반전(매도)<br>
+          한쪽 분봉의 조건을 모두 끄면 그 분봉은 <b>필터 없이 통과</b>하고 나머지 분봉이 방향을 정합니다. 토글·MACD·BB 값을 바꾸면 재스캔 없이 바로 다시 계산합니다.
+        </div>
+      </section>
+
+      <div class="status-bar">
+        <span id="dualStatusText">대기 중 · 분봉과 조건을 맞추고 스캔을 눌러 주세요</span>
+      </div>
+
+      <div class="progress-wrap" id="dualProgressWrap">
+        <div class="progress-bar" id="dualProgressBar"></div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-card active-green" id="dualCardBuy" onclick="setDualFilter('buy')">
+          <div class="summary-title" id="dualTitleBuy">🟢 매수 (분봉 1·2 동일 방향)</div>
+          <div class="summary-count c-green" id="dualCountBuy">0</div>
+          <div class="sub" id="dualSubBuy">확정 0 · 진행 0</div>
+        </div>
+        <div class="summary-card" id="dualCardSell" onclick="setDualFilter('sell')">
+          <div class="summary-title" id="dualTitleSell">🔴 매도 (분봉 1·2 동일 방향)</div>
+          <div class="summary-count c-red" id="dualCountSell">0</div>
+          <div class="sub" id="dualSubSell">확정 0 · 진행 0</div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" id="dualTabBoth" onclick="setDualCandleTab('both')">전체 보기</button>
+        <button class="tab-btn" id="dualTabClosed" onclick="setDualCandleTab('closed')">확정봉만</button>
+        <button class="tab-btn" id="dualTabLive" onclick="setDualCandleTab('live')">진행봉만</button>
+      </div>
+
+      <div id="dualResultsArea">
+        <div class="empty-box">분봉과 조건을 설정하고 <b>⏱️ 듀얼분봉 스캔</b>을 누르면 두 분봉이 같은 방향인 종목이 여기에 표시됩니다.</div>
       </div>
     </div>
   </div>
@@ -2185,15 +2343,17 @@
     }
 
     function switchView(view) {
-      activeView = view === "recommended" ? "recommended" : view === "hidden" ? "hidden" : view === "band" ? "band" : "mine";
+      activeView = view === "recommended" ? "recommended" : view === "hidden" ? "hidden" : view === "band" ? "band" : view === "dual" ? "dual" : "mine";
       document.getElementById("viewMine").style.display = activeView === "mine" ? "block" : "none";
       document.getElementById("viewRecommended").style.display = activeView === "recommended" ? "block" : "none";
       document.getElementById("viewHidden").style.display = activeView === "hidden" ? "block" : "none";
       document.getElementById("viewBand").style.display = activeView === "band" ? "block" : "none";
+      document.getElementById("viewDual").style.display = activeView === "dual" ? "block" : "none";
       document.getElementById("viewTabMine").classList.toggle("active", activeView === "mine");
       document.getElementById("viewTabRec").classList.toggle("active", activeView === "recommended");
       document.getElementById("viewTabHidden").classList.toggle("active", activeView === "hidden");
       document.getElementById("viewTabBand").classList.toggle("active", activeView === "band");
+      document.getElementById("viewTabDual").classList.toggle("active", activeView === "dual");
       if (activeView === "mine") {
         scheduleAutoScan();
       } else {
@@ -3427,6 +3587,498 @@
       }
     }
 
+    /* ===== 듀얼분봉 탭 ===== */
+    const DUAL_SETTINGS_KEY = "macd_scanner_dual_settings_v1";
+    let dualFilter = "buy"; // buy | sell
+    let dualCandleTab = "both"; // both | closed | live
+    let dualScanning = false;
+    let dualHasScanned = false;
+    let dualPairs = [];
+    let dualTickerMap = new Map();
+    let dualKlinesCache = new Map(); // 키: `${symbol}|${interval}`
+    let dualUse1 = { macd: true, slope: false, turn: false };
+    let dualUse2 = { macd: true, slope: false, turn: false };
+    let dualData = {
+      i1: "5m",
+      i2: "1m",
+      macd: "3,5,45",
+      bbPeriod: 20,
+      bbMult: 2,
+      times: {},
+      buyClosed: [],
+      buyLive: [],
+      sellClosed: [],
+      sellLive: []
+    };
+
+    const DUAL_INTERVALS = ["1m", "3m", "5m", "10m", "15m", "30m", "1h", "4h"];
+
+    function dualPickInterval(id, fallback) {
+      const v = document.getElementById(id).value;
+      return DUAL_INTERVALS.includes(v) ? v : fallback;
+    }
+
+    function getDualInterval1() { return dualPickInterval("dualInterval1", "5m"); }
+    function getDualInterval2() { return dualPickInterval("dualInterval2", "1m"); }
+
+    function getDualTopN() {
+      const v = parseInt(document.getElementById("dualTopN").value, 10);
+      return [50, 100, 150].includes(v) ? v : 150;
+    }
+
+    function getDualBbPeriod() {
+      const v = parseInt(document.getElementById("dualBbPeriod").value, 10);
+      return Number.isFinite(v) && v >= 2 && v <= 200 ? v : 20;
+    }
+
+    function getDualBbMult() {
+      const v = parseFloat(document.getElementById("dualBbMult").value);
+      return Number.isFinite(v) && v >= 0.5 && v <= 5 ? v : 2;
+    }
+
+    function getDualMacdParams() {
+      return parseTriplet("dualMacdParams", [3, 5, 45]);
+    }
+
+    function dualLegOff(use) {
+      return !use.macd && !use.slope && !use.turn;
+    }
+
+    function dualCondTag(use) {
+      if (dualLegOff(use)) return "통과";
+      const parts = [];
+      if (use.macd) parts.push("MACD");
+      if (use.slope) parts.push("방향");
+      if (use.turn) parts.push("꺾임");
+      return parts.join("+");
+    }
+
+    // 한 분봉의 idx 봉에서 켜진 조건을 모두(AND) 만족하는지 판정
+    // 세 조건이 모두 꺼져 있으면 필터 없이 통과(allOff: true → 매수/매도 둘 다 true)
+    function dualLegAt(klines, idx, bb, hist, use) {
+      if (idx < 2 || idx >= klines.length) return null;
+      const bCurr = bb[idx];
+      const bPrev = bb[idx - 1];
+      const bPrev2 = bb[idx - 2];
+      if (!bCurr || !bPrev || !bPrev2) return null;
+      const hCurr = hist[idx];
+      const hPrev = hist[idx - 1];
+      if (!Number.isFinite(hCurr) || !Number.isFinite(hPrev)) return null;
+
+      let buy = true;
+      let sell = true;
+      const buyParts = [];
+      const sellParts = [];
+
+      if (use.macd) {
+        buy = buy && hPrev <= 0 && hCurr > 0;
+        sell = sell && hPrev >= 0 && hCurr < 0;
+        buyParts.push("MACD 전환(양전)");
+        sellParts.push("MACD 전환(음전)");
+      }
+      if (use.slope) {
+        buy = buy && bCurr.lower > bPrev.lower;
+        sell = sell && bCurr.upper < bPrev.upper;
+        const lowerPct = bPrev.lower > 0 ? ((bCurr.lower - bPrev.lower) / bPrev.lower) * 100 : null;
+        const upperPct = bPrev.upper > 0 ? ((bCurr.upper - bPrev.upper) / bPrev.upper) * 100 : null;
+        const lp = lowerPct === null ? "" : ` ${lowerPct >= 0 ? "+" : ""}${lowerPct.toFixed(2)}%`;
+        const up = upperPct === null ? "" : ` ${upperPct >= 0 ? "+" : ""}${upperPct.toFixed(2)}%`;
+        buyParts.push(`밴드선 방향(하단↑${lp})`);
+        sellParts.push(`밴드선 방향(상단↓${up})`);
+      }
+      if (use.turn) {
+        const turn = checkBbTurn(bb, idx);
+        buy = buy && turn.buy;
+        sell = sell && turn.sell;
+        buyParts.push("BB선 꺾임(상한↑)");
+        sellParts.push("BB선 꺾임(하한↓)");
+      }
+
+      const allOff = dualLegOff(use);
+      const cCurr = parseFloat(klines[idx][4]);
+      const pctB = bCurr.upper > bCurr.lower
+        ? ((cCurr - bCurr.lower) / (bCurr.upper - bCurr.lower)) * 100
+        : 50;
+      return {
+        buy,
+        sell,
+        allOff,
+        buyReasons: allOff ? ["조건 없음(통과)"] : buyParts,
+        sellReasons: allOff ? ["조건 없음(통과)"] : sellParts,
+        pctB
+      };
+    }
+
+    function computeDualSignals() {
+      const bbPeriod = getDualBbPeriod();
+      const bbMult = getDualBbMult();
+      const [fast, slow, sig] = getDualMacdParams();
+      const i1 = getDualInterval1();
+      const i2 = getDualInterval2();
+      const macdLabel = `${fast},${slow},${sig}`;
+      const off1 = dualLegOff(dualUse1);
+      const off2 = dualLegOff(dualUse2);
+
+      if (off1 && off2) {
+        dualData = {
+          i1, i2, macd: macdLabel, bbPeriod, bbMult, times: {},
+          buyClosed: [], buyLive: [], sellClosed: [], sellLive: []
+        };
+        document.getElementById("dualCountBuy").textContent = "0";
+        document.getElementById("dualCountSell").textContent = "0";
+        document.getElementById("dualSubBuy").textContent = "확정 0 · 진행 0";
+        document.getElementById("dualSubSell").textContent = "확정 0 · 진행 0";
+        renderDualResults();
+        return;
+      }
+
+      const buyClosed = [], buyLive = [], sellClosed = [], sellLive = [];
+      const times = {};
+      const needMin = Math.max(bbPeriod + 3, slow + 5, 40);
+
+      for (const pair of dualPairs) {
+        const sym = pair.symbol;
+        const k1 = dualKlinesCache.get(`${sym}|${i1}`);
+        const k2 = dualKlinesCache.get(`${sym}|${i2}`);
+        if (!k1 || !k2 || k1.length < needMin || k2.length < needMin) continue;
+
+        const closes1 = k1.map(k => parseFloat(k[4]));
+        const closes2 = k2.map(k => parseFloat(k[4]));
+        const bb1 = calcBollingerSeries(closes1, bbPeriod, bbMult);
+        const bb2 = calcBollingerSeries(closes2, bbPeriod, bbMult);
+        const hist1 = calcMacdHist(closes1, fast, slow, sig);
+        const hist2 = calcMacdHist(closes2, fast, slow, sig);
+        const c1 = k1.length - 2, l1 = k1.length - 1;
+        const c2 = k2.length - 2, l2 = k2.length - 1;
+
+        if (!times[i1]) times[i1] = { closed: formatTime(k1[c1][0]), live: formatTime(k1[l1][0]) };
+        if (!times[i2]) times[i2] = { closed: formatTime(k2[c2][0]), live: formatTime(k2[l2][0]) };
+
+        const t = dualTickerMap.get(sym);
+        const base = {
+          symbol: sym,
+          name: sym.replace("USDT", ""),
+          changePct: t ? parseFloat(t.priceChangePercent) : 0,
+          quoteVol: t ? parseFloat(t.quoteVolume) : 0,
+          iv1: i1,
+          iv2: i2
+        };
+
+        const evalPair = (idx1, idx2) => {
+          const a = dualLegAt(k1, idx1, bb1, hist1, dualUse1);
+          const b = dualLegAt(k2, idx2, bb2, hist2, dualUse2);
+          if (!a || !b) return null;
+          const active = !(a.allOff && b.allOff);
+          return { a, b, buy: active && a.buy && b.buy, sell: active && a.sell && b.sell };
+        };
+
+        const mkItem = (r, isBuy, price, atr) => ({
+          ...base,
+          price,
+          atrPct: atr,
+          pctB: r.a.pctB,
+          l1: (isBuy ? r.a.buyReasons : r.a.sellReasons).join(" + "),
+          l2: (isBuy ? r.b.buyReasons : r.b.sellReasons).join(" + ")
+        });
+
+        const resC = evalPair(c1, c2);
+        const resL = evalPair(l1, l2);
+        if (resC && resC.buy) buyClosed.push(mkItem(resC, true, closes1[c1], calcAtrPct(k1, c1, 14)));
+        if (resL && resL.buy) buyLive.push(mkItem(resL, true, closes1[l1], calcAtrPct(k1, l1, 14)));
+        if (resC && resC.sell) sellClosed.push(mkItem(resC, false, closes1[c1], calcAtrPct(k1, c1, 14)));
+        if (resL && resL.sell) sellLive.push(mkItem(resL, false, closes1[l1], calcAtrPct(k1, l1, 14)));
+      }
+
+      dualData = { i1, i2, macd: macdLabel, bbPeriod, bbMult, times, buyClosed, buyLive, sellClosed, sellLive };
+
+      document.getElementById("dualCountBuy").textContent = buyClosed.length + buyLive.length;
+      document.getElementById("dualCountSell").textContent = sellClosed.length + sellLive.length;
+      document.getElementById("dualSubBuy").textContent = `확정 ${buyClosed.length} · 진행 ${buyLive.length}`;
+      document.getElementById("dualSubSell").textContent = `확정 ${sellClosed.length} · 진행 ${sellLive.length}`;
+
+      renderDualResults();
+    }
+
+    function dualStatusLabel() {
+      const { i1, i2, macd, bbPeriod, bbMult } = dualData;
+      return `완료 (${formatTime(Date.now())} 기준 · 상위 ${dualPairs.length}개 · ${i1}/${i2} · MACD(${macd}) BB(${bbPeriod},${bbMult}) · 1: ${dualCondTag(dualUse1)} / 2: ${dualCondTag(dualUse2)})`;
+    }
+
+    function recomputeDualFromCache() {
+      syncDualUI();
+      saveDualSettings();
+      if (dualLegOff(dualUse1) && dualLegOff(dualUse2)) {
+        document.getElementById("dualStatusText").textContent = "분봉 1·2 모두 조건이 꺼져 있습니다. 각 분봉에서 최소 1개 조건을 켜 주세요";
+        computeDualSignals();
+        return;
+      }
+      if (!dualHasScanned || dualKlinesCache.size === 0) return;
+      const needMin = Math.max(getDualBbPeriod() + 4, getDualMacdParams()[1] + 6, 40);
+      let maxLen = 0;
+      for (const kl of dualKlinesCache.values()) {
+        if (kl.length > maxLen) maxLen = kl.length;
+      }
+      if (maxLen > 0 && maxLen < needMin) {
+        runDualScan();
+        return;
+      }
+      computeDualSignals();
+      document.getElementById("dualStatusText").textContent = dualStatusLabel();
+    }
+
+    function setDualFilter(f) {
+      dualFilter = f === "sell" ? "sell" : "buy";
+      document.getElementById("dualCardBuy").classList.toggle("active-green", dualFilter === "buy");
+      document.getElementById("dualCardSell").classList.toggle("active-red", dualFilter === "sell");
+      renderDualResults();
+    }
+
+    function setDualCandleTab(t) {
+      dualCandleTab = t === "closed" ? "closed" : t === "live" ? "live" : "both";
+      document.getElementById("dualTabBoth").classList.toggle("active", dualCandleTab === "both");
+      document.getElementById("dualTabClosed").classList.toggle("active", dualCandleTab === "closed");
+      document.getElementById("dualTabLive").classList.toggle("active", dualCandleTab === "live");
+      renderDualResults();
+    }
+
+    function toggleDualCond(leg, kind) {
+      const use = leg === 2 ? dualUse2 : dualUse1;
+      if (kind in use) use[kind] = !use[kind];
+      recomputeDualFromCache();
+    }
+
+    function syncDualUI() {
+      const n1 = document.getElementById("dualLeg1Name");
+      const n2 = document.getElementById("dualLeg2Name");
+      if (n1) n1.textContent = getDualInterval1();
+      if (n2) n2.textContent = getDualInterval2();
+      const apply = (id, on, onText, offText) => {
+        const b = document.getElementById(id);
+        if (!b) return;
+        b.classList.toggle("active", on);
+        b.textContent = on ? `✅ ${onText}` : `⬜ ${offText}`;
+      };
+      apply("dual1MacdBtn", dualUse1.macd, "MACD 전환", "MACD 전환 끔");
+      apply("dual1SlopeBtn", dualUse1.slope, "밴드선 방향", "밴드선 방향 끔");
+      apply("dual1TurnBtn", dualUse1.turn, "BB선 꺾임", "BB선 꺾임 끔");
+      apply("dual2MacdBtn", dualUse2.macd, "MACD 전환", "MACD 전환 끔");
+      apply("dual2SlopeBtn", dualUse2.slope, "밴드선 방향", "밴드선 방향 끔");
+      apply("dual2TurnBtn", dualUse2.turn, "BB선 꺾임", "BB선 꺾임 끔");
+      const tBuy = document.getElementById("dualTitleBuy");
+      const tSell = document.getElementById("dualTitleSell");
+      if (tBuy) tBuy.textContent = `🟢 매수 (${getDualInterval1()}·${getDualInterval2()} 동일 방향)`;
+      if (tSell) tSell.textContent = `🔴 매도 (${getDualInterval1()}·${getDualInterval2()} 동일 방향)`;
+    }
+
+    function loadDualSettings() {
+      try {
+        const raw = localStorage.getItem(DUAL_SETTINGS_KEY);
+        if (raw) {
+          const s = JSON.parse(raw);
+          if (DUAL_INTERVALS.includes(s.i1)) document.getElementById("dualInterval1").value = s.i1;
+          if (DUAL_INTERVALS.includes(s.i2)) document.getElementById("dualInterval2").value = s.i2;
+          if (s.topN) document.getElementById("dualTopN").value = String(s.topN);
+          if (s.macd) document.getElementById("dualMacdParams").value = s.macd;
+          if (s.bbPeriod) document.getElementById("dualBbPeriod").value = s.bbPeriod;
+          if (s.bbMult) document.getElementById("dualBbMult").value = s.bbMult;
+          if (s.use1 && typeof s.use1 === "object") {
+            dualUse1 = {
+              macd: !!s.use1.macd,
+              slope: !!s.use1.slope,
+              turn: !!s.use1.turn
+            };
+          }
+          if (s.use2 && typeof s.use2 === "object") {
+            dualUse2 = {
+              macd: !!s.use2.macd,
+              slope: !!s.use2.slope,
+              turn: !!s.use2.turn
+            };
+          }
+        }
+      } catch (e) {}
+      syncDualUI();
+    }
+
+    function saveDualSettings() {
+      try {
+        localStorage.setItem(DUAL_SETTINGS_KEY, JSON.stringify({
+          i1: getDualInterval1(),
+          i2: getDualInterval2(),
+          topN: getDualTopN(),
+          macd: document.getElementById("dualMacdParams").value,
+          bbPeriod: document.getElementById("dualBbPeriod").value,
+          bbMult: document.getElementById("dualBbMult").value,
+          use1: dualUse1,
+          use2: dualUse2
+        }));
+      } catch (e) {}
+    }
+
+    function makeDualCards(list, isBuy, tagText) {
+      const sorted = [...list].sort((a, b) => (b.quoteVol || 0) - (a.quoteVol || 0));
+      if (sorted.length === 0) {
+        return `<div class="empty-box">${getDualInterval1()}·${getDualInterval2()} 두 분봉이 같은 ${isBuy ? "매수" : "매도"} 방향인 종목이 없습니다.</div>`;
+      }
+      const pillCls = isBuy ? "pill-green" : "pill-red";
+      const sigCls = isBuy ? "is-signal-buy" : "is-signal-sell";
+      const dirBadge = isBuy
+        ? `<span class="pill pill-buy">매수</span>`
+        : `<span class="pill pill-sell">매도</span>`;
+      return `<div class="coin-list">` + sorted.map(item => {
+        const chgColor = item.changePct >= 0 ? "c-green" : "c-red";
+        const chgSign = item.changePct >= 0 ? "+" : "";
+        const atrText = item.atrPct !== null && item.atrPct !== undefined ? ` · ATR14 ${item.atrPct.toFixed(2)}%` : "";
+        const bbText = item.pctB !== null && item.pctB !== undefined ? ` · %B ${item.pctB.toFixed(0)}` : "";
+        const tvUrl = `https://www.binance.com/ko/futures/${item.symbol}`;
+        return `
+          <div class="coin-card ${sigCls}">
+            <div class="coin-left">
+              <div class="coin-name">
+                ${item.name}
+                ${dirBadge}
+                <span class="pill ${pillCls}">${tagText}</span>
+              </div>
+              <div class="dual-why">
+                <span class="dual-leg-pill"><b>${item.iv1}</b>${item.l1}</span>
+                <span class="dual-leg-pill"><b>${item.iv2}</b>${item.l2}</span>
+              </div>
+              <div class="coin-meta">
+                24h <span class="${chgColor}">${chgSign}${item.changePct.toFixed(2)}%</span>${atrText} · 거래대금 $${formatVol(item.quoteVol)}${bbText}
+              </div>
+            </div>
+            <div class="coin-right">
+              <div class="coin-price">$${formatPrice(item.price)}</div>
+              <div class="coin-links">
+                <button class="mini-link" onclick="copyTicker('${item.symbol}')">복사</button>
+                <a class="mini-link" href="${tvUrl}" target="_blank" rel="noopener">차트 ↗</a>
+              </div>
+            </div>
+          </div>`;
+      }).join("") + `</div>`;
+    }
+
+    function renderDualResults() {
+      const area = document.getElementById("dualResultsArea");
+      if (dualLegOff(dualUse1) && dualLegOff(dualUse2)) {
+        area.innerHTML = `<div class="empty-box">분봉 1·2 모두 조건이 꺼져 있습니다. 각 분봉에서 최소 1개 조건을 켜 주세요.<br>조건 버튼을 누르면 스캔 없이 바로 다시 계산됩니다.</div>`;
+        return;
+      }
+      if (!dualHasScanned) {
+        area.innerHTML = `<div class="empty-box">분봉과 조건을 설정하고 <b>⏱️ 듀얼분봉 스캔</b>을 누르면 두 분봉이 같은 방향인 종목이 여기에 표시됩니다.</div>`;
+        return;
+      }
+      const isBuy = dualFilter === "buy";
+      const closedList = isBuy ? dualData.buyClosed : dualData.sellClosed;
+      const liveList = isBuy ? dualData.buyLive : dualData.sellLive;
+      const i1 = dualData.i1;
+      const i2 = dualData.i2;
+      const t1 = dualData.times[i1] || {};
+      const t2 = dualData.times[i2] || {};
+      const dirLabel = `${isBuy ? "매수" : "매도"} · 1:${dualCondTag(dualUse1)} / 2:${dualCondTag(dualUse2)}`;
+
+      let html = "";
+      if (dualCandleTab === "both" || dualCandleTab === "closed") {
+        const stamp = i1 === i2 ? `${i1} ${t1.closed || ""} 마감` : `${i1} ${t1.closed || ""} · ${i2} ${t2.closed || ""} 마감`;
+        html += `<div class="section-label"><span>✅ 확정봉 (${stamp}) · ${dirLabel}</span><span>${closedList.length}종목</span></div>`;
+        html += makeDualCards(closedList, isBuy, "확정");
+      }
+      if (dualCandleTab === "both" || dualCandleTab === "live") {
+        const stamp = i1 === i2 ? `${i1} ${t1.live || ""} 진행` : `${i1} ${t1.live || ""} · ${i2} ${t2.live || ""} 진행`;
+        html += `<div class="section-label"><span>⏳ 진행봉 (${stamp}) · 마감 전 변동 가능</span><span>${liveList.length}종목</span></div>`;
+        html += makeDualCards(liveList, isBuy, "진행중");
+      }
+      area.innerHTML = html;
+    }
+
+    async function runDualScan() {
+      if (dualScanning) return;
+      if (dualLegOff(dualUse1) && dualLegOff(dualUse2)) {
+        document.getElementById("dualStatusText").textContent = "분봉 1·2 모두 조건이 꺼져 있습니다. 각 분봉에서 최소 1개 조건을 켜 주세요";
+        renderDualResults();
+        return;
+      }
+      dualScanning = true;
+      const btn = document.getElementById("dualScanBtn");
+      const statusText = document.getElementById("dualStatusText");
+      const progressWrap = document.getElementById("dualProgressWrap");
+      const progressBar = document.getElementById("dualProgressBar");
+
+      btn.disabled = true;
+      btn.textContent = "스캔 중...";
+      progressWrap.style.display = "block";
+      progressBar.style.width = "5%";
+      statusText.textContent = "바이낸스 선물 종목 목록 불러오는 중...";
+
+      const i1 = getDualInterval1();
+      const i2 = getDualInterval2();
+      const topN = getDualTopN();
+      const bbPeriod = getDualBbPeriod();
+      const [, slow] = getDualMacdParams();
+      saveDualSettings();
+
+      try {
+        const [exInfo, tickers] = await Promise.all([
+          fetchJson("/exchangeInfo"),
+          fetchJson("/ticker/24hr")
+        ]);
+
+        const validSyms = new Set(
+          exInfo.symbols
+            .filter(s => s.status === "TRADING" && s.contractType === "PERPETUAL" && s.quoteAsset === "USDT")
+            .map(s => s.symbol)
+        );
+        const tickerMap = new Map();
+        const pairs = tickers
+          .filter(t => validSyms.has(t.symbol) && parseFloat(t.quoteVolume) > 0)
+          .sort((a, b) => parseFloat(b.quoteVolume) - parseFloat(a.quoteVolume))
+          .slice(0, topN);
+        pairs.forEach(t => tickerMap.set(t.symbol, t));
+        dualPairs = pairs;
+        dualTickerMap = tickerMap;
+        dualKlinesCache = new Map();
+
+        // 선택한 분봉들을 실제 요청 분봉으로 묶는다 (10분봉은 5분봉 합성, 같은 분봉은 한 번만 요청)
+        const selected = [...new Set([i1, i2])];
+        const fetchIntervals = [...new Set(selected.map(x => (x === "10m" ? "5m" : x)))];
+        const baseBars = Math.min(1500, Math.max(250, bbPeriod + 120, slow + 120));
+        const fetchLimit = selected.includes("10m") ? Math.min(1500, baseBars * 2) : baseBars;
+        const needMin = Math.max(bbPeriod + 3, slow + 5, 40);
+        const batchSize = 10;
+
+        for (let i = 0; i < pairs.length; i += batchSize) {
+          const batch = pairs.slice(i, i + batchSize);
+          await Promise.all(batch.map(async (pair) => {
+            const sym = pair.symbol;
+            for (const fi of fetchIntervals) {
+              try {
+                const raw = await fetchJson(`/klines?symbol=${sym}&interval=${fi}&limit=${fetchLimit}`);
+                for (const sel of selected) {
+                  if ((sel === "10m" ? "5m" : sel) !== fi) continue;
+                  const kl = sel === "10m" ? aggregate5mTo10m(raw) : raw;
+                  if (kl && kl.length >= needMin) dualKlinesCache.set(`${sym}|${sel}`, kl);
+                }
+              } catch (err) {}
+            }
+          }));
+          const pct = Math.min(100, Math.round(((i + batch.length) / pairs.length) * 100));
+          progressBar.style.width = `${pct}%`;
+          statusText.textContent = `스캔 중... ${Math.min(i + batch.length, pairs.length)}/${pairs.length}`;
+        }
+
+        dualHasScanned = true;
+        computeDualSignals();
+        statusText.textContent = dualStatusLabel();
+      } catch (err) {
+        statusText.textContent = `오류 발생: ${err.message} (네트워크/지역 제한 확인)`;
+      } finally {
+        dualScanning = false;
+        btn.disabled = false;
+        btn.textContent = "⏱️ 듀얼분봉 스캔";
+        setTimeout(() => { progressWrap.style.display = "none"; }, 400);
+      }
+    }
+
     function scheduleAutoScan() {
       clearTimeout(autoTimer);
       clearInterval(countdownTimer);
@@ -3499,7 +4151,35 @@
       el.value = String(getBandBbMult());
       recomputeBandFromCache();
     });
-    window.addEventListener("load", () => { loadSettings(); loadRecSettings(); loadHiddenSettings(); loadBandSettings(); runScan(false); });
+    document.getElementById("dualInterval1").addEventListener("change", () => {
+      saveDualSettings();
+      syncDualUI();
+      if (dualHasScanned && !dualScanning) runDualScan();
+    });
+    document.getElementById("dualInterval2").addEventListener("change", () => {
+      saveDualSettings();
+      syncDualUI();
+      if (dualHasScanned && !dualScanning) runDualScan();
+    });
+    document.getElementById("dualTopN").addEventListener("change", () => {
+      saveDualSettings();
+      if (dualHasScanned && !dualScanning) runDualScan();
+    });
+    document.getElementById("dualMacdParams").addEventListener("change", () => {
+      document.getElementById("dualMacdParams").value = getDualMacdParams().join(",");
+      recomputeDualFromCache();
+    });
+    document.getElementById("dualBbPeriod").addEventListener("change", () => {
+      const el = document.getElementById("dualBbPeriod");
+      el.value = String(getDualBbPeriod());
+      recomputeDualFromCache();
+    });
+    document.getElementById("dualBbMult").addEventListener("change", () => {
+      const el = document.getElementById("dualBbMult");
+      el.value = String(getDualBbMult());
+      recomputeDualFromCache();
+    });
+    window.addEventListener("load", () => { loadSettings(); loadRecSettings(); loadHiddenSettings(); loadBandSettings(); loadDualSettings(); runScan(false); });
   </script>
 </body>
 </html>
