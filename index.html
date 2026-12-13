@@ -3724,7 +3724,7 @@
     }
 
     // 한 분봉의 idx 봉에서 켜진 조건을 모두(AND) 만족하는지 판정
-    // 세 조건이 모두 꺼져 있으면 필터 없이 통과(allOff: true → 매수/매도 둘 다 true)
+    // 네 조건(MACD 전환·오실 양/음·밴드선 방향·BB선 꺾임)이 모두 꺼져 있으면 필터 없이 통과(allOff: true → 매수/매도 둘 다 true)
     function dualLegAt(klines, idx, bb, hist, use) {
       if (idx < 2 || idx >= klines.length) return null;
       const bCurr = bb[idx];
