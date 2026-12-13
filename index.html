@@ -2874,7 +2874,10 @@
       document.getElementById("countSell").textContent = String(sellSig);
       document.getElementById("sigCountBuy").textContent = `겹침 ${buySig} (1:${i1} 2:${i2})`;
       document.getElementById("sigCountSell").textContent = `겹침 ${sellSig} (1:${i1} 2:${i2})`;
-      document.getElementById("statusText").textContent = `완료 (${formatTime(Date.now())} 기준 · 상위 ${lastUsdtPairs.length}개 · 1(${i1}): ${lab1} · 2(${i2}): ${lab2})`;
+      // 상태 줄은 실제 스캔(runScan)에서만 갱신한다 — 토글·변수 변경 재계산은 캐시로 바로 다시 할 뿐
+      if (trackNew) {
+        document.getElementById("statusText").textContent = `완료 (${formatTime(Date.now())} 기준 · 상위 ${lastUsdtPairs.length}개 · 1(${i1}): ${lab1} · 2(${i2}): ${lab2})`;
+      }
 
       renderResults();
       return newlyFound;
