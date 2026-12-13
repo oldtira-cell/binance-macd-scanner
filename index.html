@@ -498,6 +498,29 @@
     }
     .dual-leg-pill b { color: var(--yellow); margin-right: 4px; }
 
+    /* 내 조건식 탭: 분봉 2 겹침 검색 */
+    .leg2-toggle {
+      width: 100%;
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      color: var(--muted);
+      border-radius: 9px;
+      padding: 9px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 10px;
+      transition: all 0.15s;
+      text-align: center;
+    }
+    .leg2-toggle.on {
+      border-style: solid;
+      border-color: var(--yellow);
+      background: var(--yellow-bg);
+      color: var(--yellow);
+    }
+    .leg2-panel .control-row { margin-bottom: 8px; }
+
     @media (max-width: 480px) {
       .view-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
       #viewTabDual { grid-column: 1 / -1; }
@@ -537,6 +560,7 @@
 
     <div id="viewMine">
     <section class="controls">
+      <div class="dual-leg-head" style="margin: 0 2px 7px;"><span>분봉 1 · <b id="leg1Name">15m</b> 조건식</span><span>켠 조건 모두(AND)</span></div>
       <div class="control-row">
         <div class="field">
           <label>타임프레임</label>
@@ -643,6 +667,109 @@
         <button id="condMaCrossBtn" class="cond-btn" onclick="toggleCond('maCross')">⬜ 이평 정/역배열 끔</button>
         <button id="condPriceRangeBtn" class="cond-btn" onclick="toggleCond('priceRange')">⬜ N봉 고저 끔</button>
         <button id="condBbTurnBtn" class="cond-btn" onclick="toggleCond('bbTurn')">⬜ BB선 꺾임 끔</button>
+      </div>
+
+      <button id="leg2Toggle" class="leg2-toggle" onclick="toggleLeg2()">➕ 분봉 2 겹침 검색 켜기 (다른 분봉과 같은 방향만 포착)</button>
+
+      <div id="leg2Panel" class="leg2-panel" style="display: none;">
+        <div class="dual-leg">
+          <div class="dual-leg-head">
+            <span>분봉 2 · <b id="leg2Name">1m</b> 조건</span>
+            <span>분봉 1과 같은 조건 모두(AND) · 같은 방향만 포착</span>
+          </div>
+          <div class="control-row">
+            <div class="field">
+              <label>분봉 2</label>
+              <select id="leg2Interval">
+                <option value="1m" selected>1분봉</option>
+                <option value="3m">3분봉</option>
+                <option value="5m">5분봉</option>
+                <option value="10m">10분봉</option>
+                <option value="15m">15분봉</option>
+                <option value="30m">30분봉</option>
+                <option value="1h">1시간봉</option>
+                <option value="4h">4시간봉</option>
+              </select>
+            </div>
+            <div class="field" id="leg2FieldMacd">
+              <label>MACD 설정</label>
+              <input id="leg2MacdParams" type="text" value="3,5,45" />
+            </div>
+            <div class="field" id="leg2FieldStochParams">
+              <label>Stoch 설정</label>
+              <input id="leg2StochParams" type="text" value="5,3,3" />
+            </div>
+            <div class="field" id="leg2FieldMa">
+              <label>이평선 기간</label>
+              <input id="leg2MaPeriod" type="number" min="2" max="200" value="5" />
+            </div>
+            <div class="field" id="leg2FieldMaShort">
+              <label>단기 이평(봉)</label>
+              <input id="leg2MaShortPeriod" type="number" min="1" max="200" step="1" value="5" />
+            </div>
+            <div class="field" id="leg2FieldMaLong">
+              <label>장기 이평(봉)</label>
+              <input id="leg2MaLongPeriod" type="number" min="2" max="300" step="1" value="20" />
+            </div>
+            <div class="field" id="leg2FieldPriceRangeBars">
+              <label>고저 비교(봉 전)</label>
+              <input id="leg2PriceRangeBars" type="number" min="1" max="200" step="1" value="20" />
+            </div>
+            <div class="field" id="leg2FieldBbPeriod">
+              <label>BB 기간(봉)</label>
+              <input id="leg2BbPeriod" type="number" min="2" max="200" step="1" value="20" />
+            </div>
+            <div class="field" id="leg2FieldBbMult">
+              <label>BB 승수(σ)</label>
+              <input id="leg2BbMult" type="number" min="0.5" max="5" step="0.1" value="2" />
+            </div>
+            <div class="field" id="leg2FieldOb">
+              <label>Stoch 과열(과매수)</label>
+              <input id="leg2StochOverbought" type="number" min="50" max="99" value="80" />
+            </div>
+            <div class="field" id="leg2FieldOs">
+              <label>Stoch 침체(과매도)</label>
+              <input id="leg2StochOversold" type="number" min="1" max="50" value="20" />
+            </div>
+            <div class="field" id="leg2FieldAngle">
+              <label>목표 각도(° ±15°)</label>
+              <input id="leg2TargetAngle" type="number" min="5" max="85" value="45" />
+            </div>
+            <div class="field" id="leg2FieldAngleHold">
+              <label>각도 유지 (봉 이상)</label>
+              <input id="leg2AngleHoldBars" type="number" min="1" max="30" value="1" />
+            </div>
+            <div class="field" id="leg2FieldAtrPeriod">
+              <label>ATR 기간(봉)</label>
+              <input id="leg2AtrPeriod" type="number" min="1" max="100" value="14" />
+            </div>
+            <div class="field" id="leg2FieldAtr">
+              <label>ATR 기준(%)</label>
+              <input id="leg2MinAtrPct" type="number" min="0.05" max="50" step="0.05" value="1.5" />
+            </div>
+            <div class="field" id="leg2FieldVol24">
+              <label>24h 등락폭(%)</label>
+              <input id="leg2MinVol24h" type="number" min="0.5" max="100" step="0.5" value="8" />
+            </div>
+          </div>
+
+          <div class="cond-row">
+            <button id="leg2MacdBtn" class="cond-btn active" onclick="toggleLeg2Cond('macd')">✅ MACD 전환</button>
+            <button id="leg2MacdZeroBtn" class="cond-btn" onclick="toggleLeg2Cond('macdZero')">⬜ MACD 영선돌파 끔</button>
+            <button id="leg2DeaZeroBtn" class="cond-btn" onclick="toggleLeg2Cond('deaZero')">⬜ DEA 영선돌파 끔</button>
+            <button id="leg2StochBtn" class="cond-btn active" onclick="toggleLeg2Cond('stoch')">✅ 과열/침체</button>
+            <button id="leg2StochCrossBtn" class="cond-btn active" onclick="toggleLeg2Cond('stochCross')">✅ Stoch GC/DC</button>
+            <button id="leg2MaAngleBtn" class="cond-btn active" onclick="toggleLeg2Cond('maAngle')">✅ 5선 45°</button>
+            <button id="leg2MaSwingBtn" class="cond-btn active" onclick="toggleLeg2Cond('maSwing')">✅ 5선 전고/전저</button>
+            <button id="leg2VolBtn" class="cond-btn" onclick="toggleLeg2Cond('vol')">⬜ 고변동 끔</button>
+            <button id="leg2MaCrossBtn" class="cond-btn" onclick="toggleLeg2Cond('maCross')">⬜ 이평 정/역배열 끔</button>
+            <button id="leg2PriceRangeBtn" class="cond-btn" onclick="toggleLeg2Cond('priceRange')">⬜ N봉 고저 끔</button>
+            <button id="leg2BbTurnBtn" class="cond-btn" onclick="toggleLeg2Cond('bbTurn')">⬜ BB선 꺾임 끔</button>
+          </div>
+          <div class="rec-note">
+            분봉 2는 분봉 1과 <b>같은 종류의 변수·토글을 따로</b> 가집니다. 분봉 1에서 켠 조건을 모두 만족한 방향과 분봉 2에서 켠 조건을 모두 만족한 방향이 <b>같을 때만</b> 포착하고, 카드에는 분봉별 충족 사유를 따로 붙입니다.
+          </div>
+        </div>
       </div>
 
       <div class="action-row">
@@ -1089,6 +1216,12 @@
     let lastUsdtPairs = [];
     let lastTickerMap = new Map();
     let klinesCache = new Map();
+
+    /* 분봉 2 겹침 검색 상태 */
+    let useLeg2 = false;
+    let leg2Use = { macd: true, macdZero: false, deaZero: false, stoch: true, stochCross: true, maAngle: true, maSwing: true, maCross: false, priceRange: false, bbTurn: false, vol: false };
+    let mineKlinesByIv = new Map(); // `${symbol}|${interval}` -> klines
+    let lastScanPlan = null; // { i1, i2(없으면 null), topN }
 
     let scanData = {
       tClosed: "",
@@ -1743,6 +1876,9 @@
       const targetAngle = getTargetAngle();
       const { overbought, oversold } = getStochThresholds();
       saveSettings();
+      saveLeg2Settings();
+      const leg2On = useLeg2;
+      const iv2 = leg2On ? getLeg2Interval() : interval;
 
       try {
         const [exInfo, tickers] = await Promise.all([
@@ -1766,23 +1902,27 @@
         lastUsdtPairs = usdtPairs;
         lastTickerMap = tickerMap;
         klinesCache = new Map();
+        mineKlinesByIv = new Map();
+
+        // 가져올 분봉을 묶는다: 분봉 1·2가 같으면 한 번, 10분봉은 5분봉으로 받아 합성
+        const { plan: fetchPlan } = mineScanPlan();
+        const fetchBases = [...fetchPlan.keys()];
 
         const batchSize = 10;
         for (let i = 0; i < usdtPairs.length; i += batchSize) {
           const batch = usdtPairs.slice(i, i + batchSize);
           await Promise.all(batch.map(async (pair) => {
             const sym = pair.symbol;
-            try {
-              const fetchInterval = interval === "10m" ? "5m" : interval;
-              // 장기 이평 기간이 길면 그만큼 봉을 더 받아온다 (바이낸스 최대 1500봉)
-              const needBars = Math.min(1500, Math.max(250, maLongP + 120, getBbPeriod() + 120));
-              const fetchLimit = interval === "10m" ? Math.min(1500, needBars * 2) : needBars;
-              const rawKlines = await fetchJson(`/klines?symbol=${sym}&interval=${fetchInterval}&limit=${fetchLimit}`);
-              const klines = interval === "10m" ? aggregate5mTo10m(rawKlines) : rawKlines;
-              if (klines && klines.length >= 150) {
-                klinesCache.set(sym, klines);
-              }
-            } catch (err) {}
+            for (const base of fetchBases) {
+              const plan = fetchPlan.get(base);
+              try {
+                const rawKlines = await fetchJson(`/klines?symbol=${sym}&interval=${base}&limit=${plan.limit}`);
+                for (const iv of plan.legs) {
+                  const klines = iv === "10m" ? aggregate5mTo10m(rawKlines) : rawKlines;
+                  if (klines && klines.length >= 150) mineKlinesByIv.set(`${sym}|${iv}`, klines);
+                }
+              } catch (err) {}
+            }
           }));
 
           const pct = Math.min(100, Math.round(((i + batch.length) / usdtPairs.length) * 100));
@@ -1790,19 +1930,40 @@
           statusText.textContent = `스캔 중... ${Math.min(i + batch.length, usdtPairs.length)}/${usdtPairs.length}`;
         }
 
-        const newlyFound = computeSignals(fast, slow, sig, sk, ssk, ssd, maPeriod, targetAngle, overbought, oversold, true);
-        const now = new Date();
-        statusText.textContent = `완료 (${formatTime(now.getTime())} 기준 · 상위 ${usdtPairs.length}개)`;
+        // 기존 경로(분봉 1)가 그대로 쓰는 캐시
+        for (const pair of usdtPairs) {
+          const kl = mineKlinesByIv.get(`${pair.symbol}|${interval}`);
+          if (kl) klinesCache.set(pair.symbol, kl);
+        }
+        lastScanPlan = { i1: interval, i2: leg2On ? iv2 : null, topN };
 
-        if (newlyFound.length > 0) {
-          playBeep();
-          if (alertEnabled && Notification.permission === "granted") {
-            new Notification("바이낸스 조건 포착 알림", {
-              body: newlyFound.slice(0, 5).join(", ") + (newlyFound.length > 5 ? ` 외 ${newlyFound.length - 5}개` : "")
-            });
+        if (leg2On) {
+          const newlyFound = computeMineSignalsBoth(true);
+          if (newlyFound.length > 0) {
+            playBeep();
+            if (alertEnabled && Notification.permission === "granted") {
+              new Notification("바이낸스 조건 포착 알림", {
+                body: newlyFound.slice(0, 5).join(", ") + (newlyFound.length > 5 ? ` 외 ${newlyFound.length - 5}개` : "")
+              });
+            }
+          } else if (!isAuto) {
+            showToast("스캔 완료!");
           }
-        } else if (!isAuto) {
-          showToast("스캔 완료!");
+        } else {
+          const newlyFound = computeSignals(fast, slow, sig, sk, ssk, ssd, maPeriod, targetAngle, overbought, oversold, true);
+          const now = new Date();
+          statusText.textContent = `완료 (${formatTime(now.getTime())} 기준 · 상위 ${usdtPairs.length}개)`;
+
+          if (newlyFound.length > 0) {
+            playBeep();
+            if (alertEnabled && Notification.permission === "granted") {
+              new Notification("바이낸스 조건 포착 알림", {
+                body: newlyFound.slice(0, 5).join(", ") + (newlyFound.length > 5 ? ` 외 ${newlyFound.length - 5}개` : "")
+              });
+            }
+          } else if (!isAuto) {
+            showToast("스캔 완료!");
+          }
         }
       } catch (err) {
         statusText.textContent = `오류 발생: ${err.message} (네트워크/지역 제한 확인)`;
@@ -2139,6 +2300,586 @@
       return newlyFound;
     }
 
+    /* ===== 📊 내 조건식: 분봉 2 겹침 검색 ===== */
+    const LEG2_SETTINGS_KEY = "macd_scanner_settings_leg2_v1";
+    const MINE_INTERVALS = ["1m", "3m", "5m", "10m", "15m", "30m", "1h", "4h"];
+
+    function leg2El(id) { return document.getElementById("leg2" + id); }
+
+    function leg2Int(id, fb, min, max) {
+      const el = leg2El(id);
+      const v = el ? parseInt(el.value, 10) : NaN;
+      return Number.isFinite(v) && v >= min && v <= max ? v : fb;
+    }
+
+    function leg2Float(id, fb, min, max) {
+      const el = leg2El(id);
+      const v = el ? parseFloat(el.value) : NaN;
+      return Number.isFinite(v) && v >= min && v <= max ? v : fb;
+    }
+
+    function leg2Triplet(id, fallback) {
+      const el = leg2El(id);
+      const raw = (el ? el.value : "").split(",").map(x => parseInt(x.trim(), 10));
+      if (raw.length === 3 && raw.every(n => Number.isFinite(n) && n > 0)) return raw;
+      return fallback;
+    }
+
+    function getLeg2Interval() {
+      const el = leg2El("Interval");
+      const v = el ? el.value : "";
+      return MINE_INTERVALS.includes(v) ? v : "1m";
+    }
+
+    function legAllOff(use) {
+      return !(use.macd || use.macdZero || use.deaZero || use.stoch || use.stochCross || use.maAngle || use.maSwing || use.maCross || use.priceRange || use.bbTurn || use.vol);
+    }
+
+    // 분봉별 설정을 한 객체로 모은다 (분봉 1은 기존 칸·변수 그대로, 분봉 2는 leg2 칸·상태)
+    function legParamsFromUI(leg) {
+      if (leg === 2) {
+        return {
+          iv: getLeg2Interval(),
+          macd: leg2Triplet("MacdParams", [3, 5, 45]),
+          stoch: leg2Triplet("StochParams", [5, 3, 3]),
+          maPeriod: leg2Int("MaPeriod", 5, 2, 200),
+          maShort: leg2Int("MaShortPeriod", 5, 1, 200),
+          maLong: leg2Int("MaLongPeriod", 20, 2, 300),
+          priceRangeBars: leg2Int("PriceRangeBars", 20, 1, 200),
+          bbPeriod: leg2Int("BbPeriod", 20, 2, 200),
+          bbMult: leg2Float("BbMult", 2, 0.5, 5),
+          overbought: leg2Float("StochOverbought", 80, 50, 99),
+          oversold: leg2Float("StochOversold", 20, 1, 50),
+          targetAngle: leg2Float("TargetAngle", 45, 5, 85),
+          holdBars: leg2Int("AngleHoldBars", 1, 1, 30),
+          atrPeriod: leg2Int("AtrPeriod", 14, 1, 100),
+          minAtrPct: leg2Float("MinAtrPct", 1.5, 0.05, 50),
+          minVol24h: leg2Float("MinVol24h", 8, 0.5, 100),
+          use: {
+            macd: leg2Use.macd, macdZero: leg2Use.macdZero, deaZero: leg2Use.deaZero,
+            stoch: leg2Use.stoch, stochCross: leg2Use.stochCross,
+            maAngle: leg2Use.maAngle, maSwing: leg2Use.maSwing, maCross: leg2Use.maCross,
+            priceRange: leg2Use.priceRange, bbTurn: leg2Use.bbTurn, vol: leg2Use.vol
+          }
+        };
+      }
+      const [fast, slow, sig] = parseTriplet("macdParams", [3, 5, 45]);
+      const [sk, ssk, ssd] = parseTriplet("stochParams", [5, 3, 3]);
+      const { overbought, oversold } = getStochThresholds();
+      const { atrPeriod, minAtrPct, minVol24h } = getVolThresholds();
+      return {
+        iv: document.getElementById("interval").value,
+        macd: [fast, slow, sig],
+        stoch: [sk, ssk, ssd],
+        maPeriod: getMaPeriod(),
+        maShort: getMaShortPeriod(),
+        maLong: getMaLongPeriod(),
+        priceRangeBars: getPriceRangeBars(),
+        bbPeriod: getBbPeriod(),
+        bbMult: getBbMult(),
+        overbought, oversold,
+        targetAngle: getTargetAngle(),
+        holdBars: getAngleHoldBars(),
+        atrPeriod, minAtrPct, minVol24h,
+        use: {
+          macd: useMacd, macdZero: useMacdZero, deaZero: useDeaZero,
+          stoch: useStoch, stochCross: useStochCross,
+          maAngle: useMaAngle, maSwing: useMaSwing, maCross: useMaCross,
+          priceRange: usePriceRange, bbTurn: useBbTurn, vol: useVolatility
+        }
+      };
+    }
+
+    function syncLeg2UI() {
+      const leg1NameEl = document.getElementById("leg1Name");
+      if (leg1NameEl) leg1NameEl.textContent = document.getElementById("interval").value;
+      const leg2NameEl = document.getElementById("leg2Name");
+      if (leg2NameEl) leg2NameEl.textContent = getLeg2Interval();
+      const toggle = document.getElementById("leg2Toggle");
+      if (toggle) {
+        toggle.classList.toggle("on", useLeg2);
+        toggle.textContent = useLeg2
+          ? "✅ 분봉 2 겹침 검색 켜짐 (다른 분봉과 같은 방향만 포착)"
+          : "➕ 분봉 2 겹침 검색 켜기 (다른 분봉과 같은 방향만 포착)";
+      }
+      const panel = document.getElementById("leg2Panel");
+      if (panel) panel.style.display = useLeg2 ? "block" : "none";
+
+      const p = legParamsFromUI(2);
+      const u = p.use;
+      const apply = (id, on, onText, offText) => {
+        const b = document.getElementById(id);
+        if (!b) return;
+        b.classList.toggle("active", on);
+        b.textContent = on ? `✅ ${onText}` : `⬜ ${offText}`;
+      };
+      apply("leg2MacdBtn", u.macd, "MACD 전환", "MACD 끔");
+      apply("leg2MacdZeroBtn", u.macdZero, "MACD 영선돌파", "MACD 영선돌파 끔");
+      apply("leg2DeaZeroBtn", u.deaZero, "DEA 영선돌파", "DEA 영선돌파 끔");
+      apply("leg2StochBtn", u.stoch, "과열/침체", "과열/침체 끔");
+      apply("leg2StochCrossBtn", u.stochCross, "Stoch GC/DC", "GC/DC 끔");
+      apply("leg2MaAngleBtn", u.maAngle, `${p.maPeriod}선 ${p.targetAngle}°(${p.holdBars}봉↑)`, `${p.maPeriod}선 각도 끔`);
+      apply("leg2MaSwingBtn", u.maSwing, `${p.maPeriod}선 전고/전저`, "전고/전저 끔");
+      apply("leg2VolBtn", u.vol, "고변동", "고변동 끔");
+      apply("leg2MaCrossBtn", u.maCross, `이평 정/역배열(${p.maShort}/${p.maLong})`, "이평 정/역배열 끔");
+      apply("leg2PriceRangeBtn", u.priceRange, `${p.priceRangeBars}봉 고저`, "N봉 고저 끔");
+      apply("leg2BbTurnBtn", u.bbTurn, `BB(${p.bbPeriod},${p.bbMult}) 선 꺾임`, "BB선 꺾임 끔");
+
+      const dim = (id, off) => {
+        const f = document.getElementById(id);
+        if (f) f.classList.toggle("field-off", off);
+      };
+      dim("leg2FieldMacd", !u.macd && !u.macdZero && !u.deaZero);
+      dim("leg2FieldStochParams", !u.stoch && !u.stochCross);
+      dim("leg2FieldOb", !u.stoch);
+      dim("leg2FieldOs", !u.stoch);
+      dim("leg2FieldMa", !u.maAngle && !u.maSwing);
+      dim("leg2FieldAngle", !u.maAngle);
+      dim("leg2FieldAngleHold", !u.maAngle);
+      dim("leg2FieldMaShort", !u.maCross);
+      dim("leg2FieldMaLong", !u.maCross);
+      dim("leg2FieldPriceRangeBars", !u.priceRange);
+      dim("leg2FieldBbPeriod", !u.bbTurn);
+      dim("leg2FieldBbMult", !u.bbTurn);
+    }
+
+    function toggleLeg2() {
+      useLeg2 = !useLeg2;
+      syncLeg2UI();
+      saveLeg2Settings();
+      if (useLeg2) {
+        recomputeFromCache();
+      } else if (klinesCache.size > 0) {
+        recomputeFromCache();
+      }
+    }
+
+    function toggleLeg2Cond(kind) {
+      if (kind in leg2Use) leg2Use[kind] = !leg2Use[kind];
+      recomputeFromCache();
+    }
+
+    function loadLeg2Settings() {
+      try {
+        const raw = localStorage.getItem(LEG2_SETTINGS_KEY);
+        if (raw) {
+          const s = JSON.parse(raw);
+          if (typeof s.enabled === "boolean") useLeg2 = s.enabled;
+          const set = (id, v) => {
+            if (v === undefined || v === null || v === "") return;
+            const el = leg2El(id);
+            if (el) el.value = v;
+          };
+          set("Interval", s.interval);
+          set("MacdParams", s.macdParams);
+          set("StochParams", s.stochParams);
+          set("MaPeriod", s.maPeriod);
+          set("MaShortPeriod", s.maShortPeriod);
+          set("MaLongPeriod", s.maLongPeriod);
+          set("PriceRangeBars", s.priceRangeBars);
+          set("BbPeriod", s.bbPeriod);
+          set("BbMult", s.bbMult);
+          set("StochOverbought", s.stochOverbought);
+          set("StochOversold", s.stochOversold);
+          set("TargetAngle", s.targetAngle);
+          set("AngleHoldBars", s.angleHoldBars);
+          set("AtrPeriod", s.atrPeriod);
+          set("MinAtrPct", s.minAtrPct);
+          set("MinVol24h", s.minVol24h);
+          if (s.use && typeof s.use === "object") {
+            for (const k of Object.keys(leg2Use)) {
+              if (typeof s.use[k] === "boolean") leg2Use[k] = s.use[k];
+            }
+          }
+        }
+      } catch (e) {}
+      syncLeg2UI();
+    }
+
+    function saveLeg2Settings() {
+      try {
+        const v = id => { const el = leg2El(id); return el ? el.value : undefined; };
+        localStorage.setItem(LEG2_SETTINGS_KEY, JSON.stringify({
+          v: 1,
+          enabled: useLeg2,
+          interval: getLeg2Interval(),
+          macdParams: v("MacdParams"),
+          stochParams: v("StochParams"),
+          maPeriod: v("MaPeriod"),
+          maShortPeriod: v("MaShortPeriod"),
+          maLongPeriod: v("MaLongPeriod"),
+          priceRangeBars: v("PriceRangeBars"),
+          bbPeriod: v("BbPeriod"),
+          bbMult: v("BbMult"),
+          stochOverbought: v("StochOverbought"),
+          stochOversold: v("StochOversold"),
+          targetAngle: v("TargetAngle"),
+          angleHoldBars: v("AngleHoldBars"),
+          atrPeriod: v("AtrPeriod"),
+          minAtrPct: v("MinAtrPct"),
+          minVol24h: v("MinVol24h"),
+          use: { ...leg2Use }
+        }));
+      } catch (e) {}
+    }
+
+    // 스캔에 필요한 분봉과 봉 개수를 계획한다 (같은 분봉은 한 번, 10분봉은 5분봉에서 합성)
+    function mineScanPlan() {
+      const p1 = legParamsFromUI(1);
+      const p2 = useLeg2 ? legParamsFromUI(2) : null;
+      const plan = new Map(); // base interval -> { limit, legs: [leg interval] }
+      const add = p => {
+        const base = p.iv === "10m" ? "5m" : p.iv;
+        const bars = Math.min(1500, Math.max(250, p.maLong + 120, p.bbPeriod + 120));
+        const eff = p.iv === "10m" ? Math.min(1500, bars * 2) : bars;
+        const cur = plan.get(base);
+        if (!cur) plan.set(base, { limit: eff, legs: [p.iv] });
+        else {
+          cur.limit = Math.max(cur.limit, eff);
+          if (!cur.legs.includes(p.iv)) cur.legs.push(p.iv);
+        }
+      };
+      add(p1);
+      if (p2) add(p2);
+      return { p1, p2, plan };
+    }
+
+    function minePlanReady() {
+      const [i1, i2] = [document.getElementById("interval").value, getLeg2Interval()];
+      const topN = parseInt(document.getElementById("topN").value, 10);
+      if (!lastScanPlan || mineKlinesByIv.size === 0) return false;
+      return lastScanPlan.i1 === i1 && lastScanPlan.i2 === i2 && lastScanPlan.topN === topN;
+    }
+
+    function mineNeedsMoreKlines() {
+      const [i1, i2] = [document.getElementById("interval").value, getLeg2Interval()];
+      const p1 = legParamsFromUI(1), p2 = legParamsFromUI(2);
+      const need = p => Math.max(p.maLong + 3, p.use.bbTurn ? p.bbPeriod + 3 : 0, p.priceRangeBars + 3);
+      let max1 = 0, max2 = 0;
+      for (const [key, kl] of mineKlinesByIv) {
+        const iv = key.slice(key.indexOf("|") + 1);
+        if (iv === i1) max1 = Math.max(max1, kl.length);
+        if (iv === i2) max2 = Math.max(max2, kl.length);
+      }
+      if (max1 > 0 && max1 < need(p1)) return true;
+      if (i1 !== i2 && max2 > 0 && max2 < need(p2)) return true;
+      return false;
+    }
+
+    // 한 분봉의 지표를 한 번만 계산해 두는 상태 묶음
+    function buildMineLegState(klines, p) {
+      const closes = klines.map(k => parseFloat(k[4]));
+      const macdData = calcMacd(closes, p.macd[0], p.macd[1], p.macd[2]);
+      const maArr = calcSmaSeries(closes, p.maPeriod);
+      const shortMaArr = calcSmaSeries(closes, p.maShort);
+      const longMaArr = calcSmaSeries(closes, p.maLong);
+      const bbSeries = p.use.bbTurn ? calcBollingerSeries(closes, p.bbPeriod, p.bbMult) : null;
+      const u = p.use;
+      const anyOtherOn = u.macdZero || u.deaZero || u.stoch || u.stochCross || u.maAngle || u.maSwing || u.maCross || u.priceRange || u.bbTurn || u.vol;
+      const onlyVolOn = u.vol && !(u.macd || u.macdZero || u.deaZero || u.stoch || u.stochCross || u.maAngle || u.maSwing || u.maCross || u.priceRange || u.bbTurn);
+      return { klines, closes, macdData, maArr, shortMaArr, longMaArr, bbSeries, p, anyOn: u.macd || anyOtherOn, onlyVolOn };
+    }
+
+    // 분봉 한 봉(idx)에서 켜진 조건을 모두(AND) 만족하는지 — 매수/매도 방향과 충족 사유를 함께 돌려준다
+    function evalMineLegAt(st, idx, t) {
+      const { klines, closes, macdData, maArr, shortMaArr, longMaArr, bbSeries, p } = st;
+      if (idx < 3 || idx >= closes.length) return null;
+      const u = p.use;
+      const hist = macdData.hist, macdLine = macdData.macd, deaLine = macdData.signal;
+      const hPrev = hist[idx - 1], hCurr = hist[idx];
+      const mPrev = macdLine[idx - 1], mCurr = macdLine[idx];
+      const dPrev = deaLine[idx - 1], dCurr = deaLine[idx];
+      if (!Number.isFinite(hCurr) || !Number.isFinite(hPrev)) return null;
+
+      const price = closes[idx];
+      const chg24h = t ? parseFloat(t.priceChangePercent) : 0;
+      const high24 = t ? parseFloat(t.highPrice) : NaN;
+      const low24 = t ? parseFloat(t.lowPrice) : NaN;
+      const range24h = low24 > 0 ? ((high24 - low24) / low24) * 100 : Math.abs(chg24h);
+
+      const ang = calcMaSlopeAngle(maArr, idx, 5, 60);
+      const minAng = Math.max(0, p.targetAngle - ANGLE_TOLERANCE);
+      const maxAng = Math.min(90, p.targetAngle + ANGLE_TOLERANCE);
+      const streakDown = u.maAngle ? calcMaAngleHoldStreak(maArr, idx, "down", minAng, maxAng) : 0;
+      const streakUp = u.maAngle ? calcMaAngleHoldStreak(maArr, idx, "up", minAng, maxAng) : 0;
+      const swing = checkMaPrevSwing(maArr, idx, 80);
+      const bbTurn = u.bbTurn ? checkBbTurn(bbSeries, idx) : { buy: false, sell: false };
+      const cross = calcMaCross(shortMaArr, longMaArr, idx);
+      const pr = u.priceRange ? checkPriceRange(klines, idx, p.priceRangeBars) : null;
+      const stochPrev = calcStochAt(klines, idx - 1, p.stoch[0], p.stoch[1], p.stoch[2]);
+      const stochCurr = calcStochAt(klines, idx, p.stoch[0], p.stoch[1], p.stoch[2]);
+      const isGC = stochPrev.k !== null && stochPrev.d !== null && stochCurr.k !== null && stochCurr.d !== null && stochPrev.k <= stochPrev.d && stochCurr.k > stochCurr.d;
+      const isDC = stochPrev.k !== null && stochPrev.d !== null && stochCurr.k !== null && stochCurr.d !== null && stochPrev.k >= stochPrev.d && stochCurr.k < stochCurr.d;
+      const atr = calcAtrPct(klines, idx, p.atrPeriod);
+      const isHighVol = (atr !== null && atr >= p.minAtrPct) || Math.abs(chg24h) >= p.minVol24h || range24h >= p.minVol24h;
+
+      const macdUp = hPrev <= 0 && hCurr > 0;
+      const macdDown = hPrev >= 0 && hCurr < 0;
+      const zeroUp = mPrev <= 0 && mCurr > 0;
+      const zeroDown = mPrev >= 0 && mCurr < 0;
+      const deaUp = dPrev <= 0 && dCurr > 0;
+      const deaDown = dPrev >= 0 && dCurr < 0;
+
+      const buy = st.anyOn &&
+        (!u.macd || macdUp) &&
+        (!u.macdZero || zeroUp) &&
+        (!u.deaZero || deaUp) &&
+        (!u.stoch || (stochCurr.k !== null && stochCurr.k <= p.oversold)) &&
+        (!u.stochCross || isGC) &&
+        (!u.maAngle || streakDown >= p.holdBars) &&
+        (!u.maSwing || swing.notBrokenLow) &&
+        (!u.maCross || cross === "GC") &&
+        (!u.priceRange || (pr !== null && pr.higherThanLow)) &&
+        (!u.bbTurn || bbTurn.buy) &&
+        (!u.vol || (isHighVol && (!st.onlyVolOn || chg24h >= 0)));
+
+      const sell = st.anyOn &&
+        (!u.macd || macdDown) &&
+        (!u.macdZero || zeroDown) &&
+        (!u.deaZero || deaDown) &&
+        (!u.stoch || (stochCurr.k !== null && stochCurr.k >= p.overbought)) &&
+        (!u.stochCross || isDC) &&
+        (!u.maAngle || streakUp >= p.holdBars) &&
+        (!u.maSwing || swing.notBrokenHigh) &&
+        (!u.maCross || cross === "DC") &&
+        (!u.priceRange || (pr !== null && pr.lowerThanHigh)) &&
+        (!u.bbTurn || bbTurn.sell) &&
+        (!u.vol || (isHighVol && (!st.onlyVolOn || chg24h < 0)));
+
+      const whole = v => (Number.isFinite(v) ? v.toFixed(0) : "-");
+      const buyReasons = [], sellReasons = [];
+      if (u.macd) {
+        buyReasons.push(`MACD(${p.macd.join(",")}) 양전`);
+        sellReasons.push(`MACD(${p.macd.join(",")}) 음전`);
+      }
+      if (u.macdZero) {
+        buyReasons.push("MACD 영선돌파");
+        sellReasons.push("MACD 영선붕괴");
+      }
+      if (u.deaZero) {
+        buyReasons.push("DEA 영선돌파");
+        sellReasons.push("DEA 영선이탈");
+      }
+      if (u.stoch) {
+        buyReasons.push(`Stoch ${stochCurr.k !== null ? stochCurr.k.toFixed(1) : "-"}`);
+        sellReasons.push(`Stoch ${stochCurr.k !== null ? stochCurr.k.toFixed(1) : "-"}`);
+      }
+      if (u.stochCross) {
+        buyReasons.push("Stoch GC");
+        sellReasons.push("Stoch DC");
+      }
+      if (u.maAngle) {
+        const tag = angleHoldTag(streakDown, p.holdBars);
+        const tagU = angleHoldTag(streakUp, p.holdBars);
+        buyReasons.push(`${p.maPeriod}선 ${whole(ang)}°${tag}`);
+        sellReasons.push(`${p.maPeriod}선 ${whole(ang)}°${tagU}`);
+      }
+      if (u.maSwing) {
+        buyReasons.push("전저지지");
+        sellReasons.push("전고저항");
+      }
+      if (u.maCross) {
+        buyReasons.push(`이평 ${p.maShort}/${p.maLong} 정배열`);
+        sellReasons.push(`이평 ${p.maShort}/${p.maLong} 역배열`);
+      }
+      if (u.priceRange) {
+        buyReasons.push(`${p.priceRangeBars}봉 저점↑`);
+        sellReasons.push(`${p.priceRangeBars}봉 고점↓`);
+      }
+      if (u.bbTurn) {
+        buyReasons.push("BB상한↑");
+        sellReasons.push("BB하한↓");
+      }
+      if (u.vol) {
+        buyReasons.push(`고변동`);
+        sellReasons.push(`고변동`);
+      }
+
+      const mkCard = isBuy => ({
+        price, chg24h, range24h, atrPct: atr, isHighVol, maAngle: ang,
+        holdTag: angleHoldTag(isBuy ? streakDown : streakUp, p.holdBars),
+        swingText: isBuy
+          ? (swing.prevLow ? (swing.notBrokenLow ? "전저지지" : "전저이탈") : "")
+          : (swing.prevHigh ? (swing.notBrokenHigh ? "전고저항" : "전고돌파") : ""),
+        bbTurnText: isBuy ? (bbTurn.buy ? "BB상한↑" : "") : (bbTurn.sell ? "BB하한↓" : ""),
+        stochK: stochCurr.k, stochD: stochCurr.d,
+        stochCross: isGC ? "GC" : isDC ? "DC" : null,
+        macdVal: mCurr,
+        zeroCross: isBuy ? (zeroUp ? "up" : null) : (zeroDown ? "down" : null),
+        deaVal: dCurr,
+        deaCross: isBuy ? (deaUp ? "up" : null) : (deaDown ? "down" : null),
+        maCross: cross,
+        priceRangeText: pr
+          ? (isBuy
+            ? (pr.higherThanLow ? `${p.priceRangeBars}봉 저점↑` : `${p.priceRangeBars}봉 저점이탈`)
+            : (pr.lowerThanHigh ? `${p.priceRangeBars}봉 고점↓` : `${p.priceRangeBars}봉 고점돌파`))
+          : ""
+      });
+
+      return { buy, sell, buyReasons, sellReasons, buyCard: mkCard(true), sellCard: mkCard(false) };
+    }
+
+    function mineCondLabel(p) {
+      const u = p.use;
+      const parts = [];
+      if (u.macd) parts.push(`MACD(${p.macd.join(",")})`);
+      if (u.macdZero) parts.push(`MACD영선돌파(${p.macd[0]},${p.macd[1]})`);
+      if (u.deaZero) parts.push(`DEA영선돌파(${p.macd[2]})`);
+      if (u.stoch) parts.push(`Stoch ${p.oversold}/${p.overbought}`);
+      if (u.stochCross) parts.push("GC/DC");
+      if (u.maAngle) parts.push(`${p.maPeriod}선 ${p.targetAngle}°±${ANGLE_TOLERANCE}° ${p.holdBars}봉↑`);
+      if (u.maSwing) parts.push(`${p.maPeriod}선 전고/전저`);
+      if (u.maCross) parts.push(`이평 ${p.maShort}/${p.maLong} 정/역배열`);
+      if (u.priceRange) parts.push(`${p.priceRangeBars}봉 고저`);
+      if (u.bbTurn) parts.push(`BB(${p.bbPeriod},${p.bbMult}) 선 꺾임`);
+      if (u.vol) parts.push(`고변동(ATR${p.atrPeriod} ${p.minAtrPct}%/24h ${p.minVol24h}%)`);
+      return parts.length > 0 ? parts.join("·") : "조건 없음";
+    }
+
+    function legHit(r, off, isBuy) {
+      if (!r) return false;
+      return off ? true : !!(isBuy ? r.buy : r.sell);
+    }
+
+    function legReasonText(r, off, isBuy) {
+      if (off) return "조건 없음(통과)";
+      const arr = isBuy ? r.buyReasons : r.sellReasons;
+      return arr.length > 0 ? arr.join(" · ") : "-";
+    }
+
+    // 분봉 1·2를 각각 판정해 같은 방향(겹침)만 모은다
+    function computeMineSignalsBoth(trackNew) {
+      const p1 = legParamsFromUI(1);
+      const p2 = legParamsFromUI(2);
+      const i1 = p1.iv, i2 = p2.iv;
+      const off1 = legAllOff(p1.use), off2 = legAllOff(p2.use);
+      const buyClosed = [], buyLive = [], sellClosed = [], sellLive = [];
+      const times = {};
+      const newlyFound = [];
+      const currentKeys = new Set();
+      let tClosed = "", tLive = "";
+
+      for (const pair of lastUsdtPairs) {
+        const sym = pair.symbol;
+        const k1 = mineKlinesByIv.get(`${sym}|${i1}`);
+        const k2 = i1 === i2 ? k1 : mineKlinesByIv.get(`${sym}|${i2}`);
+        const t = lastTickerMap.get(sym);
+        if (!k1 || !k2 || !t || k1.length < 5 || k2.length < 5) continue;
+
+        const st1 = buildMineLegState(k1, p1);
+        const st2 = buildMineLegState(k2, p2);
+        const c1 = k1.length - 2, l1 = k1.length - 1;
+        const c2 = k2.length - 2, l2 = k2.length - 1;
+        if (!times[i1]) times[i1] = { closed: formatTime(k1[c1][0]), live: formatTime(k1[l1][0]) };
+        if (!times[i2]) times[i2] = { closed: formatTime(k2[c2][0]), live: formatTime(k2[l2][0]) };
+        if (!tClosed) tClosed = times[i1].closed;
+        if (!tLive) tLive = times[i1].live;
+
+        const base = {
+          symbol: sym,
+          name: sym.replace("USDT", ""),
+          quoteVol: parseFloat(t.quoteVolume),
+          isNew: false,
+          signal: null
+        };
+
+        const pushRow = (r1, r2, isBuy, isClosed) => {
+          const card = isBuy ? r1.buyCard : r1.sellCard;
+          const stamp = isClosed ? times[i1].closed : times[i1].live;
+          const key = `${isBuy ? "buy" : "sell"}_${isClosed ? "c" : "l"}_${sym}_${stamp}`;
+          currentKeys.add(key);
+          const isNew = trackNew && prevSeenKeys.size > 0 && !prevSeenKeys.has(key);
+          const row = {
+            ...base,
+            isNew,
+            signal: isBuy ? "buy" : "sell",
+            price: card.price,
+            changePct: card.chg24h,
+            range24h: card.range24h,
+            atrPct: card.atrPct,
+            isHighVol: card.isHighVol,
+            maAngle: card.maAngle,
+            holdTag: card.holdTag,
+            swingText: card.swingText,
+            bbTurnText: card.bbTurnText,
+            stochK: card.stochK,
+            stochD: card.stochD,
+            stochCross: card.stochCross,
+            macdVal: card.macdVal,
+            zeroCross: card.zeroCross,
+            deaVal: card.deaVal,
+            deaCross: card.deaCross,
+            maCross: card.maCross,
+            priceRangeText: card.priceRangeText,
+            legPills: [
+              { iv: i1, text: legReasonText(r1, off1, isBuy) },
+              { iv: i2, text: legReasonText(r2, off2, isBuy) }
+            ]
+          };
+          if (isBuy) (isClosed ? buyClosed : buyLive).push(row);
+          else (isClosed ? sellClosed : sellLive).push(row);
+          if (isNew) newlyFound.push(`${base.name} ${isClosed ? "확정" : "진행"} ${isBuy ? "매수" : "매도"} 겹침`);
+        };
+
+        if (!(off1 && off2)) {
+          const r1c = evalMineLegAt(st1, c1, t);
+          const r2c = evalMineLegAt(st2, c2, t);
+          const r1l = evalMineLegAt(st1, l1, t);
+          const r2l = evalMineLegAt(st2, l2, t);
+          const hit = (r1, r2, isBuy) => r1 && r2 && legHit(r1, off1, isBuy) && legHit(r2, off2, isBuy);
+          // 한 종목은 방향별로 확정봉이 먼저고, 확정봉이 안 되면 진행봉으로 한 번만 싣는다
+          for (const isBuy of [true, false]) {
+            if (hit(r1c, r2c, isBuy)) pushRow(r1c, r2c, isBuy, true);
+            else if (hit(r1l, r2l, isBuy)) pushRow(r1l, r2l, isBuy, false);
+          }
+        }
+      }
+
+      if (trackNew) prevSeenKeys = currentKeys;
+
+      const lab1 = mineCondLabel(p1), lab2 = mineCondLabel(p2);
+      const activeCondLabel = `1(${i1}) ${lab1} / 2(${i2}) ${lab2}`;
+      scanData = {
+        tClosed,
+        tLive,
+        maPeriod: p1.maPeriod,
+        maShort: p1.maShort,
+        maLong: p1.maLong,
+        useMaCross: p1.use.maCross,
+        priceRangeBars: p1.priceRangeBars,
+        usePriceRange: p1.use.priceRange,
+        useBbTurn: p1.use.bbTurn,
+        bbPeriod: p1.bbPeriod,
+        bbMult: p1.bbMult,
+        targetAngle: p1.targetAngle,
+        angleHoldBars: p1.holdBars,
+        atrPeriod: p1.atrPeriod,
+        stochLabel: `${p1.stoch[0]},${p1.stoch[1]},${p1.stoch[2]}`,
+        useMacdZero: p1.use.macdZero,
+        useDeaZero: p1.use.deaZero,
+        activeCondLabel,
+        leg2On: true,
+        leg1Iv: i1,
+        leg2Iv: i2,
+        legTimes: { i1, i2, times },
+        buyClosed,
+        buyLive,
+        sellClosed,
+        sellLive
+      };
+
+      const buySig = buyClosed.length + buyLive.length;
+      const sellSig = sellClosed.length + sellLive.length;
+      document.getElementById("countBuy").textContent = String(buySig);
+      document.getElementById("countSell").textContent = String(sellSig);
+      document.getElementById("sigCountBuy").textContent = `겹침 ${buySig} (1:${i1} 2:${i2})`;
+      document.getElementById("sigCountSell").textContent = `겹침 ${sellSig} (1:${i1} 2:${i2})`;
+      document.getElementById("statusText").textContent = `완료 (${formatTime(Date.now())} 기준 · 상위 ${lastUsdtPairs.length}개 · 1(${i1}): ${lab1} · 2(${i2}): ${lab2})`;
+
+      renderResults();
+      return newlyFound;
+    }
+
     // 장기 이평을 계산하려면 캐시된 봉이 모자란지 확인 (모자라면 다시 스캔해 더 받아온다)
     function needsMoreKlines() {
       if (klinesCache.size === 0) return false;
@@ -2154,7 +2895,21 @@
     function recomputeFromCache() {
       syncCondUI();
       saveSettings();
+      syncLeg2UI();
+      saveLeg2Settings();
       if (klinesCache.size === 0) return;
+      if (useLeg2) {
+        if (!minePlanReady()) {
+          runScan(false);
+          return;
+        }
+        if (mineNeedsMoreKlines()) {
+          runScan(false);
+          return;
+        }
+        computeMineSignalsBoth(false);
+        return;
+      }
       if (needsMoreKlines()) {
         runScan(false);
         return;
@@ -2230,6 +2985,9 @@
         return (b.signal ? 1 : 0) - (a.signal ? 1 : 0) || (b.atrPct || 0) - (a.atrPct || 0);
       });
       if (sorted.length === 0) {
+        if (scanData.leg2On && !signalOnly && !volOnly) {
+          return `<div class="empty-box">분봉 1과 분봉 2가 <b>같은 방향</b>으로 조건을 모두 만족한 종목이 없습니다. 조건을 줄이거나 분봉을 바꿔 보세요.<br><span style="color: var(--muted); font-size: 11px;">${scanData.activeCondLabel || ""}</span></div>`;
+        }
         return `<div class="empty-box">${signalOnly || volOnly ? `해당 구간에 선택한 조건(${scanData.activeCondLabel || "없음"})을 충족한 종목이 없습니다.` : "해당 구간에 조건에 맞는 종목이 없습니다."}</div>`;
       }
       return `<div class="coin-list">` + sorted.map(item => {
@@ -2268,6 +3026,9 @@
               ? "is-high-vol"
               : "";
         const newBadge = item.isNew ? `<span class="pill pill-new">NEW</span>` : "";
+        const legPills = Array.isArray(item.legPills) && item.legPills.length > 0
+          ? `\n              <div class="dual-why">${item.legPills.map(p => `<span class="dual-leg-pill"><b>${p.iv}</b> ${p.text}</span>`).join("")}</div>`
+          : "";
         const atrText = item.atrPct !== null ? ` · ATR${scanData.atrPeriod || 14} ${item.atrPct.toFixed(2)}%` : "";
         const range24Text = Number.isFinite(item.range24h) ? ` (폭 ${item.range24h.toFixed(1)}%)` : "";
         const maText = item.maAngle !== null ? ` · MA${scanData.maPeriod} ${item.maAngle >= 0 ? "+" : ""}${item.maAngle.toFixed(0)}°${item.holdTag || ""}` : "";
@@ -2298,7 +3059,7 @@
                 ${bbTurnBadge}
                 ${volBadge}
                 ${newBadge}
-              </div>
+              </div>${legPills}
               <div class="coin-meta">
                 24h <span class="${chgColor}">${chgSign}${item.changePct.toFixed(2)}%</span>${range24Text}${atrText} · 거래대금 $${formatVol(item.quoteVol)}${maText}${swingText}${stochText}${macdText}${deaText}${maCrossText}${priceRangeMeta}${bbTurnMeta}
               </div>
@@ -2315,6 +3076,16 @@
       }).join("") + `</div>`;
     }
 
+    // 분봉 1·2를 함께 쓸 때 확정봉/진행봉 시각 표기
+    function mineStamp(isClosed) {
+      const lt = scanData.legTimes;
+      if (!lt) return "";
+      const { i1, i2, times } = lt;
+      const a = times[i1] ? times[i1][isClosed ? "closed" : "live"] : "";
+      const b = times[i2] ? times[i2][isClosed ? "closed" : "live"] : "";
+      return i1 === i2 ? `${i1} ${a}` : `${i1} ${a} · ${i2} ${b}`;
+    }
+
     function renderResults() {
       const area = document.getElementById("resultsArea");
       const isGreen = currentFilter === "buy";
@@ -2329,13 +3100,20 @@
         return;
       }
 
+      const dualTag = scanData.leg2On ? ` · 1(${scanData.leg1Iv})·2(${scanData.leg2Iv}) 겹침` : "";
       let html = "";
       if (currentCandleTab === "both" || currentCandleTab === "closed") {
-        html += `<div class="section-label"><span>✅ 확정봉 (${scanData.tClosed} 마감) · ${dirLabel}</span><span>${closedShown}종목</span></div>`;
+        const head = scanData.leg2On
+          ? `✅ 확정봉 (${mineStamp(true)} 마감)`
+          : `✅ 확정봉 (${scanData.tClosed} 마감)`;
+        html += `<div class="section-label"><span>${head} · ${dirLabel}${dualTag}</span><span>${closedShown}종목</span></div>`;
         html += makeCoinCards(closedList, isGreen, "확정");
       }
       if (currentCandleTab === "both" || currentCandleTab === "live") {
-        html += `<div class="section-label"><span>⏳ 진행봉 (${scanData.tLive} 시작) · 마감 전 변동 가능</span><span>${liveShown}종목</span></div>`;
+        const head = scanData.leg2On
+          ? `⏳ 진행봉 (${mineStamp(false)} 진행) · 마감 전 변동 가능`
+          : `⏳ 진행봉 (${scanData.tLive} 시작) · 마감 전 변동 가능`;
+        html += `<div class="section-label"><span>${head}</span><span>${liveShown}종목</span></div>`;
         html += makeCoinCards(liveList, isGreen, "진행중");
       }
       area.innerHTML = html;
@@ -4290,7 +5068,7 @@
     }
 
     document.getElementById("autoInterval").addEventListener("change", () => { saveSettings(); scheduleAutoScan(); });
-    document.getElementById("interval").addEventListener("change", () => { saveSettings(); runScan(false); });
+    document.getElementById("interval").addEventListener("change", () => { saveSettings(); syncLeg2UI(); runScan(false); });
     document.getElementById("topN").addEventListener("change", () => { saveSettings(); runScan(false); });
     document.getElementById("macdParams").addEventListener("change", recomputeFromCache);
     document.getElementById("stochParams").addEventListener("change", recomputeFromCache);
@@ -4361,7 +5139,24 @@
         recomputeDualFromCache();
       });
     });
-    window.addEventListener("load", () => { loadSettings(); loadRecSettings(); loadHiddenSettings(); loadBandSettings(); loadDualSettings(); runScan(false); });
+    document.getElementById("leg2Interval").addEventListener("change", () => {
+      saveLeg2Settings();
+      syncLeg2UI();
+      if (!useLeg2) return;
+      if (klinesCache.size === 0) return;
+      recomputeFromCache();
+    });
+    ["leg2MacdParams", "leg2StochParams", "leg2MaPeriod", "leg2MaShortPeriod", "leg2MaLongPeriod",
+      "leg2PriceRangeBars", "leg2BbPeriod", "leg2BbMult", "leg2StochOverbought", "leg2StochOversold",
+      "leg2TargetAngle", "leg2AngleHoldBars", "leg2AtrPeriod", "leg2MinAtrPct", "leg2MinVol24h"].forEach(id => {
+      document.getElementById(id).addEventListener("change", () => {
+        if (id === "leg2MacdParams") leg2El("MacdParams").value = leg2Triplet("MacdParams", [3, 5, 45]).join(",");
+        if (id === "leg2StochParams") leg2El("StochParams").value = leg2Triplet("StochParams", [5, 3, 3]).join(",");
+        if (id === "leg2AngleHoldBars") leg2El("AngleHoldBars").value = String(leg2Int("AngleHoldBars", 1, 1, 30));
+        recomputeFromCache();
+      });
+    });
+    window.addEventListener("load", () => { loadSettings(); loadRecSettings(); loadHiddenSettings(); loadBandSettings(); loadDualSettings(); loadLeg2Settings(); runScan(false); });
   </script>
 </body>
 </html>
