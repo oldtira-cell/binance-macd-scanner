@@ -574,6 +574,7 @@
     .scalp-lv.tp .lv-v, .scalp-lv.tp .lv-p { color: var(--green); }
     .scalp-lv.liq { border-color: rgba(240, 185, 11, 0.45); }
     .scalp-lv.liq .lv-v, .scalp-lv.liq .lv-p { color: var(--yellow); }
+    .scalp-lv.entry .lv-k { white-space: normal; line-height: 1.25; }
 
     @media (max-width: 480px) {
       .view-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
@@ -1381,7 +1382,7 @@
       </div>
 
       <div id="scalpResultsArea">
-        <div class="empty-box">전략과 필터를 설정하고 <b>⚡ 스캘핑 스캔</b>을 누르면 진입가·손절가·1차/2차 목표가·예상 강제청산가가 여기에 표시됩니다.</div>
+        <div class="empty-box">전략과 필터를 설정하고 <b>⚡ 스캘핑 스캔</b>을 누르면 권장 진입가(지정가)·손절가·1차/2차 목표가·예상 강제청산가가 여기에 표시됩니다.</div>
       </div>
     </div>
   </div>
@@ -5833,8 +5834,32 @@
         const mkItem = (idx, dir, sig) => {
           const isLong = dir === "long";
           const t = scalpTickerMap.get(sym);
-          const curPrice = t ? parseFloat(t.lastPrice) : NaN;
-          const entry = Number.isFinite(curPrice) && curPrice > 0 ? curPrice : closes[idx];
+          const tickerPx = t ? parseFloat(t.lastPrice) : NaN;
+          const curPrice = Number.isFinite(tickerPx) && tickerPx > 0 ? tickerPx : closes[idx];
+          const closeSig = closes[idx];
+          // 전략별 '권장 진입가'(Maker 지정가): 현재가를 추격하지 않고, 전략이 말하는 눌림/리테스트 자리에 지정가로 대기
+          let targetEntry;
+          if (strategy === "s1") {
+            const emaFast = emaS[idx] !== null && emaS[idx] !== undefined ? emaS[idx] : closeSig;
+            targetEntry = isLong
+              ? Math.max(emaFast, closeSig - 0.25 * sig.atr)
+              : Math.min(emaFast, closeSig + 0.25 * sig.atr);
+          } else if (strategy === "s2") {
+            const b = bb[idx];
+            const bbUp = b && b.upper > 0 ? b.upper : closeSig;
+            const bbLo = b && b.lower > 0 ? b.lower : closeSig;
+            // 돌파 후 추격 금지: 0.30×ATR 되돌림과 BB 밴드 리테스트(0.999/1.001) 중 더 가까운 쪽 — 깊이는 최대 0.30×ATR
+            targetEntry = isLong
+              ? Math.max(bbUp * 0.999, closeSig - 0.30 * sig.atr)
+              : Math.min(bbLo * 1.001, closeSig + 0.30 * sig.atr);
+          } else {
+            targetEntry = isLong ? closeSig - 0.25 * sig.atr : closeSig + 0.25 * sig.atr;
+          }
+          if (!Number.isFinite(targetEntry) || !(targetEntry > 0)) targetEntry = curPrice;
+          // 현재가가 이미 지정가보다 유리한 쪽이면(롱: 현재가 ≤ 지정가) 즉시 진입 구간으로 보고 entry = 현재가
+          const entryImmediate = isLong ? curPrice <= targetEntry : curPrice >= targetEntry;
+          const entry = entryImmediate ? curPrice : targetEntry;
+          const entryGapPct = curPrice > 0 ? ((entry - curPrice) / curPrice) * 100 : 0;
           const lv = calcScalpLevels(isLong, entry, sig.atr, slMult, tp1R, tp2R, lev);
           if (!lv) return null;
           return {
@@ -5843,6 +5868,10 @@
             dir,
             strategy,
             entry,
+            targetEntry,
+            curPrice,
+            entryImmediate,
+            entryGapPct,
             barClose: closes[idx],
             closedClose: closes[n - 2],
             barTs: Number(kl[idx][0]),
@@ -5940,7 +5969,7 @@
                 <span class="pill ${tagPill}">${tagText}</span>
               </div>
               <div class="scalp-top-right">
-                <div class="coin-price">$${formatPrice(it.entry)}</div>
+                <div class="coin-price">$${formatPrice(it.curPrice)}</div>
                 <div class="coin-links">
                   <button class="mini-link" onclick="copyTicker('${it.symbol}')">복사</button>
                   <a class="mini-link" href="${tvUrl}" target="_blank" rel="noopener">차트 ↗</a>
@@ -5949,7 +5978,7 @@
             </div>
             <div class="dual-why">${reasons}</div>
             <div class="scalp-levels">
-              <div class="scalp-lv entry"><div class="lv-k">진입가 (현재가)</div><div class="lv-v">$${formatPrice(it.entry)}</div><div class="lv-p">1배 기준</div></div>
+              <div class="scalp-lv entry"><div class="lv-k">권장 진입가 (지정가)</div><div class="lv-v">$${formatPrice(it.entry)}</div><div class="lv-p">현재가 $${formatPrice(it.curPrice)} (${it.entryImmediate ? "즉시 진입 구간" : `지정가 대기 ${it.entryGapPct >= 0 ? "+" : ""}${it.entryGapPct.toFixed(2)}%`})</div></div>
               <div class="scalp-lv sl"><div class="lv-k">손절 SL</div><div class="lv-v">$${formatPrice(it.sl)}</div><div class="lv-p">-${it.slPct.toFixed(2)}%</div></div>
               <div class="scalp-lv tp"><div class="lv-k">1차 목표 TP1 (${it.tp1R}R)</div><div class="lv-v">$${formatPrice(it.tp1)}</div><div class="lv-p">+${it.tp1Pct.toFixed(2)}%</div></div>
               <div class="scalp-lv tp"><div class="lv-k">2차 목표 TP2 (${it.tp2R}R)</div><div class="lv-v">$${formatPrice(it.tp2)}</div><div class="lv-p">+${it.tp2Pct.toFixed(2)}%</div></div>
@@ -5970,7 +5999,7 @@
     function renderScalpResults() {
       const area = document.getElementById("scalpResultsArea");
       if (!scalpHasScanned) {
-        area.innerHTML = `<div class="empty-box">전략과 필터를 설정하고 <b>⚡ 스캘핑 스캔</b>을 누르면 진입가·손절가·1차/2차 목표가·예상 강제청산가가 여기에 표시됩니다.</div>`;
+        area.innerHTML = `<div class="empty-box">전략과 필터를 설정하고 <b>⚡ 스캘핑 스캔</b>을 누르면 권장 진입가(지정가)·손절가·1차/2차 목표가·예상 강제청산가가 여기에 표시됩니다.</div>`;
         return;
       }
       const isLong = scalpFilter === "long";
@@ -6180,14 +6209,15 @@
     }
 
     function scalpPushMessage(it) {
-      return `진입 $${formatPrice(it.entry)}\n손절 $${formatPrice(it.sl)} (-${it.slPct.toFixed(2)}%)\n1차 목표 $${formatPrice(it.tp1)} (+${it.tp1Pct.toFixed(2)}%)\n2차 목표 $${formatPrice(it.tp2)} (+${it.tp2Pct.toFixed(2)}%)\n예상 청산(${it.leverage}x) $${formatPrice(it.liq)}\n근거: ${it.reasons.join(" · ")}`;
+      const entryNote = it.entryImmediate ? " · 즉시 진입 구간" : "";
+      return `진입(지정가): $${formatPrice(it.entry)} (현재 $${formatPrice(it.curPrice)})${entryNote}\n손절 $${formatPrice(it.sl)} (-${it.slPct.toFixed(2)}%)\n1차 목표 $${formatPrice(it.tp1)} (+${it.tp1Pct.toFixed(2)}%)\n2차 목표 $${formatPrice(it.tp2)} (+${it.tp2Pct.toFixed(2)}%)\n예상 청산(${it.leverage}x) $${formatPrice(it.liq)}\n근거: ${it.reasons.join(" · ")}`;
     }
 
     function handleScalpAlerts(list) {
       if (scalpSound) playScalpBeep();
       if (scalpBrowserAlert && "Notification" in window && Notification.permission === "granted") {
         try {
-          const lines = list.slice(0, 5).map(it => `${it.name} ${it.dir === "long" ? "LONG" : "SHORT"} · 진입 $${formatPrice(it.entry)} · 손절 $${formatPrice(it.sl)} · 1차 $${formatPrice(it.tp1)}`);
+          const lines = list.slice(0, 5).map(it => `${it.name} ${it.dir === "long" ? "LONG" : "SHORT"} · 진입(지정가) $${formatPrice(it.entry)} (현재 $${formatPrice(it.curPrice)}) · 손절 $${formatPrice(it.sl)} · 1차 $${formatPrice(it.tp1)}`);
           const body = lines.join("\n") + (list.length > 5 ? `\n외 ${list.length - 5}개` : "");
           new Notification("⚡ 스캘핑 신호 포착", { body });
         } catch (e) {}
