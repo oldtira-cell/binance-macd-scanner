@@ -575,6 +575,7 @@
     .scalp-lv.liq { border-color: rgba(240, 185, 11, 0.45); }
     .scalp-lv.liq .lv-v, .scalp-lv.liq .lv-p { color: var(--yellow); }
     .scalp-lv.entry .lv-k { white-space: normal; line-height: 1.25; }
+    #scalpAdxBtn { white-space: normal; line-height: 1.25; }
 
     @media (max-width: 480px) {
       .view-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
@@ -1250,8 +1251,8 @@
             <label>분봉</label>
             <select id="scalpInterval">
               <option value="1m">1분봉</option>
-              <option value="3m" selected>3분봉</option>
-              <option value="5m">5분봉</option>
+              <option value="3m">3분봉</option>
+              <option value="5m" selected>5분봉</option>
               <option value="15m">15분봉</option>
             </select>
           </div>
@@ -1275,11 +1276,11 @@
         </div>
 
         <div class="strategy-grid">
-          <div class="strategy-card" id="scalpStrS1" onclick="setScalpStrategy('s1')">
+          <div class="strategy-card active" id="scalpStrS1" onclick="setScalpStrategy('s1')">
             <div class="strategy-head"><span class="st-num">1</span> 추세 눌림목 <span class="st-count" id="scalpStCountS1">-</span></div>
             <div class="strategy-cond">Supertrend(10,3) 방향 · 5/20 EMA 정·역배열 · 5 EMA 눌림 후 재돌파</div>
           </div>
-          <div class="strategy-card active" id="scalpStrS2" onclick="setScalpStrategy('s2')">
+          <div class="strategy-card" id="scalpStrS2" onclick="setScalpStrategy('s2')">
             <div class="strategy-head"><span class="st-num">2</span> 변동성 돌파 <span class="st-count" id="scalpStCountS2">-</span></div>
             <div class="strategy-cond">BB(20,2) 스퀴즈·상/하단 돌파 + 거래량 급증</div>
           </div>
@@ -1295,14 +1296,16 @@
           <div class="field"><label>EMA (단기,장기)</label><input id="scalpEmaParams" type="text" value="5,20" placeholder="5,20" /></div>
           <div class="field"><label>BB (기간,승수)</label><input id="scalpBbParams" type="text" value="20,2" placeholder="20,2" /></div>
           <div class="field"><label>RSI(2) 과매도,과매수</label><input id="scalpRsiParams" type="text" value="10,90" placeholder="10,90" /></div>
-          <div class="field"><label>최소 변동성 ATR%</label><input id="scalpMinAtrPct" type="number" min="0" max="10" step="0.05" value="0.8" /></div>
+          <div class="field"><label>최소 변동성 ATR%</label><input id="scalpMinAtrPct" type="number" min="0" max="10" step="0.05" value="0.5" /></div>
           <div class="field"><label>거래량 배수 (x)</label><input id="scalpVolMult" type="number" min="0" max="20" step="0.1" value="1.2" /></div>
           <div class="field" id="scalpFieldHtf"><label>상위 추세 봉</label><select id="scalpHtfInterval"><option value="15m" selected>15분봉</option><option value="1h">1시간봉</option></select></div>
+          <div class="field" id="scalpFieldAdx"><label>1h ADX(14) 기준</label><input id="scalpAdxMin" type="number" min="0" max="100" step="1" value="25" /></div>
         </div>
         <div class="cond-row scalp-cond-row">
           <button id="scalpHtfBtn" class="cond-btn active" onclick="toggleScalpFilter('htf')" title="상위 추세 봉의 Supertrend 방향과 같은 방향의 신호만 포착">✅ 상위 추세 필터</button>
           <button id="scalpAtrBtn" class="cond-btn active" onclick="toggleScalpFilter('atr')" title="ATR(14)%가 이 값 미만인 횡보 종목을 제외">✅ 최소 변동성</button>
           <button id="scalpVolBtn" class="cond-btn active" onclick="toggleScalpFilter('vol')" title="20봉 평균 거래량 대비 배수가 이 값 미만이면 제외">✅ 거래량 배수</button>
+          <button id="scalpAdxBtn" class="cond-btn active" onclick="toggleScalpFilter('adx')" title="1시간봉 Wilder ADX(14)가 기준값 이상인 추세 종목만 포착 — 횡보장 손실 방어 필터">✅ 1h ADX(14) ≥ 25 횡보 방어</button>
         </div>
 
         <div class="scalp-section-title">진입 · 손절 · 청산 설정</div>
@@ -5390,8 +5393,9 @@
       });
     });
     /* ===== 스캘핑 탭 ===== */
-    const SCALP_SETTINGS_KEY = "macd_scanner_scalp_settings_v2";
-    const SCALP_SETTINGS_KEY_V1 = "macd_scanner_scalp_settings_v1"; // 예전 기본값 시절 키 — ntfy 연결 정보만 이어받는다
+    const SCALP_SETTINGS_KEY = "macd_scanner_scalp_settings_v3";
+    const SCALP_SETTINGS_KEY_V2 = "macd_scanner_scalp_settings_v2"; // 예전 기본값 시절 키 — 운영 설정(알림·ntfy·자동스캔 등)만 이어받는다
+    const SCALP_SETTINGS_KEY_V1 = "macd_scanner_scalp_settings_v1"; // ntfy 연결 정보만 이어받는다
     const SCALP_SEEN_KEY = "macd_scanner_scalp_seen_v1";
     const SCALP_INTERVALS = ["1m", "3m", "5m", "15m"];
     const SCALP_STRATEGY_META = {
@@ -5399,7 +5403,7 @@
       s2: { num: "2", name: "변동성 돌파", pill: "pill-s2" },
       s3: { num: "3", name: "과매도·과매수 반등", pill: "pill-s3" }
     };
-    let scalpStrategy = "s2";
+    let scalpStrategy = "s1";
     let scalpFilter = "long"; // long | short
     let scalpCandleTab = "both"; // both | closed | live
     let scalpScanning = false;
@@ -5408,9 +5412,11 @@
     let scalpTickerMap = new Map();
     let scalpKlinesCache = new Map(); // `${symbol}|${tf}`
     let scalpHtfKlinesCache = new Map(); // `${symbol}|${htf}`
+    let scalpAdxKlinesCache = new Map(); // `${symbol}` — 1h 봉 100개 (1h ADX(14) 횡보 방어 필터·표시용)
     let scalpUseHtf = true;
     let scalpUseAtr = true;
     let scalpUseVol = true;
+    let scalpUseAdx = true; // 1h ADX(14) ≥ 기준값 횡보 방어 필터 (기본 켜짐)
     let scalpBrowserAlert = false;
     let scalpSound = true;
     let scalpPushOn = false;
@@ -5419,9 +5425,9 @@
     let scalpCountdownTimer = null;
     let scalpNextScanAt = 0;
     let scalpData = {
-      tf: "3m",
+      tf: "5m",
       htf: "15m",
-      strategy: "s2",
+      strategy: "s1",
       at: "",
       times: {},
       longClosed: [],
@@ -5435,7 +5441,7 @@
       const v = el ? el.value : "";
       return allowed.includes(v) ? v : fallback;
     }
-    function getScalpInterval() { return scalpPick("scalpInterval", SCALP_INTERVALS, "3m"); }
+    function getScalpInterval() { return scalpPick("scalpInterval", SCALP_INTERVALS, "5m"); }
     function getScalpTopN() {
       const v = parseInt(document.getElementById("scalpTopN").value, 10);
       return [50, 100, 150].includes(v) ? v : 100;
@@ -5461,12 +5467,13 @@
     function getScalpEmaParams() { return scalpPair("scalpEmaParams", [5, 20], 1, 200, 2, 300); }
     function getScalpBbParams() { return scalpPair("scalpBbParams", [20, 2], 2, 200, 0.5, 5); }
     function getScalpRsiParams() { return scalpPair("scalpRsiParams", [10, 90], 1, 50, 50, 99); }
-    function getScalpMinAtrPct() { return scalpNum("scalpMinAtrPct", 0.8, 0, 10); }
+    function getScalpMinAtrPct() { return scalpNum("scalpMinAtrPct", 0.5, 0, 10); }
     function getScalpVolMult() { return scalpNum("scalpVolMult", 1.2, 0, 20); }
     function getScalpSlAtr() { return scalpNum("scalpSlAtr", 2.0, 0.1, 10); }
     function getScalpTp1R() { return scalpNum("scalpTp1R", 2.0, 0.1, 10); }
     function getScalpTp2R() { return scalpNum("scalpTp2R", 3.0, 0.1, 20); }
     function getScalpLeverage() { return Math.round(scalpNum("scalpLeverage", 5, 1, 125)); }
+    function getScalpAdxMin() { return scalpNum("scalpAdxMin", 25, 0, 100); }
     function getScalpNtfyServer() {
       const el = document.getElementById("scalpNtfyServer");
       const v = el ? el.value : "";
@@ -5484,12 +5491,13 @@
       document.getElementById("scalpTp1R").value = String(getScalpTp1R());
       document.getElementById("scalpTp2R").value = String(getScalpTp2R());
       document.getElementById("scalpLeverage").value = String(getScalpLeverage());
+      document.getElementById("scalpAdxMin").value = String(getScalpAdxMin());
     }
 
     function saveScalpSettings() {
       try {
         localStorage.setItem(SCALP_SETTINGS_KEY, JSON.stringify({
-          v: 2,
+          v: 3,
           interval: getScalpInterval(),
           topN: getScalpTopN(),
           autoInterval: getScalpAutoInterval(),
@@ -5504,10 +5512,12 @@
           htfInterval: getScalpHtfInterval(),
           useAtr: scalpUseAtr,
           useVol: scalpUseVol,
+          useAdx: scalpUseAdx,
           slAtr: document.getElementById("scalpSlAtr").value,
           tp1R: document.getElementById("scalpTp1R").value,
           tp2R: document.getElementById("scalpTp2R").value,
           leverage: document.getElementById("scalpLeverage").value,
+          adxMin: document.getElementById("scalpAdxMin").value,
           browserAlert: scalpBrowserAlert,
           sound: scalpSound,
           pushOn: scalpPushOn,
@@ -5530,16 +5540,16 @@
     function loadScalpSettings() {
       try {
         const raw = localStorage.getItem(SCALP_SETTINGS_KEY);
+        const setSel = (id, v) => {
+          if (v === undefined || v === null) return;
+          const el = document.getElementById(id);
+          if (el && Array.prototype.some.call(el.options, o => o.value === String(v))) el.value = String(v);
+        };
+        const setTxt = (id, v) => {
+          if (v !== undefined && v !== null && v !== "") document.getElementById(id).value = String(v);
+        };
         if (raw) {
           const s = JSON.parse(raw);
-          const setSel = (id, v) => {
-            if (v === undefined || v === null) return;
-            const el = document.getElementById(id);
-            if (el && Array.prototype.some.call(el.options, o => o.value === String(v))) el.value = String(v);
-          };
-          const setTxt = (id, v) => {
-            if (v !== undefined && v !== null && v !== "") document.getElementById(id).value = String(v);
-          };
           setSel("scalpInterval", s.interval);
           setSel("scalpTopN", s.topN);
           setSel("scalpAutoInterval", s.autoInterval);
@@ -5555,30 +5565,57 @@
           setTxt("scalpTp1R", s.tp1R);
           setTxt("scalpTp2R", s.tp2R);
           setTxt("scalpLeverage", s.leverage);
+          setTxt("scalpAdxMin", s.adxMin);
           if (s.strategy === "s1" || s.strategy === "s2" || s.strategy === "s3") scalpStrategy = s.strategy;
           if (typeof s.useHtf === "boolean") scalpUseHtf = s.useHtf;
           if (typeof s.useAtr === "boolean") scalpUseAtr = s.useAtr;
           if (typeof s.useVol === "boolean") scalpUseVol = s.useVol;
+          if (typeof s.useAdx === "boolean") scalpUseAdx = s.useAdx;
           if (typeof s.browserAlert === "boolean") scalpBrowserAlert = s.browserAlert;
           if (typeof s.sound === "boolean") scalpSound = s.sound;
           if (typeof s.pushOn === "boolean") scalpPushOn = s.pushOn;
           if (typeof s.ntfyTopic === "string") document.getElementById("scalpNtfyTopic").value = s.ntfyTopic;
         } else {
-          // v2 설정이 없는 브라우저: 기본값(전략·분봉·ATR%·SL·TP)은 새 검증값을 쓰고, v1에 사용자가 넣어 둔 ntfy 정보(토픽·서버·푸시)만 이어받는다
-          const rawV1 = localStorage.getItem(SCALP_SETTINGS_KEY_V1);
-          if (rawV1) {
-            const s1 = JSON.parse(rawV1);
-            if (s1 && typeof s1 === "object") {
-              if (typeof s1.ntfyTopic === "string" && s1.ntfyTopic.trim()) {
-                document.getElementById("scalpNtfyTopic").value = s1.ntfyTopic.trim();
-              }
-              if (typeof s1.ntfyServer === "string" && s1.ntfyServer) {
-                const srvEl = document.getElementById("scalpNtfyServer");
-                if (srvEl && Array.prototype.some.call(srvEl.options, o => o.value === String(s1.ntfyServer))) srvEl.value = String(s1.ntfyServer);
-              }
-              const pushSaved = typeof s1.pushOn === "boolean" ? s1.pushOn : (typeof s1.pushEnabled === "boolean" ? s1.pushEnabled : null);
-              if (pushSaved !== null) scalpPushOn = pushSaved;
+          // v3 설정이 없는 브라우저: 새 5분봉 기본 조합(5m · 1 추세 눌림목 · ATR≥0.5% · SL 2.0 · TP 2.0/3.0 · 1h ADX 방어 켜짐)으로 시작하고,
+          // v2에 저장해 둔 운영 설정(ntfy·푸시·알림음·자동스캔 등)만 이어받아 v3로 저장한다. v1은 ntfy 연결 정보만 이어받는다.
+          const rawV2 = localStorage.getItem(SCALP_SETTINGS_KEY_V2);
+          if (rawV2) {
+            const s2 = JSON.parse(rawV2);
+            if (s2 && typeof s2 === "object") {
+              setSel("scalpTopN", s2.topN);
+              setSel("scalpAutoInterval", s2.autoInterval);
+              setSel("scalpHtfInterval", s2.htfInterval);
+              setSel("scalpNtfyServer", s2.ntfyServer);
+              setTxt("scalpStParams", s2.stParams);
+              setTxt("scalpEmaParams", s2.emaParams);
+              setTxt("scalpBbParams", s2.bbParams);
+              setTxt("scalpRsiParams", s2.rsiParams);
+              setTxt("scalpVolMult", s2.volMult);
+              setTxt("scalpLeverage", s2.leverage);
+              if (typeof s2.useHtf === "boolean") scalpUseHtf = s2.useHtf;
+              if (typeof s2.useAtr === "boolean") scalpUseAtr = s2.useAtr;
+              if (typeof s2.useVol === "boolean") scalpUseVol = s2.useVol;
+              if (typeof s2.browserAlert === "boolean") scalpBrowserAlert = s2.browserAlert;
+              if (typeof s2.sound === "boolean") scalpSound = s2.sound;
+              if (typeof s2.pushOn === "boolean") scalpPushOn = s2.pushOn;
+              if (typeof s2.ntfyTopic === "string") document.getElementById("scalpNtfyTopic").value = s2.ntfyTopic;
               saveScalpSettings();
+            }
+          } else {
+            const rawV1 = localStorage.getItem(SCALP_SETTINGS_KEY_V1);
+            if (rawV1) {
+              const s1 = JSON.parse(rawV1);
+              if (s1 && typeof s1 === "object") {
+                if (typeof s1.ntfyTopic === "string" && s1.ntfyTopic.trim()) {
+                  document.getElementById("scalpNtfyTopic").value = s1.ntfyTopic.trim();
+                }
+                if (typeof s1.ntfyServer === "string" && s1.ntfyServer) {
+                  setSel("scalpNtfyServer", s1.ntfyServer);
+                }
+                const pushSaved = typeof s1.pushOn === "boolean" ? s1.pushOn : (typeof s1.pushEnabled === "boolean" ? s1.pushEnabled : null);
+                if (pushSaved !== null) scalpPushOn = pushSaved;
+                saveScalpSettings();
+              }
             }
           }
         }
@@ -5600,7 +5637,10 @@
       apply("scalpHtfBtn", scalpUseHtf, "상위 추세 필터", "상위 추세 필터 끔");
       apply("scalpAtrBtn", scalpUseAtr, "최소 변동성", "최소 변동성 끔");
       apply("scalpVolBtn", scalpUseVol, "거래량 배수", "거래량 배수 끔");
+      const adxLabel = `1h ADX(14) ≥ ${getScalpAdxMin()} 횡보 방어`;
+      apply("scalpAdxBtn", scalpUseAdx, adxLabel, `${adxLabel} 끔`);
       document.getElementById("scalpFieldHtf").classList.toggle("field-off", !scalpUseHtf);
+      document.getElementById("scalpFieldAdx").classList.toggle("field-off", !scalpUseAdx);
       const bb = document.getElementById("scalpBrowserBtn");
       bb.textContent = scalpBrowserAlert ? "🔔 브라우저 알림 켜짐" : "🔔 브라우저 알림 꺼짐";
       bb.classList.toggle("btn-alert-on", scalpBrowserAlert);
@@ -5675,6 +5715,66 @@
       return { trend, line, atr };
     }
 
+    // Wilder ADX 시리즈 — 30일 장기 백테스트(scalp_30d_backtest_20261222.py)의 adx_wilder 와 동일 수식
+    // ADX 첫 값 = 첫 period개 DX의 평균(인덱스 2*period-1), 이후 ADX_t = (ADX_{t-1}*(period-1) + DX_t)/period
+    function calcAdxWilder(klines, period) {
+      const n = klines.length;
+      const res = new Array(n).fill(null);
+      if (n < 2 * period) return res;
+      const h = new Array(n), lo = new Array(n), c = new Array(n);
+      for (let i = 0; i < n; i++) {
+        h[i] = parseFloat(klines[i][2]);
+        lo[i] = parseFloat(klines[i][3]);
+        c[i] = parseFloat(klines[i][4]);
+      }
+      const tr = new Array(n).fill(0), pdm = new Array(n).fill(0), ndm = new Array(n).fill(0);
+      for (let i = 1; i < n; i++) {
+        const up = h[i] - h[i - 1];
+        const dn = lo[i - 1] - lo[i];
+        pdm[i] = (up > dn && up > 0) ? up : 0;
+        ndm[i] = (dn > up && dn > 0) ? dn : 0;
+        tr[i] = Math.max(h[i] - lo[i], Math.abs(h[i] - c[i - 1]), Math.abs(lo[i] - c[i - 1]));
+      }
+      let sTR = 0, sDM = 0, sDN = 0;
+      for (let i = 1; i <= period; i++) { sTR += tr[i]; sDM += pdm[i]; sDN += ndm[i]; }
+      const dx = new Array(n).fill(null);
+      for (let i = period; i < n; i++) {
+        if (i > period) {
+          sTR = sTR - sTR / period + tr[i];
+          sDM = sDM - sDM / period + pdm[i];
+          sDN = sDN - sDN / period + ndm[i];
+        }
+        if (sTR > 0) {
+          const pdi = 100 * sDM / sTR;
+          const ndi = 100 * sDN / sTR;
+          const denom = pdi + ndi;
+          dx[i] = denom > 0 ? (100 * Math.abs(pdi - ndi)) / denom : 0;
+        } else {
+          dx[i] = 0;
+        }
+      }
+      const seed = period + period - 1;
+      if (seed >= n) return res;
+      let sum = 0;
+      for (let i = period; i <= seed; i++) sum += dx[i];
+      res[seed] = sum / period;
+      for (let i = seed + 1; i < n; i++) res[i] = (res[i - 1] * (period - 1) + dx[i]) / period;
+      return res;
+    }
+
+    // 1h ADX(14): 캐시된 1h 봉 중 '지금 시점에 완전히 마감된 마지막 봉'의 ADX (진행 중인 봉은 제외)
+    function calcScalpAdx1h(sym) {
+      const kl = scalpAdxKlinesCache.get(sym);
+      if (!kl || kl.length < 2 * 14 + 1) return null;
+      const nowMs = Date.now();
+      let end = kl.length;
+      while (end > 0 && Number(kl[end - 1][6]) > nowMs) end--;
+      if (end < 2 * 14) return null;
+      const series = calcAdxWilder(kl.slice(0, end), 14);
+      const v = series[end - 1];
+      return (v !== null && v !== undefined && Number.isFinite(v)) ? v : null;
+    }
+
     // 격리 레버리지 기준 근사: 롱 entry×(1−0.9/L) · 숏 entry×(1+0.9/L)
     function calcScalpLevels(isLong, entry, atr, slMult, tp1R, tp2R, lev) {
       if (!(entry > 0) || !(atr > 0)) return null;
@@ -5713,6 +5813,8 @@
       const useHtf = scalpUseHtf;
       const useAtr = scalpUseAtr;
       const useVol = scalpUseVol;
+      const useAdx = scalpUseAdx;
+      const adxMin = getScalpAdxMin();
       const needBars = Math.max(60, bbP[0] + 25, stP[0] + 25, emaP[1] + 10);
 
       const longClosed = [], longLive = [], shortClosed = [], shortLive = [];
@@ -5737,6 +5839,7 @@
         const bb = calcBollingerSeries(closes, bbP[0], bbP[1]);
         const rsi = calcRsiSeries(closes, 2);
         const atr14 = calcAtrSeries(kl, 14);
+        const adx1h = calcScalpAdx1h(sym);
 
         let htfTrend = null;
         if (useHtf) {
@@ -5819,7 +5922,7 @@
             }
           }
 
-          // 단타 방어 필터: 변동성(ATR%) · 거래량 배수 · 상위 추세
+          // 단타 방어 필터: 변동성(ATR%) · 거래량 배수 · 상위 추세 · 1h ADX(14) 횡보 방어
           if (useAtr && atrPct < minAtrPct) { out.longReasons = null; out.shortReasons = null; }
           if (useVol && vm < volMultNeed) { out.longReasons = null; out.shortReasons = null; }
           if (useHtf) {
@@ -5828,7 +5931,8 @@
             if (out.longReasons) out.longReasons.push(`${htf} ST 상승`);
             if (out.shortReasons) out.shortReasons.push(`${htf} ST 하락`);
           }
-          return { ...out, atr: a, atrPct, volMult: vm };
+          if (useAdx && (adx1h === null || adx1h < adxMin)) { out.longReasons = null; out.shortReasons = null; }
+          return { ...out, atr: a, atrPct, volMult: vm, adx1h };
         };
 
         const mkItem = (idx, dir, sig) => {
@@ -5879,6 +5983,7 @@
             atr: sig.atr,
             atrPct: sig.atrPct,
             volMult: sig.volMult,
+            adx1h: sig.adx1h,
             changePct: t ? parseFloat(t.priceChangePercent) : 0,
             quoteVol: t ? parseFloat(t.quoteVolume) : 0,
             reasons: isLong ? sig.longReasons : sig.shortReasons,
@@ -5946,6 +6051,7 @@
       if (scalpUseHtf) parts.push(`${htf} 추세 필터`);
       if (scalpUseAtr) parts.push(`ATR≥${getScalpMinAtrPct()}%`);
       if (scalpUseVol) parts.push(`거래량≥${getScalpVolMult()}x`);
+      if (scalpUseAdx) parts.push(`1h ADX≥${getScalpAdxMin()}`);
       return `완료 (${formatTime(Date.now())} 기준 · 상위 ${scalpPairs.length}개 · 포착 ${total} · ${parts.join(" · ")})`;
     }
 
@@ -5958,6 +6064,8 @@
       const chgSign = it.changePct >= 0 ? "+" : "";
       const tvUrl = `https://www.binance.com/ko/futures/${it.symbol}`;
       const reasons = it.reasons.map(r => `<span class="dual-leg-pill">${r}</span>`).join("");
+      const adxPill = (it.adx1h !== null && it.adx1h !== undefined && Number.isFinite(it.adx1h))
+        ? `<span class="dual-leg-pill">1h ADX ${it.adx1h.toFixed(1)}</span>` : "";
       const tagPill = tagText === "확정" ? "pill-new" : "pill-vol";
       return `
           <div class="scalp-card ${sigCls}">
@@ -5976,7 +6084,7 @@
                 </div>
               </div>
             </div>
-            <div class="dual-why">${reasons}</div>
+            <div class="dual-why">${reasons}${adxPill}</div>
             <div class="scalp-levels">
               <div class="scalp-lv entry"><div class="lv-k">권장 진입가 (지정가)</div><div class="lv-v">$${formatPrice(it.entry)}</div><div class="lv-p">현재가 $${formatPrice(it.curPrice)} (${it.entryImmediate ? "즉시 진입 구간" : `지정가 대기 ${it.entryGapPct >= 0 ? "+" : ""}${it.entryGapPct.toFixed(2)}%`})</div></div>
               <div class="scalp-lv sl"><div class="lv-k">손절 SL</div><div class="lv-v">$${formatPrice(it.sl)}</div><div class="lv-p">-${it.slPct.toFixed(2)}%</div></div>
@@ -6052,6 +6160,7 @@
       if (kind === "htf") scalpUseHtf = !scalpUseHtf;
       else if (kind === "atr") scalpUseAtr = !scalpUseAtr;
       else if (kind === "vol") scalpUseVol = !scalpUseVol;
+      else if (kind === "adx") scalpUseAdx = !scalpUseAdx;
       recomputeScalpFromCache();
     }
 
@@ -6210,14 +6319,15 @@
 
     function scalpPushMessage(it) {
       const entryNote = it.entryImmediate ? " · 즉시 진입 구간" : "";
-      return `진입(지정가): $${formatPrice(it.entry)} (현재 $${formatPrice(it.curPrice)})${entryNote}\n손절 $${formatPrice(it.sl)} (-${it.slPct.toFixed(2)}%)\n1차 목표 $${formatPrice(it.tp1)} (+${it.tp1Pct.toFixed(2)}%)\n2차 목표 $${formatPrice(it.tp2)} (+${it.tp2Pct.toFixed(2)}%)\n예상 청산(${it.leverage}x) $${formatPrice(it.liq)}\n근거: ${it.reasons.join(" · ")}`;
+      const adxNote = (it.adx1h !== null && it.adx1h !== undefined && Number.isFinite(it.adx1h)) ? `\n1h ADX ${it.adx1h.toFixed(1)}` : "";
+      return `진입(지정가): $${formatPrice(it.entry)} (현재 $${formatPrice(it.curPrice)})${entryNote}\n손절 $${formatPrice(it.sl)} (-${it.slPct.toFixed(2)}%)\n1차 목표 $${formatPrice(it.tp1)} (+${it.tp1Pct.toFixed(2)}%)\n2차 목표 $${formatPrice(it.tp2)} (+${it.tp2Pct.toFixed(2)}%)\n예상 청산(${it.leverage}x) $${formatPrice(it.liq)}\n근거: ${it.reasons.join(" · ")}${adxNote}`;
     }
 
     function handleScalpAlerts(list) {
       if (scalpSound) playScalpBeep();
       if (scalpBrowserAlert && "Notification" in window && Notification.permission === "granted") {
         try {
-          const lines = list.slice(0, 5).map(it => `${it.name} ${it.dir === "long" ? "LONG" : "SHORT"} · 진입(지정가) $${formatPrice(it.entry)} (현재 $${formatPrice(it.curPrice)}) · 손절 $${formatPrice(it.sl)} · 1차 $${formatPrice(it.tp1)}`);
+          const lines = list.slice(0, 5).map(it => `${it.name} ${it.dir === "long" ? "LONG" : "SHORT"} · 진입(지정가) $${formatPrice(it.entry)} (현재 $${formatPrice(it.curPrice)}) · 손절 $${formatPrice(it.sl)} · 1차 $${formatPrice(it.tp1)}${(it.adx1h !== null && it.adx1h !== undefined && Number.isFinite(it.adx1h)) ? ` · 1h ADX ${it.adx1h.toFixed(1)}` : ""}`);
           const body = lines.join("\n") + (list.length > 5 ? `\n외 ${list.length - 5}개` : "");
           new Notification("⚡ 스캘핑 신호 포착", { body });
         } catch (e) {}
@@ -6298,6 +6408,7 @@
         scalpTickerMap = tickerMap;
         scalpKlinesCache = new Map();
         scalpHtfKlinesCache = new Map();
+        scalpAdxKlinesCache = new Map();
 
         const batchSize = 10;
         for (let i = 0; i < pairs.length; i += batchSize) {
@@ -6309,12 +6420,19 @@
                 .then(kl => { if (kl && kl.length >= 60) scalpKlinesCache.set(`${sym}|${tf}`, kl); })
                 .catch(() => {})
             ];
+            // 1h 봉 100개 — 1h ADX(14) 횡보 방어 필터·카드 표시용 (상위 추세 봉이 1h면 같은 요청을 함께 쓴다)
+            const job1h = fetchJson(`/klines?symbol=${sym}&interval=1h&limit=100`).catch(() => null);
+            jobs.push(job1h.then(hk => { if (hk && hk.length >= 30) scalpAdxKlinesCache.set(sym, hk); }));
             if (useHtf) {
-              jobs.push(
-                fetchJson(`/klines?symbol=${sym}&interval=${htf}&limit=100`)
-                  .then(hk => { if (hk && hk.length >= 30) scalpHtfKlinesCache.set(`${sym}|${htf}`, hk); })
-                  .catch(() => {})
-              );
+              if (htf === "1h") {
+                jobs.push(job1h.then(hk => { if (hk && hk.length >= 30) scalpHtfKlinesCache.set(`${sym}|1h`, hk); }));
+              } else {
+                jobs.push(
+                  fetchJson(`/klines?symbol=${sym}&interval=${htf}&limit=100`)
+                    .then(hk => { if (hk && hk.length >= 30) scalpHtfKlinesCache.set(`${sym}|${htf}`, hk); })
+                    .catch(() => {})
+                );
+              }
             }
             await Promise.all(jobs);
           }));
@@ -6355,7 +6473,7 @@
       else recomputeScalpFromCache();
     });
     ["scalpStParams", "scalpEmaParams", "scalpBbParams", "scalpRsiParams", "scalpMinAtrPct", "scalpVolMult",
-      "scalpSlAtr", "scalpTp1R", "scalpTp2R", "scalpLeverage"].forEach(id => {
+      "scalpSlAtr", "scalpTp1R", "scalpTp2R", "scalpLeverage", "scalpAdxMin"].forEach(id => {
       document.getElementById(id).addEventListener("change", () => {
         normalizeScalpInputs();
         recomputeScalpFromCache();
