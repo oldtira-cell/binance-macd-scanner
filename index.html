@@ -521,9 +521,62 @@
     }
     .leg2-panel .control-row { margin-bottom: 8px; }
 
+    /* 스캘핑 탭 */
+    .scalp-section-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 4px 2px 6px;
+      letter-spacing: 0.02em;
+    }
+    .scalp-fields { grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .scalp-fields .field label { font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .scalp-fields .field input { padding: 6px 7px; font-size: 12.5px; }
+    .scalp-cond-row { grid-template-columns: repeat(4, 1fr); align-items: end; gap: 6px; }
+    .scalp-cond-row .field { margin: 0; }
+    .scalp-cond-row .field label { font-size: 10.5px; margin-bottom: 3px; }
+    .scalp-cond-row .field select { padding: 7px 6px; font-size: 12px; }
+    .scalp-alert-row { grid-template-columns: 1fr 1fr 1.2fr; gap: 7px; margin-bottom: 10px; }
+    .scalp-alert-row .btn { padding: 9px 6px; font-size: 12.5px; }
+    .scalp-ntfy {
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: 11px;
+      padding: 10px;
+      margin-top: 2px;
+    }
+    .scalp-ntfy-head { font-size: 12.5px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+    .scalp-ntfy .field label { font-size: 10.5px; }
+    .scalp-ntfy .field input { padding: 7px 8px; font-size: 12.5px; }
+    .control-row.scalp-ntfy-topic-row { grid-template-columns: 1fr auto auto; gap: 6px; align-items: end; margin-bottom: 8px; }
+    .scalp-ntfy-topic-row .btn { padding: 8px 10px; font-size: 12px; white-space: nowrap; }
+    .control-row.scalp-ntfy-btn-row { grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
+    .scalp-ntfy-result { font-size: 11.5px; font-weight: 600; color: var(--green); margin-top: 2px; min-height: 16px; }
+    .scalp-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+    }
+    .scalp-card.is-signal-buy { border-color: var(--green); background: linear-gradient(120deg, rgba(14, 203, 129, 0.09), var(--card) 60%); }
+    .scalp-card.is-signal-sell { border-color: var(--red); background: linear-gradient(120deg, rgba(246, 70, 93, 0.09), var(--card) 60%); }
+    .scalp-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .scalp-top-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+    .scalp-levels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 8px 0 6px; }
+    .scalp-lv { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 6px 7px; min-width: 0; }
+    .scalp-lv .lv-k { font-size: 10px; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .scalp-lv .lv-v { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .scalp-lv .lv-p { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+    .scalp-lv.sl { border-color: rgba(246, 70, 93, 0.45); }
+    .scalp-lv.sl .lv-v, .scalp-lv.sl .lv-p { color: var(--red); }
+    .scalp-lv.tp { border-color: rgba(14, 203, 129, 0.45); }
+    .scalp-lv.tp .lv-v, .scalp-lv.tp .lv-p { color: var(--green); }
+    .scalp-lv.liq { border-color: rgba(240, 185, 11, 0.45); }
+    .scalp-lv.liq .lv-v, .scalp-lv.liq .lv-p { color: var(--yellow); }
+
     @media (max-width: 480px) {
-      .view-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
-      #viewTabDual { grid-column: 1 / -1; }
+      .view-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+      #viewTabDual { grid-column: auto; }
       .cond-row.dual-cond-row { grid-template-columns: repeat(2, 1fr); gap: 5px; }
       .dual-cond-row .cond-btn,
       .dual-cond-row .cond-btn:nth-child(4) { grid-column: auto; }
@@ -531,7 +584,15 @@
       .control-row.dual-leg-fields { grid-template-columns: repeat(2, 1fr); gap: 5px; }
       .dual-cond-row .cond-btn { font-size: 11px; padding: 8px 3px; }
       .dual-leg-head { font-size: 11px; }
-      .view-tab { padding: 10px 6px; font-size: 13px; white-space: nowrap; }
+      .view-tab { padding: 9px 3px; font-size: 12px; white-space: nowrap; }
+      .control-row.scalp-fields { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+      .cond-row.scalp-cond-row { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+      .control-row.scalp-alert-row { grid-template-columns: 1fr 1fr; }
+      .scalp-alert-row .btn-primary { grid-column: span 2; }
+      .scalp-levels { grid-template-columns: repeat(2, 1fr); gap: 5px; }
+      .scalp-lv.entry { grid-column: span 2; }
+      .scalp-top { flex-wrap: wrap; }
+      .scalp-lv .lv-v { font-size: 11.5px; }
       .control-row { grid-template-columns: repeat(2, 1fr); }
       .cond-row { grid-template-columns: repeat(2, 1fr); }
       .action-row { grid-template-columns: 1fr 1fr; }
@@ -556,6 +617,7 @@
       <button class="view-tab" id="viewTabHidden" onclick="switchView('hidden')">🔮 히든</button>
       <button class="view-tab" id="viewTabBand" onclick="switchView('band')">🎯 밴드</button>
       <button class="view-tab" id="viewTabDual" onclick="switchView('dual')">⏱️ 듀얼분봉</button>
+      <button class="view-tab" id="viewTabScalp" onclick="switchView('scalp')">⚡ 스캘핑</button>
     </div>
 
     <div id="viewMine">
@@ -1176,6 +1238,138 @@
 
       <div id="dualResultsArea">
         <div class="empty-box">분봉과 조건을 설정하고 <b>⏱️ 듀얼분봉 스캔</b>을 누르면 두 분봉이 같은 방향인 종목이 여기에 표시됩니다.</div>
+      </div>
+    </div>
+
+    <div id="viewScalp" style="display: none;">
+      <section class="controls">
+        <div class="control-row">
+          <div class="field">
+            <label>분봉</label>
+            <select id="scalpInterval">
+              <option value="1m">1분봉</option>
+              <option value="3m" selected>3분봉</option>
+              <option value="5m">5분봉</option>
+              <option value="15m">15분봉</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>거래대금 상위</label>
+            <select id="scalpTopN">
+              <option value="50">상위 50</option>
+              <option value="100" selected>상위 100</option>
+              <option value="150">상위 150</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>자동 스캔</label>
+            <select id="scalpAutoInterval">
+              <option value="0">끄기</option>
+              <option value="30">30초마다</option>
+              <option value="60">1분마다</option>
+              <option value="180">3분마다</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="strategy-grid">
+          <div class="strategy-card active" id="scalpStrS1" onclick="setScalpStrategy('s1')">
+            <div class="strategy-head"><span class="st-num">1</span> 추세 눌림목 <span class="st-count" id="scalpStCountS1">-</span></div>
+            <div class="strategy-cond">Supertrend(10,3) 방향 · 5/20 EMA 정·역배열 · 5 EMA 눌림 후 재돌파</div>
+          </div>
+          <div class="strategy-card" id="scalpStrS2" onclick="setScalpStrategy('s2')">
+            <div class="strategy-head"><span class="st-num">2</span> 변동성 돌파 <span class="st-count" id="scalpStCountS2">-</span></div>
+            <div class="strategy-cond">BB(20,2) 스퀴즈·상/하단 돌파 + 거래량 급증</div>
+          </div>
+          <div class="strategy-card" id="scalpStrS3" onclick="setScalpStrategy('s3')">
+            <div class="strategy-head"><span class="st-num">3</span> 과매도/과매수 반등 <span class="st-count" id="scalpStCountS3">-</span></div>
+            <div class="strategy-cond">RSI(2) 10 미만·90 초과 + BB 하/상단 터치 후 반전</div>
+          </div>
+        </div>
+
+        <div class="scalp-section-title">지표 · 단타 방어 필터</div>
+        <div class="control-row scalp-fields">
+          <div class="field"><label>Supertrend (기간,배수)</label><input id="scalpStParams" type="text" value="10,3" placeholder="10,3" /></div>
+          <div class="field"><label>EMA (단기,장기)</label><input id="scalpEmaParams" type="text" value="5,20" placeholder="5,20" /></div>
+          <div class="field"><label>BB (기간,승수)</label><input id="scalpBbParams" type="text" value="20,2" placeholder="20,2" /></div>
+          <div class="field"><label>RSI(2) 과매도,과매수</label><input id="scalpRsiParams" type="text" value="10,90" placeholder="10,90" /></div>
+          <div class="field"><label>최소 변동성 ATR%</label><input id="scalpMinAtrPct" type="number" min="0" max="10" step="0.05" value="0.25" /></div>
+          <div class="field"><label>거래량 배수 (x)</label><input id="scalpVolMult" type="number" min="0" max="20" step="0.1" value="1.2" /></div>
+          <div class="field" id="scalpFieldHtf"><label>상위 추세 봉</label><select id="scalpHtfInterval"><option value="15m" selected>15분봉</option><option value="1h">1시간봉</option></select></div>
+        </div>
+        <div class="cond-row scalp-cond-row">
+          <button id="scalpHtfBtn" class="cond-btn active" onclick="toggleScalpFilter('htf')" title="상위 추세 봉의 Supertrend 방향과 같은 방향의 신호만 포착">✅ 상위 추세 필터</button>
+          <button id="scalpAtrBtn" class="cond-btn active" onclick="toggleScalpFilter('atr')" title="ATR(14)%가 이 값 미만인 횡보 종목을 제외">✅ 최소 변동성</button>
+          <button id="scalpVolBtn" class="cond-btn active" onclick="toggleScalpFilter('vol')" title="20봉 평균 거래량 대비 배수가 이 값 미만이면 제외">✅ 거래량 배수</button>
+        </div>
+
+        <div class="scalp-section-title">진입 · 손절 · 청산 설정</div>
+        <div class="control-row scalp-fields">
+          <div class="field"><label>손절 ATR 배수</label><input id="scalpSlAtr" type="number" min="0.1" max="10" step="0.1" value="1.5" /></div>
+          <div class="field"><label>1차 목표 R</label><input id="scalpTp1R" type="number" min="0.1" max="10" step="0.1" value="1.5" /></div>
+          <div class="field"><label>2차 목표 R</label><input id="scalpTp2R" type="number" min="0.1" max="20" step="0.1" value="2.5" /></div>
+          <div class="field"><label>레버리지 (배)</label><input id="scalpLeverage" type="number" min="1" max="125" step="1" value="5" /></div>
+        </div>
+
+        <div class="control-row scalp-alert-row">
+          <button id="scalpBrowserBtn" class="btn" onclick="toggleScalpBrowserAlert()">🔔 브라우저 알림 꺼짐</button>
+          <button id="scalpSoundBtn" class="btn" onclick="toggleScalpSound()">🔊 알림음 켜짐</button>
+          <button id="scalpScanBtn" class="btn btn-primary" onclick="runScalpScan(false)">⚡ 스캘핑 스캔</button>
+        </div>
+
+        <div class="scalp-ntfy">
+          <div class="scalp-ntfy-head">📱 스마트폰 푸시 알림 (ntfy)</div>
+          <div class="control-row scalp-ntfy-topic-row">
+            <div class="field">
+              <label>ntfy 토픽 (앱에서 구독할 이름)</label>
+              <input id="scalpNtfyTopic" type="text" placeholder="예: scalp-abc123xyz" autocomplete="off" />
+            </div>
+            <button class="btn" onclick="generateScalpNtfyTopic()" title="고유한 랜덤 토픽을 만듭니다">🎲 랜덤</button>
+            <button class="btn" onclick="copyScalpNtfyTopic()" title="토픽을 클립보드에 복사">복사</button>
+          </div>
+          <div class="control-row scalp-ntfy-btn-row">
+            <button id="scalpPushBtn" class="cond-btn" onclick="toggleScalpPush()">⬜ 스마트폰 푸시 끔</button>
+            <button id="scalpNtfyTestBtn" class="btn" onclick="sendScalpNtfyTest()">테스트 알림 보내기</button>
+          </div>
+          <div class="rec-note">
+            1. 안드로이드 폰에 <b>ntfy</b> 앱을 설치합니다 (Play 스토어에서 "ntfy").<br>
+            2. 앱에서 <b>+ (구독)</b>을 누르고 위 <b>토픽</b> 이름을 그대로 입력해 구독합니다.<br>
+            3. <b>스마트폰 푸시</b>를 켜고 [테스트 알림 보내기]로 도착을 확인하세요. 토픽을 아는 사람은 누구나 구독할 수 있으니 공유하지 마세요.
+          </div>
+          <div class="scalp-ntfy-result" id="scalpNtfyResult"></div>
+        </div>
+      </section>
+
+      <div class="status-bar">
+        <span id="scalpStatusText">대기 중 · 전략과 필터를 고르고 스캔을 눌러 주세요</span>
+        <span id="scalpNextScanText"></span>
+      </div>
+
+      <div class="progress-wrap" id="scalpProgressWrap">
+        <div class="progress-bar" id="scalpProgressBar"></div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-card active-green" id="scalpCardLong" onclick="setScalpFilter('long')">
+          <div class="summary-title">🟢 LONG (롱)</div>
+          <div class="summary-count c-green" id="scalpCountLong">0</div>
+          <div class="sub" id="scalpSubLong">확정 0 · 진행 0</div>
+        </div>
+        <div class="summary-card" id="scalpCardShort" onclick="setScalpFilter('short')">
+          <div class="summary-title">🔴 SHORT (숏)</div>
+          <div class="summary-count c-red" id="scalpCountShort">0</div>
+          <div class="sub" id="scalpSubShort">확정 0 · 진행 0</div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" id="scalpTabBoth" onclick="setScalpCandleTab('both')">전체 보기</button>
+        <button class="tab-btn" id="scalpTabClosed" onclick="setScalpCandleTab('closed')">확정봉만</button>
+        <button class="tab-btn" id="scalpTabLive" onclick="setScalpCandleTab('live')">진행봉만</button>
+      </div>
+
+      <div id="scalpResultsArea">
+        <div class="empty-box">전략과 필터를 설정하고 <b>⚡ 스캘핑 스캔</b>을 누르면 진입가·손절가·1차/2차 목표가·예상 강제청산가가 여기에 표시됩니다.</div>
       </div>
     </div>
   </div>
@@ -3187,23 +3381,30 @@
     }
 
     function switchView(view) {
-      activeView = view === "recommended" ? "recommended" : view === "hidden" ? "hidden" : view === "band" ? "band" : view === "dual" ? "dual" : "mine";
+      activeView = view === "recommended" ? "recommended" : view === "hidden" ? "hidden" : view === "band" ? "band" : view === "dual" ? "dual" : view === "scalp" ? "scalp" : "mine";
       document.getElementById("viewMine").style.display = activeView === "mine" ? "block" : "none";
       document.getElementById("viewRecommended").style.display = activeView === "recommended" ? "block" : "none";
       document.getElementById("viewHidden").style.display = activeView === "hidden" ? "block" : "none";
       document.getElementById("viewBand").style.display = activeView === "band" ? "block" : "none";
       document.getElementById("viewDual").style.display = activeView === "dual" ? "block" : "none";
+      document.getElementById("viewScalp").style.display = activeView === "scalp" ? "block" : "none";
       document.getElementById("viewTabMine").classList.toggle("active", activeView === "mine");
       document.getElementById("viewTabRec").classList.toggle("active", activeView === "recommended");
       document.getElementById("viewTabHidden").classList.toggle("active", activeView === "hidden");
       document.getElementById("viewTabBand").classList.toggle("active", activeView === "band");
       document.getElementById("viewTabDual").classList.toggle("active", activeView === "dual");
+      document.getElementById("viewTabScalp").classList.toggle("active", activeView === "scalp");
       if (activeView === "mine") {
         scheduleAutoScan();
       } else {
         clearTimeout(autoTimer);
         clearInterval(countdownTimer);
         document.getElementById("nextScanText").textContent = "";
+      }
+      if (activeView === "scalp") {
+        scheduleScalpAutoScan();
+      } else {
+        stopScalpAuto();
       }
       window.scrollTo(0, 0);
     }
@@ -5175,7 +5376,920 @@
         recomputeFromCache();
       });
     });
-    window.addEventListener("load", () => { loadSettings(); loadRecSettings(); loadHiddenSettings(); loadBandSettings(); loadDualSettings(); loadLeg2Settings(); runScan(false); });
+    /* ===== 스캘핑 탭 ===== */
+    const SCALP_SETTINGS_KEY = "macd_scanner_scalp_settings_v1";
+    const SCALP_SEEN_KEY = "macd_scanner_scalp_seen_v1";
+    const SCALP_INTERVALS = ["1m", "3m", "5m", "15m"];
+    const SCALP_STRATEGY_META = {
+      s1: { num: "1", name: "추세 눌림목", pill: "pill-s1" },
+      s2: { num: "2", name: "변동성 돌파", pill: "pill-s2" },
+      s3: { num: "3", name: "과매도·과매수 반등", pill: "pill-s3" }
+    };
+    let scalpStrategy = "s1";
+    let scalpFilter = "long"; // long | short
+    let scalpCandleTab = "both"; // both | closed | live
+    let scalpScanning = false;
+    let scalpHasScanned = false;
+    let scalpPairs = [];
+    let scalpTickerMap = new Map();
+    let scalpKlinesCache = new Map(); // `${symbol}|${tf}`
+    let scalpHtfKlinesCache = new Map(); // `${symbol}|${htf}`
+    let scalpUseHtf = true;
+    let scalpUseAtr = true;
+    let scalpUseVol = true;
+    let scalpBrowserAlert = false;
+    let scalpSound = true;
+    let scalpPushOn = false;
+    let scalpAlertedKeys = new Set();
+    let scalpAutoTimer = null;
+    let scalpCountdownTimer = null;
+    let scalpNextScanAt = 0;
+    let scalpData = {
+      tf: "3m",
+      htf: "15m",
+      strategy: "s1",
+      at: "",
+      times: {},
+      longClosed: [],
+      longLive: [],
+      shortClosed: [],
+      shortLive: []
+    };
+
+    function scalpPick(id, allowed, fallback) {
+      const el = document.getElementById(id);
+      const v = el ? el.value : "";
+      return allowed.includes(v) ? v : fallback;
+    }
+    function getScalpInterval() { return scalpPick("scalpInterval", SCALP_INTERVALS, "3m"); }
+    function getScalpTopN() {
+      const v = parseInt(document.getElementById("scalpTopN").value, 10);
+      return [50, 100, 150].includes(v) ? v : 100;
+    }
+    function getScalpAutoInterval() {
+      const v = parseInt(document.getElementById("scalpAutoInterval").value, 10);
+      return [0, 30, 60, 180].includes(v) ? v : 0;
+    }
+    function getScalpHtfInterval() {
+      const v = document.getElementById("scalpHtfInterval").value;
+      return v === "1h" ? "1h" : "15m";
+    }
+    function scalpNum(id, fb, min, max) {
+      const v = parseFloat(document.getElementById(id).value);
+      return Number.isFinite(v) && v >= min && v <= max ? v : fb;
+    }
+    function scalpPair(id, fb, min0, max0, min1, max1) {
+      const raw = document.getElementById(id).value.split(",").map(x => parseFloat(x.trim()));
+      if (raw.length === 2 && raw.every(Number.isFinite) && raw[0] >= min0 && raw[0] <= max0 && raw[1] >= min1 && raw[1] <= max1) return raw;
+      return fb;
+    }
+    function getScalpStParams() { return scalpPair("scalpStParams", [10, 3], 2, 100, 0.1, 20); }
+    function getScalpEmaParams() { return scalpPair("scalpEmaParams", [5, 20], 1, 200, 2, 300); }
+    function getScalpBbParams() { return scalpPair("scalpBbParams", [20, 2], 2, 200, 0.5, 5); }
+    function getScalpRsiParams() { return scalpPair("scalpRsiParams", [10, 90], 1, 50, 50, 99); }
+    function getScalpMinAtrPct() { return scalpNum("scalpMinAtrPct", 0.25, 0, 10); }
+    function getScalpVolMult() { return scalpNum("scalpVolMult", 1.2, 0, 20); }
+    function getScalpSlAtr() { return scalpNum("scalpSlAtr", 1.5, 0.1, 10); }
+    function getScalpTp1R() { return scalpNum("scalpTp1R", 1.5, 0.1, 10); }
+    function getScalpTp2R() { return scalpNum("scalpTp2R", 2.5, 0.1, 20); }
+    function getScalpLeverage() { return Math.round(scalpNum("scalpLeverage", 5, 1, 125)); }
+
+    function normalizeScalpInputs() {
+      document.getElementById("scalpStParams").value = getScalpStParams().join(",");
+      document.getElementById("scalpEmaParams").value = getScalpEmaParams().join(",");
+      document.getElementById("scalpBbParams").value = getScalpBbParams().join(",");
+      document.getElementById("scalpRsiParams").value = getScalpRsiParams().join(",");
+      document.getElementById("scalpMinAtrPct").value = String(getScalpMinAtrPct());
+      document.getElementById("scalpVolMult").value = String(getScalpVolMult());
+      document.getElementById("scalpSlAtr").value = String(getScalpSlAtr());
+      document.getElementById("scalpTp1R").value = String(getScalpTp1R());
+      document.getElementById("scalpTp2R").value = String(getScalpTp2R());
+      document.getElementById("scalpLeverage").value = String(getScalpLeverage());
+    }
+
+    function saveScalpSettings() {
+      try {
+        localStorage.setItem(SCALP_SETTINGS_KEY, JSON.stringify({
+          v: 1,
+          interval: getScalpInterval(),
+          topN: getScalpTopN(),
+          autoInterval: getScalpAutoInterval(),
+          strategy: scalpStrategy,
+          stParams: document.getElementById("scalpStParams").value,
+          emaParams: document.getElementById("scalpEmaParams").value,
+          bbParams: document.getElementById("scalpBbParams").value,
+          rsiParams: document.getElementById("scalpRsiParams").value,
+          minAtrPct: document.getElementById("scalpMinAtrPct").value,
+          volMult: document.getElementById("scalpVolMult").value,
+          useHtf: scalpUseHtf,
+          htfInterval: getScalpHtfInterval(),
+          useAtr: scalpUseAtr,
+          useVol: scalpUseVol,
+          slAtr: document.getElementById("scalpSlAtr").value,
+          tp1R: document.getElementById("scalpTp1R").value,
+          tp2R: document.getElementById("scalpTp2R").value,
+          leverage: document.getElementById("scalpLeverage").value,
+          browserAlert: scalpBrowserAlert,
+          sound: scalpSound,
+          pushOn: scalpPushOn,
+          ntfyTopic: document.getElementById("scalpNtfyTopic").value.trim()
+        }));
+      } catch (e) {}
+    }
+
+    function loadScalpSeen() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(SCALP_SEEN_KEY) || "[]");
+        if (Array.isArray(arr)) scalpAlertedKeys = new Set(arr.filter(x => typeof x === "string").slice(-300));
+      } catch (e) {}
+    }
+    function saveScalpSeen() {
+      try { localStorage.setItem(SCALP_SEEN_KEY, JSON.stringify([...scalpAlertedKeys].slice(-300))); } catch (e) {}
+    }
+
+    function loadScalpSettings() {
+      try {
+        const raw = localStorage.getItem(SCALP_SETTINGS_KEY);
+        if (raw) {
+          const s = JSON.parse(raw);
+          const setSel = (id, v) => {
+            if (v === undefined || v === null) return;
+            const el = document.getElementById(id);
+            if (el && Array.prototype.some.call(el.options, o => o.value === String(v))) el.value = String(v);
+          };
+          const setTxt = (id, v) => {
+            if (v !== undefined && v !== null && v !== "") document.getElementById(id).value = String(v);
+          };
+          setSel("scalpInterval", s.interval);
+          setSel("scalpTopN", s.topN);
+          setSel("scalpAutoInterval", s.autoInterval);
+          setSel("scalpHtfInterval", s.htfInterval);
+          setTxt("scalpStParams", s.stParams);
+          setTxt("scalpEmaParams", s.emaParams);
+          setTxt("scalpBbParams", s.bbParams);
+          setTxt("scalpRsiParams", s.rsiParams);
+          setTxt("scalpMinAtrPct", s.minAtrPct);
+          setTxt("scalpVolMult", s.volMult);
+          setTxt("scalpSlAtr", s.slAtr);
+          setTxt("scalpTp1R", s.tp1R);
+          setTxt("scalpTp2R", s.tp2R);
+          setTxt("scalpLeverage", s.leverage);
+          if (s.strategy === "s1" || s.strategy === "s2" || s.strategy === "s3") scalpStrategy = s.strategy;
+          if (typeof s.useHtf === "boolean") scalpUseHtf = s.useHtf;
+          if (typeof s.useAtr === "boolean") scalpUseAtr = s.useAtr;
+          if (typeof s.useVol === "boolean") scalpUseVol = s.useVol;
+          if (typeof s.browserAlert === "boolean") scalpBrowserAlert = s.browserAlert;
+          if (typeof s.sound === "boolean") scalpSound = s.sound;
+          if (typeof s.pushOn === "boolean") scalpPushOn = s.pushOn;
+          if (typeof s.ntfyTopic === "string") document.getElementById("scalpNtfyTopic").value = s.ntfyTopic;
+        }
+      } catch (e) {}
+      loadScalpSeen();
+      syncScalpUI();
+    }
+
+    function syncScalpUI() {
+      document.getElementById("scalpStrS1").classList.toggle("active", scalpStrategy === "s1");
+      document.getElementById("scalpStrS2").classList.toggle("active", scalpStrategy === "s2");
+      document.getElementById("scalpStrS3").classList.toggle("active", scalpStrategy === "s3");
+      const apply = (id, on, onText, offText) => {
+        const b = document.getElementById(id);
+        if (!b) return;
+        b.classList.toggle("active", on);
+        b.textContent = on ? `✅ ${onText}` : `⬜ ${offText}`;
+      };
+      apply("scalpHtfBtn", scalpUseHtf, "상위 추세 필터", "상위 추세 필터 끔");
+      apply("scalpAtrBtn", scalpUseAtr, "최소 변동성", "최소 변동성 끔");
+      apply("scalpVolBtn", scalpUseVol, "거래량 배수", "거래량 배수 끔");
+      document.getElementById("scalpFieldHtf").classList.toggle("field-off", !scalpUseHtf);
+      const bb = document.getElementById("scalpBrowserBtn");
+      bb.textContent = scalpBrowserAlert ? "🔔 브라우저 알림 켜짐" : "🔔 브라우저 알림 꺼짐";
+      bb.classList.toggle("btn-alert-on", scalpBrowserAlert);
+      document.getElementById("scalpSoundBtn").textContent = scalpSound ? "🔊 알림음 켜짐" : "🔇 알림음 꺼짐";
+      const pb = document.getElementById("scalpPushBtn");
+      pb.classList.toggle("active", scalpPushOn);
+      pb.textContent = scalpPushOn ? "✅ 스마트폰 푸시 켜짐" : "⬜ 스마트폰 푸시 끔";
+      document.getElementById("scalpCardLong").classList.toggle("active-green", scalpFilter === "long");
+      document.getElementById("scalpCardShort").classList.toggle("active-red", scalpFilter === "short");
+      document.getElementById("scalpTabBoth").classList.toggle("active", scalpCandleTab === "both");
+      document.getElementById("scalpTabClosed").classList.toggle("active", scalpCandleTab === "closed");
+      document.getElementById("scalpTabLive").classList.toggle("active", scalpCandleTab === "live");
+    }
+
+    // Wilder ATR 시리즈 (단순 평균 시드 후 Wilder 평활)
+    function calcAtrSeries(klines, period) {
+      const n = klines.length;
+      const res = new Array(n).fill(null);
+      if (n < period + 1) return res;
+      const trs = new Array(n).fill(0);
+      for (let i = 1; i < n; i++) {
+        const h = parseFloat(klines[i][2]);
+        const l = parseFloat(klines[i][3]);
+        const pc = parseFloat(klines[i - 1][4]);
+        trs[i] = Math.max(h - l, Math.abs(h - pc), Math.abs(l - pc));
+      }
+      let sum = 0;
+      for (let i = 1; i <= period; i++) sum += trs[i];
+      let atr = sum / period;
+      res[period] = atr;
+      for (let i = period + 1; i < n; i++) {
+        atr = (atr * (period - 1) + trs[i]) / period;
+        res[i] = atr;
+      }
+      return res;
+    }
+
+    // Supertrend (기본 10, 3) — trend: 1 상승 / -1 하락
+    function calcSupertrend(klines, period, mult) {
+      const n = klines.length;
+      const atr = calcAtrSeries(klines, period);
+      const trend = new Array(n).fill(null);
+      const line = new Array(n).fill(null);
+      const fUpper = new Array(n).fill(null);
+      const fLower = new Array(n).fill(null);
+      for (let i = period; i < n; i++) {
+        const a = atr[i];
+        if (a === null) continue;
+        const h = parseFloat(klines[i][2]);
+        const l = parseFloat(klines[i][3]);
+        const c = parseFloat(klines[i][4]);
+        const pc = parseFloat(klines[i - 1][4]);
+        const hl2 = (h + l) / 2;
+        const bu = hl2 + mult * a;
+        const bl = hl2 - mult * a;
+        if (fUpper[i - 1] === null || fLower[i - 1] === null || trend[i - 1] === null) {
+          fUpper[i] = bu;
+          fLower[i] = bl;
+          trend[i] = c >= hl2 ? 1 : -1;
+        } else {
+          fUpper[i] = (bu < fUpper[i - 1] || pc > fUpper[i - 1]) ? bu : fUpper[i - 1];
+          fLower[i] = (bl > fLower[i - 1] || pc < fLower[i - 1]) ? bl : fLower[i - 1];
+          let tr = trend[i - 1];
+          if (tr === -1 && c > fUpper[i - 1]) tr = 1;
+          else if (tr === 1 && c < fLower[i - 1]) tr = -1;
+          trend[i] = tr;
+        }
+        line[i] = trend[i] === 1 ? fLower[i] : fUpper[i];
+      }
+      return { trend, line, atr };
+    }
+
+    // 격리 레버리지 기준 근사: 롱 entry×(1−0.9/L) · 숏 entry×(1+0.9/L)
+    function calcScalpLevels(isLong, entry, atr, slMult, tp1R, tp2R, lev) {
+      if (!(entry > 0) || !(atr > 0)) return null;
+      const dist = slMult * atr;
+      const sl = isLong ? entry - dist : entry + dist;
+      if (!(sl > 0)) return null;
+      return {
+        sl,
+        tp1: isLong ? entry + dist * tp1R : entry - dist * tp1R,
+        tp2: isLong ? entry + dist * tp2R : entry - dist * tp2R,
+        liq: isLong ? entry * (1 - 0.9 / lev) : entry * (1 + 0.9 / lev),
+        slPct: (dist / entry) * 100,
+        tp1Pct: (dist * tp1R / entry) * 100,
+        tp2Pct: (dist * tp2R / entry) * 100,
+        liqPct: (0.9 / lev) * 100,
+        tp1R,
+        tp2R,
+        leverage: lev
+      };
+    }
+
+    function computeScalpSignals(allowAlerts) {
+      const tf = getScalpInterval();
+      const htf = getScalpHtfInterval();
+      const strategy = scalpStrategy;
+      const stP = getScalpStParams();
+      const emaP = getScalpEmaParams();
+      const bbP = getScalpBbParams();
+      const rsiP = getScalpRsiParams();
+      const minAtrPct = getScalpMinAtrPct();
+      const volMultNeed = getScalpVolMult();
+      const slMult = getScalpSlAtr();
+      const tp1R = getScalpTp1R();
+      const tp2R = getScalpTp2R();
+      const lev = getScalpLeverage();
+      const useHtf = scalpUseHtf;
+      const useAtr = scalpUseAtr;
+      const useVol = scalpUseVol;
+      const needBars = Math.max(60, bbP[0] + 25, stP[0] + 25, emaP[1] + 10);
+
+      const longClosed = [], longLive = [], shortClosed = [], shortLive = [];
+      const times = {};
+
+      for (const pair of scalpPairs) {
+        const sym = pair.symbol;
+        const kl = scalpKlinesCache.get(`${sym}|${tf}`);
+        if (!kl || kl.length < needBars + 1) continue;
+        const n = kl.length;
+        const opens = new Array(n), highs = new Array(n), lows = new Array(n), closes = new Array(n), vols = new Array(n);
+        for (let i = 0; i < n; i++) {
+          opens[i] = parseFloat(kl[i][1]);
+          highs[i] = parseFloat(kl[i][2]);
+          lows[i] = parseFloat(kl[i][3]);
+          closes[i] = parseFloat(kl[i][4]);
+          vols[i] = parseFloat(kl[i][5]);
+        }
+        const stObj = calcSupertrend(kl, stP[0], stP[1]);
+        const emaS = ema(closes, emaP[0]);
+        const emaL = ema(closes, emaP[1]);
+        const bb = calcBollingerSeries(closes, bbP[0], bbP[1]);
+        const rsi = calcRsiSeries(closes, 2);
+        const atr14 = calcAtrSeries(kl, 14);
+
+        let htfTrend = null;
+        if (useHtf) {
+          const hk = scalpHtfKlinesCache.get(`${sym}|${htf}`);
+          if (!hk || hk.length < stP[0] + 10) continue;
+          const hst = calcSupertrend(hk, stP[0], stP[1]);
+          htfTrend = hst.trend[hk.length - 2];
+          if (htfTrend === null || htfTrend === undefined) continue;
+        }
+
+        if (!times[tf]) times[tf] = { closed: formatTime(kl[n - 2][0]), live: formatTime(kl[n - 1][0]) };
+
+        const evalAt = idx => {
+          if (idx < needBars) return null;
+          const c = closes[idx], o = opens[idx];
+          const pc = closes[idx - 1], ph = highs[idx - 1], pl = lows[idx - 1];
+          const a = atr14[idx];
+          if (a === null || !(c > 0)) return null;
+          const atrPct = (a / c) * 100;
+          let vSum = 0, vCnt = 0;
+          for (let k = idx - 20; k <= idx - 1; k++) { if (k >= 0) { vSum += vols[k]; vCnt++; } }
+          const vAvg = vCnt > 0 ? vSum / vCnt : 0;
+          const vm = vAvg > 0 ? vols[idx] / vAvg : 0;
+          const stDir = stObj.trend[idx];
+
+          const out = { longReasons: null, shortReasons: null };
+
+          if (strategy === "s1") {
+            const eS = emaS[idx], eL = emaL[idx];
+            if (eS !== null && eL !== null && emaS[idx - 1] !== null && emaS[idx - 2] !== null) {
+              if (stDir === 1 && eS > eL) {
+                const touched = lows[idx - 1] <= emaS[idx - 1] || lows[idx - 2] <= emaS[idx - 2];
+                if (touched && c > eS && c > ph && c > o) {
+                  out.longReasons = ["Supertrend 상승", `EMA ${emaP[0]}>${emaP[1]} 정배열`, `${emaP[0]}EMA 눌림 후 재돌파`];
+                }
+              }
+              if (stDir === -1 && eS < eL) {
+                const touched = highs[idx - 1] >= emaS[idx - 1] || highs[idx - 2] >= emaS[idx - 2];
+                if (touched && c < eS && c < pl && c < o) {
+                  out.shortReasons = ["Supertrend 하락", `EMA ${emaP[0]}<${emaP[1]} 역배열`, `${emaP[0]}EMA 되돌림 후 재이탈`];
+                }
+              }
+            }
+          } else if (strategy === "s2") {
+            const b = bb[idx], bp = bb[idx - 1];
+            if (b && bp && b.mid > 0) {
+              let squeezeRecent = false;
+              for (let j = Math.max(20, idx - 3); j <= idx - 1; j++) {
+                const bj = bb[j];
+                if (!bj || !(bj.mid > 0)) continue;
+                const w = (bj.upper - bj.lower) / bj.mid;
+                let minW = Infinity;
+                for (let k2 = j - 19; k2 <= j; k2++) {
+                  const bk = bb[k2];
+                  if (!bk || !(bk.mid > 0)) continue;
+                  const wk = (bk.upper - bk.lower) / bk.mid;
+                  if (wk < minW) minW = wk;
+                }
+                if (w <= minW * 1.0001) { squeezeRecent = true; break; }
+              }
+              const tag = squeezeRecent ? "BB 스퀴즈 후" : "BB";
+              if (c > b.upper && pc <= bp.upper) {
+                out.longReasons = [`${tag} 상단 돌파`, `거래량 ${vm.toFixed(1)}배`];
+              } else if (c < b.lower && pc >= bp.lower) {
+                out.shortReasons = [`${tag} 하단 이탈`, `거래량 ${vm.toFixed(1)}배`];
+              }
+            }
+          } else if (strategy === "s3") {
+            const b = bb[idx], bp = bb[idx - 1];
+            const r = rsi[idx], rp = rsi[idx - 1];
+            if (b && bp && r !== null && rp !== null) {
+              const touchedLower = lows[idx - 1] <= bp.lower || closes[idx - 1] < bp.lower;
+              const touchedUpper = highs[idx - 1] >= bp.upper || closes[idx - 1] > bp.upper;
+              if ((r < rsiP[0] || rp < rsiP[0]) && touchedLower && c > pc && c > o) {
+                out.longReasons = [`RSI(2) ${r.toFixed(1)} 과매도`, "BB 하단 터치 후 반전"];
+              }
+              if ((r > rsiP[1] || rp > rsiP[1]) && touchedUpper && c < pc && c < o) {
+                out.shortReasons = [`RSI(2) ${r.toFixed(1)} 과매수`, "BB 상단 터치 후 반전"];
+              }
+            }
+          }
+
+          // 단타 방어 필터: 변동성(ATR%) · 거래량 배수 · 상위 추세
+          if (useAtr && atrPct < minAtrPct) { out.longReasons = null; out.shortReasons = null; }
+          if (useVol && vm < volMultNeed) { out.longReasons = null; out.shortReasons = null; }
+          if (useHtf) {
+            if (out.longReasons && htfTrend !== 1) out.longReasons = null;
+            if (out.shortReasons && htfTrend !== -1) out.shortReasons = null;
+            if (out.longReasons) out.longReasons.push(`${htf} ST 상승`);
+            if (out.shortReasons) out.shortReasons.push(`${htf} ST 하락`);
+          }
+          return { ...out, atr: a, atrPct, volMult: vm };
+        };
+
+        const mkItem = (idx, dir, sig) => {
+          const isLong = dir === "long";
+          const t = scalpTickerMap.get(sym);
+          const curPrice = t ? parseFloat(t.lastPrice) : NaN;
+          const entry = Number.isFinite(curPrice) && curPrice > 0 ? curPrice : closes[idx];
+          const lv = calcScalpLevels(isLong, entry, sig.atr, slMult, tp1R, tp2R, lev);
+          if (!lv) return null;
+          return {
+            symbol: sym,
+            name: sym.replace("USDT", ""),
+            dir,
+            strategy,
+            entry,
+            barClose: closes[idx],
+            closedClose: closes[n - 2],
+            barTs: Number(kl[idx][0]),
+            barTime: formatTime(kl[idx][0]),
+            atr: sig.atr,
+            atrPct: sig.atrPct,
+            volMult: sig.volMult,
+            changePct: t ? parseFloat(t.priceChangePercent) : 0,
+            quoteVol: t ? parseFloat(t.quoteVolume) : 0,
+            reasons: isLong ? sig.longReasons : sig.shortReasons,
+            ...lv
+          };
+        };
+
+        const cIdx = n - 2;
+        const lIdx = n - 1;
+        const sigC = evalAt(cIdx);
+        if (sigC) {
+          if (sigC.longReasons) { const it = mkItem(cIdx, "long", sigC); if (it) longClosed.push(it); }
+          if (sigC.shortReasons) { const it = mkItem(cIdx, "short", sigC); if (it) shortClosed.push(it); }
+        }
+        const sigL = evalAt(lIdx);
+        if (sigL) {
+          if (sigL.longReasons) { const it = mkItem(lIdx, "long", sigL); if (it) longLive.push(it); }
+          if (sigL.shortReasons) { const it = mkItem(lIdx, "short", sigL); if (it) shortLive.push(it); }
+        }
+      }
+
+      scalpData = { tf, htf, strategy, at: formatTime(Date.now()), times, longClosed, longLive, shortClosed, shortLive };
+      updateScalpCounts();
+      renderScalpResults();
+
+      if (allowAlerts) {
+        const all = [...longClosed, ...longLive, ...shortClosed, ...shortLive];
+        const newly = [];
+        for (const it of all) {
+          const key = `${it.symbol}|${it.barTs}|${it.dir}`;
+          if (!scalpAlertedKeys.has(key)) {
+            scalpAlertedKeys.add(key);
+            newly.push(it);
+          }
+        }
+        if (newly.length > 0) {
+          saveScalpSeen();
+          handleScalpAlerts(newly);
+        }
+      }
+    }
+
+    function updateScalpCounts() {
+      const lc = scalpData.longClosed.length, ll = scalpData.longLive.length;
+      const sc = scalpData.shortClosed.length, sl = scalpData.shortLive.length;
+      document.getElementById("scalpCountLong").textContent = String(lc + ll);
+      document.getElementById("scalpCountShort").textContent = String(sc + sl);
+      document.getElementById("scalpSubLong").textContent = `확정 ${lc} · 진행 ${ll}`;
+      document.getElementById("scalpSubShort").textContent = `확정 ${sc} · 진행 ${sl}`;
+      ["s1", "s2", "s3"].forEach(k => {
+        const el = document.getElementById("scalpStCount" + k.toUpperCase());
+        if (!el) return;
+        if (scalpHasScanned && k === scalpData.strategy) {
+          el.textContent = `LONG ${lc + ll} · SHORT ${sc + sl}`;
+        } else {
+          el.textContent = "-";
+        }
+      });
+    }
+
+    function scalpStatusLabel() {
+      const tf = scalpData.tf, htf = scalpData.htf;
+      const total = scalpData.longClosed.length + scalpData.longLive.length + scalpData.shortClosed.length + scalpData.shortLive.length;
+      const parts = [`전략 ${SCALP_STRATEGY_META[scalpData.strategy].num}.${SCALP_STRATEGY_META[scalpData.strategy].name}`, tf];
+      if (scalpUseHtf) parts.push(`${htf} 추세 필터`);
+      if (scalpUseAtr) parts.push(`ATR≥${getScalpMinAtrPct()}%`);
+      if (scalpUseVol) parts.push(`거래량≥${getScalpVolMult()}x`);
+      return `완료 (${formatTime(Date.now())} 기준 · 상위 ${scalpPairs.length}개 · 포착 ${total} · ${parts.join(" · ")})`;
+    }
+
+    function makeScalpCard(it, tagText) {
+      const isLong = it.dir === "long";
+      const sigCls = isLong ? "is-signal-buy" : "is-signal-sell";
+      const badge = isLong ? `<span class="pill pill-buy">🟢 LONG</span>` : `<span class="pill pill-sell">🔴 SHORT</span>`;
+      const meta = SCALP_STRATEGY_META[it.strategy];
+      const chgColor = it.changePct >= 0 ? "c-green" : "c-red";
+      const chgSign = it.changePct >= 0 ? "+" : "";
+      const tvUrl = `https://www.binance.com/ko/futures/${it.symbol}`;
+      const reasons = it.reasons.map(r => `<span class="dual-leg-pill">${r}</span>`).join("");
+      const tagPill = tagText === "확정" ? "pill-new" : "pill-vol";
+      return `
+          <div class="scalp-card ${sigCls}">
+            <div class="scalp-top">
+              <div class="coin-name">
+                ${it.name}
+                ${badge}
+                <span class="pill ${meta.pill}">${meta.name}</span>
+                <span class="pill ${tagPill}">${tagText}</span>
+              </div>
+              <div class="scalp-top-right">
+                <div class="coin-price">$${formatPrice(it.entry)}</div>
+                <div class="coin-links">
+                  <button class="mini-link" onclick="copyTicker('${it.symbol}')">복사</button>
+                  <a class="mini-link" href="${tvUrl}" target="_blank" rel="noopener">차트 ↗</a>
+                </div>
+              </div>
+            </div>
+            <div class="dual-why">${reasons}</div>
+            <div class="scalp-levels">
+              <div class="scalp-lv entry"><div class="lv-k">진입가 (현재가)</div><div class="lv-v">$${formatPrice(it.entry)}</div><div class="lv-p">1배 기준</div></div>
+              <div class="scalp-lv sl"><div class="lv-k">손절 SL</div><div class="lv-v">$${formatPrice(it.sl)}</div><div class="lv-p">-${it.slPct.toFixed(2)}%</div></div>
+              <div class="scalp-lv tp"><div class="lv-k">1차 목표 TP1 (${it.tp1R}R)</div><div class="lv-v">$${formatPrice(it.tp1)}</div><div class="lv-p">+${it.tp1Pct.toFixed(2)}%</div></div>
+              <div class="scalp-lv tp"><div class="lv-k">2차 목표 TP2 (${it.tp2R}R)</div><div class="lv-v">$${formatPrice(it.tp2)}</div><div class="lv-p">+${it.tp2Pct.toFixed(2)}%</div></div>
+              <div class="scalp-lv liq"><div class="lv-k">예상 강제청산 (${it.leverage}x)</div><div class="lv-v">$${formatPrice(it.liq)}</div><div class="lv-p">-${it.liqPct.toFixed(1)}%</div></div>
+            </div>
+            <div class="coin-meta">
+              ${it.barTime} ${tagText === "확정" ? "확정봉 마감" : "진행봉"} 종가 $${formatPrice(it.barClose)} · 직전 확정봉 종가 $${formatPrice(it.closedClose)} · ATR14 ${it.atrPct.toFixed(2)}% · 거래량 ${it.volMult.toFixed(1)}배<br>
+              24h <span class="${chgColor}">${chgSign}${it.changePct.toFixed(2)}%</span> · 거래대금 $${formatVol(it.quoteVol)}
+            </div>
+          </div>`;
+    }
+
+    function makeScalpCards(list, tagText) {
+      const sorted = [...list].sort((a, b) => (b.quoteVol || 0) - (a.quoteVol || 0));
+      return `<div class="coin-list">` + sorted.map(it => makeScalpCard(it, tagText)).join("") + `</div>`;
+    }
+
+    function renderScalpResults() {
+      const area = document.getElementById("scalpResultsArea");
+      if (!scalpHasScanned) {
+        area.innerHTML = `<div class="empty-box">전략과 필터를 설정하고 <b>⚡ 스캘핑 스캔</b>을 누르면 진입가·손절가·1차/2차 목표가·예상 강제청산가가 여기에 표시됩니다.</div>`;
+        return;
+      }
+      const isLong = scalpFilter === "long";
+      const closedList = isLong ? scalpData.longClosed : scalpData.shortClosed;
+      const liveList = isLong ? scalpData.longLive : scalpData.shortLive;
+      const tf = scalpData.tf;
+      const t = scalpData.times[tf] || {};
+      const sm = SCALP_STRATEGY_META[scalpData.strategy];
+      const dirLabel = `${isLong ? "🟢 LONG" : "🔴 SHORT"} · ${sm.num}. ${sm.name}`;
+      let html = "";
+      if (scalpCandleTab === "both" || scalpCandleTab === "closed") {
+        html += `<div class="section-label"><span>✅ 확정봉 (${tf} ${t.closed || ""} 마감) · ${dirLabel}</span><span>${closedList.length}종목</span></div>`;
+        html += closedList.length
+          ? makeScalpCards(closedList, "확정")
+          : `<div class="empty-box">${tf} ${t.closed || ""} 확정봉 기준 ${isLong ? "LONG" : "SHORT"} 포착 종목이 없습니다.</div>`;
+      }
+      if (scalpCandleTab === "both" || scalpCandleTab === "live") {
+        html += `<div class="section-label"><span>⏳ 진행봉 (${tf} ${t.live || ""} 진행) · 마감 전 변동 가능</span><span>${liveList.length}종목</span></div>`;
+        html += liveList.length
+          ? makeScalpCards(liveList, "진행중")
+          : `<div class="empty-box">${tf} ${t.live || ""} 진행봉 기준 ${isLong ? "LONG" : "SHORT"} 포착 종목이 없습니다.</div>`;
+      }
+      area.innerHTML = html;
+    }
+
+    function setScalpStrategy(s) {
+      if (!SCALP_STRATEGY_META[s]) return;
+      scalpStrategy = s;
+      saveScalpSettings();
+      syncScalpUI();
+      if (scalpHasScanned && scalpKlinesCache.size > 0) {
+        computeScalpSignals(false);
+        document.getElementById("scalpStatusText").textContent = scalpStatusLabel();
+      }
+    }
+
+    function setScalpFilter(f) {
+      scalpFilter = f === "short" ? "short" : "long";
+      syncScalpUI();
+      renderScalpResults();
+    }
+
+    function setScalpCandleTab(t) {
+      scalpCandleTab = t === "closed" ? "closed" : t === "live" ? "live" : "both";
+      syncScalpUI();
+      renderScalpResults();
+    }
+
+    function toggleScalpFilter(kind) {
+      if (kind === "htf") scalpUseHtf = !scalpUseHtf;
+      else if (kind === "atr") scalpUseAtr = !scalpUseAtr;
+      else if (kind === "vol") scalpUseVol = !scalpUseVol;
+      recomputeScalpFromCache();
+    }
+
+    function recomputeScalpFromCache() {
+      saveScalpSettings();
+      syncScalpUI();
+      if (!scalpHasScanned || scalpKlinesCache.size === 0) {
+        scheduleScalpAutoScan();
+        return;
+      }
+      computeScalpSignals(false);
+      document.getElementById("scalpStatusText").textContent = scalpStatusLabel();
+      scheduleScalpAutoScan();
+    }
+
+    function playScalpBeep() {
+      if (!scalpSound) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.setValueAtTime(1320, ctx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.16, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.4);
+      } catch (e) {}
+    }
+
+    async function toggleScalpBrowserAlert() {
+      if (!scalpBrowserAlert) {
+        if (!("Notification" in window)) {
+          showToast("이 브라우저는 알림을 지원하지 않습니다");
+          return;
+        }
+        const perm = await Notification.requestPermission();
+        if (perm !== "granted") {
+          showToast("브라우저 알림 권한을 허용해 주세요");
+          return;
+        }
+        scalpBrowserAlert = true;
+        showToast("브라우저 알림을 켰어요");
+      } else {
+        scalpBrowserAlert = false;
+      }
+      saveScalpSettings();
+      syncScalpUI();
+    }
+
+    function toggleScalpSound() {
+      scalpSound = !scalpSound;
+      if (scalpSound) playScalpBeep();
+      saveScalpSettings();
+      syncScalpUI();
+    }
+
+    function toggleScalpPush() {
+      if (!scalpPushOn) {
+        let tp = (document.getElementById("scalpNtfyTopic").value || "").trim();
+        if (!tp) tp = generateScalpNtfyTopic();
+        scalpPushOn = true;
+        showToast(`스마트폰 푸시 켜짐 · ntfy 앱에서 토픽 ${tp} 구독`);
+      } else {
+        scalpPushOn = false;
+      }
+      saveScalpSettings();
+      syncScalpUI();
+    }
+
+    async function sendScalpNtfy(title, message, topic) {
+      const tp = (topic !== undefined ? topic : (document.getElementById("scalpNtfyTopic").value || "")).trim();
+      if (!tp) throw new Error("토픽 없음");
+      const res = await fetch("https://ntfy.sh", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ topic: tp, title, message })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.status;
+    }
+
+    async function sendScalpNtfyTest() {
+      const btn = document.getElementById("scalpNtfyTestBtn");
+      const resultEl = document.getElementById("scalpNtfyResult");
+      const tp = (document.getElementById("scalpNtfyTopic").value || "").trim();
+      if (!tp) {
+        showToast("토픽을 먼저 입력하거나 [🎲 랜덤]을 눌러 주세요");
+        resultEl.style.color = "var(--red)";
+        resultEl.textContent = "토픽이 비어 있습니다. [🎲 랜덤]으로 토픽을 만들어 주세요.";
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = "발송 중...";
+      try {
+        const status = await sendScalpNtfy(
+          "⚡ 스캘핑 스캐너 테스트 알림",
+          `스마트폰 푸시 연결이 정상입니다.\n토픽: ${tp}\n보낸 시각: ${formatTime(Date.now())}`,
+          tp
+        );
+        resultEl.style.color = "var(--green)";
+        resultEl.textContent = `테스트 발송 성공 · HTTP ${status} · 토픽 ${tp} · ${formatTime(Date.now())}`;
+        showToast(`푸시 테스트 성공 (HTTP ${status})`);
+      } catch (e) {
+        resultEl.style.color = "var(--red)";
+        resultEl.textContent = `테스트 발송 실패: ${e.message}`;
+        showToast(`푸시 테스트 실패: ${e.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "테스트 알림 보내기";
+      }
+    }
+
+    function generateScalpNtfyTopic() {
+      const chars = "abcdefghijkmnpqrstuvwxyz23456789";
+      const arr = new Uint32Array(10);
+      try { (window.crypto || window.msCrypto).getRandomValues(arr); }
+      catch (e) { for (let i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 1e9); }
+      const topic = "scalp-" + Array.from(arr, n => chars[n % chars.length]).join("");
+      document.getElementById("scalpNtfyTopic").value = topic;
+      saveScalpSettings();
+      showToast(`토픽 생성: ${topic}`);
+      return topic;
+    }
+
+    function fallbackCopyScalpTopic(el) {
+      try {
+        el.focus();
+        el.select();
+        document.execCommand("copy");
+        showToast("토픽을 복사했어요");
+      } catch (e) {
+        showToast("복사 실패 — 길게 눌러 복사하세요");
+      }
+    }
+
+    function copyScalpNtfyTopic() {
+      const el = document.getElementById("scalpNtfyTopic");
+      const tp = (el.value || "").trim();
+      if (!tp) { showToast("토픽이 비어 있습니다"); return; }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(tp).then(() => showToast("토픽을 복사했어요")).catch(() => fallbackCopyScalpTopic(el));
+          return;
+        }
+      } catch (e) {}
+      fallbackCopyScalpTopic(el);
+    }
+
+    function scalpPushMessage(it) {
+      return `진입 $${formatPrice(it.entry)}\n손절 $${formatPrice(it.sl)} (-${it.slPct.toFixed(2)}%)\n1차 목표 $${formatPrice(it.tp1)} (+${it.tp1Pct.toFixed(2)}%)\n2차 목표 $${formatPrice(it.tp2)} (+${it.tp2Pct.toFixed(2)}%)\n예상 청산(${it.leverage}x) $${formatPrice(it.liq)}\n근거: ${it.reasons.join(" · ")}`;
+    }
+
+    function handleScalpAlerts(list) {
+      if (scalpSound) playScalpBeep();
+      if (scalpBrowserAlert && "Notification" in window && Notification.permission === "granted") {
+        try {
+          const lines = list.slice(0, 5).map(it => `${it.name} ${it.dir === "long" ? "LONG" : "SHORT"} · 진입 $${formatPrice(it.entry)} · 손절 $${formatPrice(it.sl)} · 1차 $${formatPrice(it.tp1)}`);
+          const body = lines.join("\n") + (list.length > 5 ? `\n외 ${list.length - 5}개` : "");
+          new Notification("⚡ 스캘핑 신호 포착", { body });
+        } catch (e) {}
+      }
+      if (scalpPushOn) {
+        const tp = (document.getElementById("scalpNtfyTopic").value || "").trim();
+        if (!tp) return;
+        list.slice(0, 5).forEach(it => {
+          const title = `⚡ ${it.name} ${it.dir === "long" ? "🟢 LONG" : "🔴 SHORT"} · ${SCALP_STRATEGY_META[it.strategy].name}`;
+          sendScalpNtfy(title, scalpPushMessage(it), tp).catch(() => {});
+        });
+      }
+    }
+
+    function stopScalpAuto() {
+      clearTimeout(scalpAutoTimer);
+      clearInterval(scalpCountdownTimer);
+      const el = document.getElementById("scalpNextScanText");
+      if (el) el.textContent = "";
+    }
+
+    function scheduleScalpAutoScan() {
+      clearTimeout(scalpAutoTimer);
+      clearInterval(scalpCountdownTimer);
+      const nextEl = document.getElementById("scalpNextScanText");
+      if (!nextEl) return;
+      const sec = getScalpAutoInterval();
+      if (!sec || activeView !== "scalp") {
+        nextEl.textContent = "";
+        return;
+      }
+      scalpNextScanAt = Date.now() + sec * 1000;
+      scalpAutoTimer = setTimeout(() => runScalpScan(true), sec * 1000);
+      scalpCountdownTimer = setInterval(() => {
+        const rem = Math.max(0, Math.ceil((scalpNextScanAt - Date.now()) / 1000));
+        const m = Math.floor(rem / 60), s = String(rem % 60).padStart(2, "0");
+        nextEl.textContent = `다음 스캔 ${m}:${s}`;
+      }, 1000);
+    }
+
+    async function runScalpScan(isAuto) {
+      if (scalpScanning) return;
+      if (isAuto && activeView !== "scalp") return;
+      scalpScanning = true;
+      const btn = document.getElementById("scalpScanBtn");
+      const statusText = document.getElementById("scalpStatusText");
+      const progressWrap = document.getElementById("scalpProgressWrap");
+      const progressBar = document.getElementById("scalpProgressBar");
+      btn.disabled = true;
+      btn.textContent = "스캔 중...";
+      progressWrap.style.display = "block";
+      progressBar.style.width = "5%";
+      statusText.textContent = "바이낸스 선물 종목 목록 불러오는 중...";
+
+      const tf = getScalpInterval();
+      const htf = getScalpHtfInterval();
+      const topN = getScalpTopN();
+      const useHtf = scalpUseHtf;
+      saveScalpSettings();
+
+      try {
+        const [exInfo, tickers] = await Promise.all([
+          fetchJson("/exchangeInfo"),
+          fetchJson("/ticker/24hr")
+        ]);
+        const validSyms = new Set(
+          exInfo.symbols
+            .filter(s => s.status === "TRADING" && s.contractType === "PERPETUAL" && s.quoteAsset === "USDT")
+            .map(s => s.symbol)
+        );
+        const tickerMap = new Map();
+        const pairs = tickers
+          .filter(t => validSyms.has(t.symbol) && parseFloat(t.quoteVolume) > 0)
+          .sort((a, b) => parseFloat(b.quoteVolume) - parseFloat(a.quoteVolume))
+          .slice(0, topN);
+        pairs.forEach(t => tickerMap.set(t.symbol, t));
+        scalpPairs = pairs;
+        scalpTickerMap = tickerMap;
+        scalpKlinesCache = new Map();
+        scalpHtfKlinesCache = new Map();
+
+        const batchSize = 10;
+        for (let i = 0; i < pairs.length; i += batchSize) {
+          const batch = pairs.slice(i, i + batchSize);
+          await Promise.all(batch.map(async (pair) => {
+            const sym = pair.symbol;
+            const jobs = [
+              fetchJson(`/klines?symbol=${sym}&interval=${tf}&limit=150`)
+                .then(kl => { if (kl && kl.length >= 60) scalpKlinesCache.set(`${sym}|${tf}`, kl); })
+                .catch(() => {})
+            ];
+            if (useHtf) {
+              jobs.push(
+                fetchJson(`/klines?symbol=${sym}&interval=${htf}&limit=100`)
+                  .then(hk => { if (hk && hk.length >= 30) scalpHtfKlinesCache.set(`${sym}|${htf}`, hk); })
+                  .catch(() => {})
+              );
+            }
+            await Promise.all(jobs);
+          }));
+          const pct = Math.min(100, Math.round(((i + batch.length) / pairs.length) * 100));
+          progressBar.style.width = `${pct}%`;
+          statusText.textContent = `스캔 중... ${Math.min(i + batch.length, pairs.length)}/${pairs.length}`;
+        }
+
+        scalpHasScanned = true;
+        computeScalpSignals(true);
+        statusText.textContent = scalpStatusLabel();
+      } catch (err) {
+        statusText.textContent = `오류 발생: ${err.message} (네트워크/지역 제한 확인)`;
+      } finally {
+        scalpScanning = false;
+        btn.disabled = false;
+        btn.textContent = "⚡ 스캘핑 스캔";
+        setTimeout(() => { progressWrap.style.display = "none"; }, 400);
+        scheduleScalpAutoScan();
+      }
+    }
+
+    document.getElementById("scalpInterval").addEventListener("change", () => {
+      saveScalpSettings();
+      if (scalpHasScanned && !scalpScanning) runScalpScan(false);
+    });
+    document.getElementById("scalpTopN").addEventListener("change", () => {
+      saveScalpSettings();
+      if (scalpHasScanned && !scalpScanning) runScalpScan(false);
+    });
+    document.getElementById("scalpAutoInterval").addEventListener("change", () => {
+      saveScalpSettings();
+      scheduleScalpAutoScan();
+    });
+    document.getElementById("scalpHtfInterval").addEventListener("change", () => {
+      saveScalpSettings();
+      if (scalpUseHtf && scalpHasScanned && !scalpScanning) runScalpScan(false);
+      else recomputeScalpFromCache();
+    });
+    ["scalpStParams", "scalpEmaParams", "scalpBbParams", "scalpRsiParams", "scalpMinAtrPct", "scalpVolMult",
+      "scalpSlAtr", "scalpTp1R", "scalpTp2R", "scalpLeverage"].forEach(id => {
+      document.getElementById(id).addEventListener("change", () => {
+        normalizeScalpInputs();
+        recomputeScalpFromCache();
+      });
+    });
+    document.getElementById("scalpNtfyTopic").addEventListener("change", saveScalpSettings);
+
+    window.addEventListener("load", () => { loadSettings(); loadRecSettings(); loadHiddenSettings(); loadBandSettings(); loadDualSettings(); loadLeg2Settings(); loadScalpSettings(); runScan(false); });
   </script>
 </body>
 </html>
