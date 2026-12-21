@@ -547,7 +547,8 @@
     }
     .scalp-ntfy-head { font-size: 12.5px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
     .scalp-ntfy .field label { font-size: 10.5px; }
-    .scalp-ntfy .field input { padding: 7px 8px; font-size: 12.5px; }
+    .scalp-ntfy .field input, .scalp-ntfy .field select { padding: 7px 8px; font-size: 12.5px; }
+    .control-row.scalp-ntfy-server-row { grid-template-columns: 1fr; gap: 6px; margin-bottom: 8px; }
     .control-row.scalp-ntfy-topic-row { grid-template-columns: 1fr auto auto; gap: 6px; align-items: end; margin-bottom: 8px; }
     .scalp-ntfy-topic-row .btn { padding: 8px 10px; font-size: 12px; white-space: nowrap; }
     .control-row.scalp-ntfy-btn-row { grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
@@ -1319,6 +1320,16 @@
 
         <div class="scalp-ntfy">
           <div class="scalp-ntfy-head">📱 스마트폰 푸시 알림 (ntfy)</div>
+          <div class="control-row scalp-ntfy-server-row">
+            <div class="field">
+              <label>ntfy 서버 — 폰 ntfy 앱도 같은 서버로 구독해야 합니다</label>
+              <select id="scalpNtfyServer">
+                <option value="https://ntfy.adminforge.de" selected>ntfy.adminforge.de (웹 발송 가능)</option>
+                <option value="https://ntfy.envs.net">ntfy.envs.net (웹 발송 가능)</option>
+                <option value="https://ntfy.sh">ntfy.sh (2026-12-17부터 웹 발송 차단)</option>
+              </select>
+            </div>
+          </div>
           <div class="control-row scalp-ntfy-topic-row">
             <div class="field">
               <label>ntfy 토픽 (앱에서 구독할 이름)</label>
@@ -1333,8 +1344,9 @@
           </div>
           <div class="rec-note">
             1. 안드로이드 폰에 <b>ntfy</b> 앱을 설치합니다 (Play 스토어에서 "ntfy").<br>
-            2. 앱에서 <b>+ (구독)</b>을 누르고 위 <b>토픽</b> 이름을 그대로 입력해 구독합니다.<br>
-            3. <b>스마트폰 푸시</b>를 켜고 [테스트 알림 보내기]로 도착을 확인하세요. 토픽을 아는 사람은 누구나 구독할 수 있으니 공유하지 마세요.
+            2. 앱에서 구독을 추가할 때 <b>서버</b>를 <b id="scalpNtfyServerLabel">ntfy.adminforge.de</b>(으)로 바꾸고, 위 <b>토픽</b> 이름을 그대로 입력해 구독합니다.<br>
+            3. <b>스마트폰 푸시</b>를 켜고 [테스트 알림 보내기]로 도착을 확인하세요. 토픽을 아는 사람은 누구나 구독할 수 있으니 공유하지 마세요.<br>
+            <span style="opacity: 0.8;">※ ntfy.sh는 2026-12-17부터 다른 웹사이트에서의 발싱을 차단(HTTP 403)해서, 웹에서 바로 보낼 수 있는 공개 ntfy 서버를 기본으로 씁니다.</span>
           </div>
           <div class="scalp-ntfy-result" id="scalpNtfyResult"></div>
         </div>
@@ -5453,6 +5465,11 @@
     function getScalpTp1R() { return scalpNum("scalpTp1R", 1.5, 0.1, 10); }
     function getScalpTp2R() { return scalpNum("scalpTp2R", 2.5, 0.1, 20); }
     function getScalpLeverage() { return Math.round(scalpNum("scalpLeverage", 5, 1, 125)); }
+    function getScalpNtfyServer() {
+      const el = document.getElementById("scalpNtfyServer");
+      const v = el ? el.value : "";
+      return v && /^https:\/\//.test(v) ? v.replace(/\/+$/, "") : "https://ntfy.adminforge.de";
+    }
 
     function normalizeScalpInputs() {
       document.getElementById("scalpStParams").value = getScalpStParams().join(",");
@@ -5492,6 +5509,7 @@
           browserAlert: scalpBrowserAlert,
           sound: scalpSound,
           pushOn: scalpPushOn,
+          ntfyServer: getScalpNtfyServer(),
           ntfyTopic: document.getElementById("scalpNtfyTopic").value.trim()
         }));
       } catch (e) {}
@@ -5524,6 +5542,7 @@
           setSel("scalpTopN", s.topN);
           setSel("scalpAutoInterval", s.autoInterval);
           setSel("scalpHtfInterval", s.htfInterval);
+          setSel("scalpNtfyServer", s.ntfyServer);
           setTxt("scalpStParams", s.stParams);
           setTxt("scalpEmaParams", s.emaParams);
           setTxt("scalpBbParams", s.bbParams);
@@ -5574,6 +5593,8 @@
       document.getElementById("scalpTabBoth").classList.toggle("active", scalpCandleTab === "both");
       document.getElementById("scalpTabClosed").classList.toggle("active", scalpCandleTab === "closed");
       document.getElementById("scalpTabLive").classList.toggle("active", scalpCandleTab === "live");
+      const srvLabel = document.getElementById("scalpNtfyServerLabel");
+      if (srvLabel) srvLabel.textContent = getScalpNtfyServer().replace(/^https:\/\//, "");
     }
 
     // Wilder ATR 시리즈 (단순 평균 시드 후 Wilder 평활)
@@ -6059,12 +6080,16 @@
     async function sendScalpNtfy(title, message, topic) {
       const tp = (topic !== undefined ? topic : (document.getElementById("scalpNtfyTopic").value || "")).trim();
       if (!tp) throw new Error("토픽 없음");
-      const res = await fetch("https://ntfy.sh", {
+      const server = getScalpNtfyServer();
+      const res = await fetch(server + "/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ topic: tp, title, message })
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) {
+        if (res.status === 403) throw new Error("HTTP 403 (이 서버는 웹 발송을 차단합니다 — 다른 ntfy 서버를 고르세요)");
+        throw new Error(`HTTP ${res.status}`);
+      }
       return res.status;
     }
 
@@ -6087,7 +6112,7 @@
           tp
         );
         resultEl.style.color = "var(--green)";
-        resultEl.textContent = `테스트 발송 성공 · HTTP ${status} · 토픽 ${tp} · ${formatTime(Date.now())}`;
+        resultEl.textContent = `테스트 발송 성공 · HTTP ${status} · ${getScalpNtfyServer().replace(/^https:\/\//, "")} · 토픽 ${tp} · ${formatTime(Date.now())}`;
         showToast(`푸시 테스트 성공 (HTTP ${status})`);
       } catch (e) {
         resultEl.style.color = "var(--red)";
@@ -6288,6 +6313,12 @@
       });
     });
     document.getElementById("scalpNtfyTopic").addEventListener("change", saveScalpSettings);
+    document.getElementById("scalpNtfyServer").addEventListener("change", () => {
+      saveScalpSettings();
+      syncScalpUI();
+      const resultEl = document.getElementById("scalpNtfyResult");
+      if (resultEl) resultEl.textContent = "";
+    });
 
     window.addEventListener("load", () => { loadSettings(); loadRecSettings(); loadHiddenSettings(); loadBandSettings(); loadDualSettings(); loadLeg2Settings(); loadScalpSettings(); runScan(false); });
   </script>
