@@ -648,6 +648,81 @@
     .dcbb-open summary::-webkit-details-marker { display: none; }
     .dcbb-open[open] summary { margin-bottom: 8px; }
 
+    /* MA·BB 크로스 탭 (8번째) */
+    #viewTabMabb { flex: 1 0 100%; }
+    .mabb-banner {
+      background: rgba(240, 185, 11, 0.08);
+      border: 1px solid rgba(240, 185, 11, 0.35);
+      color: #f0d98a;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+    .mabb-section-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 6px 2px 6px;
+      letter-spacing: 0.02em;
+    }
+    .mabb-tf-row {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+    .mabb-tf-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 8px 2px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .mabb-tf-btn.active {
+      background: var(--yellow-bg);
+      border-color: var(--yellow);
+      color: var(--yellow);
+    }
+    .mabb-vars { grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .mabb-vars .field label { font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mabb-vars .field input, .mabb-vars .field select { padding: 6px 7px; font-size: 12.5px; }
+    .mabb-action-row { grid-template-columns: 1fr; gap: 7px; margin-bottom: 10px; }
+    .mabb-action-row .btn { padding: 9px 6px; font-size: 12.5px; }
+    .mabb-levels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0 6px; }
+    .mabb-lv { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 6px 7px; min-width: 0; }
+    .mabb-lv .lv-k { font-size: 10px; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mabb-lv .lv-v { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .mabb-lv .lv-p { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+    .mabb-lv.up { border-color: rgba(14, 203, 129, 0.45); }
+    .mabb-lv.up .lv-v, .mabb-lv.up .lv-p { color: var(--green); }
+    .mabb-lv.dn { border-color: rgba(246, 70, 93, 0.45); }
+    .mabb-lv.dn .lv-v, .mabb-lv.dn .lv-p { color: var(--red); }
+    .mabb-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+    }
+    .mabb-card.is-buy { border-color: var(--green); background: linear-gradient(120deg, rgba(14, 203, 129, 0.09), var(--card) 60%); }
+    .mabb-card.is-sell { border-color: var(--red); background: linear-gradient(120deg, rgba(246, 70, 93, 0.09), var(--card) 60%); }
+    .mabb-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .mabb-top-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+
+    @media (max-width: 480px) {
+      #viewTabMabb { grid-column: 1 / -1; }
+      .mabb-tf-row { grid-template-columns: repeat(3, 1fr); gap: 5px; }
+      .mabb-vars { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+      .mabb-vars .field:nth-child(3) { grid-column: span 2; }
+      .mabb-levels { grid-template-columns: repeat(2, 1fr); gap: 5px; }
+    }
+
     @media (max-width: 480px) {
       .view-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
       #viewTabDual { grid-column: auto; }
@@ -699,6 +774,7 @@
       <button class="view-tab" id="viewTabDual" onclick="switchView('dual')">⏱️ 듀얼분봉</button>
       <button class="view-tab" id="viewTabScalp" onclick="switchView('scalp')">⚡ 스캘핑</button>
       <button class="view-tab" id="viewTabDcbb" onclick="switchView('dcbb')">📉 DC·BB숏</button>
+      <button class="view-tab" id="viewTabMabb" onclick="switchView('mabb')">🔀 MA·BB크로스</button>
     </div>
 
     <div id="viewMine">
@@ -1564,6 +1640,74 @@
 
       <div id="dcbbResultsArea">
         <div class="empty-box">타임프레임·전략을 설정하고 <b>🔍 스캔</b>을 누르면 DC·BB 숏 신호(기준 진입가·손절가·1차 반익절가·60선 청산 기준·예상 강제청산가)가 여기에 표시됩니다.</div>
+      </div>
+    </div>
+
+    <div id="viewMabb" style="display: none;">
+      <section class="controls">
+        <div class="mabb-banner">
+          <b>MA(5)</b>가 볼린저밴드 <b>BB(60, 1)</b> 상한선을 골든크로스하면 <b>매수(롱)</b>, 하한선을 데드크로스하면 <b>매도(숏)</b> · 직전 봉 MA가 밴드 안쪽(≤ 상한 / ≥ 하한) → 현재 봉 MA가 상한선 위(&gt;) / 하한선 아래(&lt;)로 교차하는 순간을 포착합니다. 변수는 기본값이고 직접 바꿀 수 있습니다.
+        </div>
+
+        <div class="mabb-section-title">타임프레임 9종 (기본 15m)</div>
+        <div class="mabb-tf-row" id="mabbTfRow">
+          <button class="mabb-tf-btn" id="mabbTf1m" onclick="setMabbInterval('1m')">1m</button>
+          <button class="mabb-tf-btn" id="mabbTf3m" onclick="setMabbInterval('3m')">3m</button>
+          <button class="mabb-tf-btn" id="mabbTf5m" onclick="setMabbInterval('5m')">5m</button>
+          <button class="mabb-tf-btn" id="mabbTf10m" onclick="setMabbInterval('10m')">10m</button>
+          <button class="mabb-tf-btn active" id="mabbTf15m" onclick="setMabbInterval('15m')">15m</button>
+          <button class="mabb-tf-btn" id="mabbTf30m" onclick="setMabbInterval('30m')">30m</button>
+          <button class="mabb-tf-btn" id="mabbTf1h" onclick="setMabbInterval('1h')">1h</button>
+          <button class="mabb-tf-btn" id="mabbTf2h" onclick="setMabbInterval('2h')">2h</button>
+          <button class="mabb-tf-btn" id="mabbTf4h" onclick="setMabbInterval('4h')">4h</button>
+        </div>
+
+        <div class="mabb-section-title">변수 (기본값 · 변경 가능)</div>
+        <div class="control-row mabb-vars">
+          <div class="field"><label>MA 기간 (SMA)</label><input id="mabbMaPeriod" type="number" min="1" max="500" step="1" value="5" inputmode="numeric" /></div>
+          <div class="field"><label>BB 기간 (SMA)</label><input id="mabbBbPeriod" type="number" min="2" max="500" step="1" value="60" inputmode="numeric" /></div>
+          <div class="field"><label>BB 승수 (표준편차)</label><input id="mabbBbMult" type="number" min="0.1" max="10" step="0.1" value="1" inputmode="decimal" /></div>
+          <div class="field">
+            <label>거래대금 상위</label>
+            <select id="mabbTopN">
+              <option value="50">상위 50</option>
+              <option value="100" selected>상위 100</option>
+              <option value="150">상위 150</option>
+            </select>
+          </div>
+        </div>
+        <div class="rec-note" style="margin-bottom: 8px;">
+          BB 표준편차는 앱의 기존 볼린저밴드와 같은 모표준편차(ddof=0) · 변수를 바꾸면 자동 저장되고, 받아 둔 캔들로 재스캔 없이 즉시 다시 계산합니다.
+        </div>
+
+        <div class="control-row mabb-action-row">
+          <button id="mabbScanBtn" class="btn btn-primary" onclick="runMabbScan(false)">🔍 스캔</button>
+        </div>
+      </section>
+
+      <div class="status-bar">
+        <span id="mabbStatusText">대기 중 · 타임프레임과 변수를 고르고 스캔을 눌러 주세요</span>
+      </div>
+
+      <div class="progress-wrap" id="mabbProgressWrap">
+        <div class="progress-bar" id="mabbProgressBar"></div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-card active-green">
+          <div class="summary-title">✅ 매수조건충족 (상한선 골든크로스)</div>
+          <div class="summary-count c-green" id="mabbCountBuy">0</div>
+          <div class="sub" id="mabbSubBuy">확정봉 0 · 진행봉 0</div>
+        </div>
+        <div class="summary-card active-red">
+          <div class="summary-title">✅ 매도조건충족 (하한선 데드크로스)</div>
+          <div class="summary-count c-red" id="mabbCountSell">0</div>
+          <div class="sub" id="mabbSubSell">확정봉 0 · 진행봉 0</div>
+        </div>
+      </div>
+
+      <div id="mabbResultsArea">
+        <div class="empty-box">타임프레임·변수를 설정하고 <b>🔍 스캔</b>을 누르면 MA·BB크로스 신호(현재가·MA·BB 상한/하한·교차 시점)가 여기에 표시됩니다.</div>
       </div>
     </div>
   </div>
@@ -3575,7 +3719,7 @@
     }
 
     function switchView(view) {
-      activeView = view === "recommended" ? "recommended" : view === "hidden" ? "hidden" : view === "band" ? "band" : view === "dual" ? "dual" : view === "scalp" ? "scalp" : view === "dcbb" ? "dcbb" : "mine";
+      activeView = view === "recommended" ? "recommended" : view === "hidden" ? "hidden" : view === "band" ? "band" : view === "dual" ? "dual" : view === "scalp" ? "scalp" : view === "dcbb" ? "dcbb" : view === "mabb" ? "mabb" : "mine";
       document.getElementById("viewMine").style.display = activeView === "mine" ? "block" : "none";
       document.getElementById("viewRecommended").style.display = activeView === "recommended" ? "block" : "none";
       document.getElementById("viewHidden").style.display = activeView === "hidden" ? "block" : "none";
@@ -3590,6 +3734,8 @@
       document.getElementById("viewTabScalp").classList.toggle("active", activeView === "scalp");
       document.getElementById("viewDcbb").style.display = activeView === "dcbb" ? "block" : "none";
       document.getElementById("viewTabDcbb").classList.toggle("active", activeView === "dcbb");
+      document.getElementById("viewMabb").style.display = activeView === "mabb" ? "block" : "none";
+      document.getElementById("viewTabMabb").classList.toggle("active", activeView === "mabb");
       if (activeView === "mine") {
         scheduleAutoScan();
       } else {
@@ -7269,6 +7415,384 @@
       document.getElementById(id).addEventListener("change", recomputeDcbbFromCache);
     });
 
+    /* ===== MA·BB 크로스 탭 (8번째) ===== */
+    const MABB_SETTINGS_KEY = "macd_scanner_mabb_cross_settings_v1";
+    const MABB_INTERVALS = ["1m", "3m", "5m", "10m", "15m", "30m", "1h", "2h", "4h"];
+    let mabbInterval = "15m";
+    let mabbScanning = false;
+    let mabbHasScanned = false;
+    let mabbPairs = [];
+    let mabbTickerMap = new Map();
+    let mabbKlinesCache = new Map(); // `${symbol}|${tf}` -> klines
+    let mabbCachedNeed = 0;
+    let mabbData = { tf: "15m", at: "", times: {}, buy: [], sell: [], maPeriod: 5, bbPeriod: 60, bbMult: 1 };
+
+    function getMabbInterval() { return MABB_INTERVALS.includes(mabbInterval) ? mabbInterval : "15m"; }
+    function getMabbTopN() {
+      const v = parseInt(document.getElementById("mabbTopN").value, 10);
+      return [50, 100, 150].includes(v) ? v : 100;
+    }
+    function mabbIntVal(id, fb, min, max) {
+      const raw = document.getElementById(id).value;
+      const v = parseInt(raw, 10);
+      return Number.isFinite(v) && v >= min && v <= max ? v : fb;
+    }
+    function mabbFloatVal(id, fb, min, max) {
+      const raw = document.getElementById(id).value;
+      const v = parseFloat(raw);
+      return Number.isFinite(v) && v >= min && v <= max ? v : fb;
+    }
+    function getMabbMaPeriod() { return mabbIntVal("mabbMaPeriod", 5, 1, 500); }
+    function getMabbBbPeriod() { return mabbIntVal("mabbBbPeriod", 60, 2, 500); }
+    function getMabbBbMult() { return mabbFloatVal("mabbBbMult", 1, 0.1, 10); }
+    // 캔들 limit: max(250, bbPeriod + maPeriod + 30) — 큰 기간을 넣어도 안전하게
+    function getMabbNeedLimit() { return Math.max(250, getMabbBbPeriod() + getMabbMaPeriod() + 30); }
+    function mabbFetchPlan(tf, need) {
+      return tf === "10m"
+        ? { interval: "5m", limit: Math.min(1500, need * 2) } // 5분봉 합성 → 10분봉
+        : { interval: tf, limit: Math.min(1500, need) };
+    }
+
+    function normalizeMabbInputs() {
+      document.getElementById("mabbMaPeriod").value = String(getMabbMaPeriod());
+      document.getElementById("mabbBbPeriod").value = String(getMabbBbPeriod());
+      document.getElementById("mabbBbMult").value = String(getMabbBbMult());
+    }
+
+    function saveMabbSettings() {
+      try {
+        localStorage.setItem(MABB_SETTINGS_KEY, JSON.stringify({
+          v: 1,
+          interval: getMabbInterval(),
+          topN: getMabbTopN(),
+          maPeriod: document.getElementById("mabbMaPeriod").value,
+          bbPeriod: document.getElementById("mabbBbPeriod").value,
+          bbMult: document.getElementById("mabbBbMult").value
+        }));
+      } catch (e) {}
+    }
+
+    function loadMabbSettings() {
+      try {
+        const raw = localStorage.getItem(MABB_SETTINGS_KEY);
+        if (raw) {
+          const s = JSON.parse(raw);
+          if (s && typeof s === "object") {
+            if (MABB_INTERVALS.includes(s.interval)) mabbInterval = s.interval;
+            const topEl = document.getElementById("mabbTopN");
+            if (topEl && s.topN !== undefined && s.topN !== null) {
+              const tv = String(s.topN);
+              if (Array.isArray(topEl.options) && topEl.options.some(o => o.value === tv)) topEl.value = tv;
+            }
+            const setTxt = (id, v) => { if (v !== undefined && v !== null && v !== "") document.getElementById(id).value = String(v); };
+            setTxt("mabbMaPeriod", s.maPeriod);
+            setTxt("mabbBbPeriod", s.bbPeriod);
+            setTxt("mabbBbMult", s.bbMult);
+          }
+        }
+      } catch (e) {}
+      normalizeMabbInputs();
+      syncMabbUI();
+    }
+
+    function syncMabbUI() {
+      const tf = getMabbInterval();
+      MABB_INTERVALS.forEach(t => {
+        const b = document.getElementById("mabbTf" + t);
+        if (b && b.classList) b.classList.toggle("active", t === tf);
+      });
+    }
+
+    function buildMabbContext(kl, nowMs) {
+      const n = kl ? kl.length : 0;
+      if (!n) return null;
+      const close = new Array(n), ct = new Array(n);
+      for (let i = 0; i < n; i++) {
+        close[i] = parseFloat(kl[i][4]);
+        ct[i] = Number(kl[i][6]);
+      }
+      const now = nowMs !== undefined ? nowMs : Date.now();
+      let closedIdx = n - 1;
+      while (closedIdx >= 0 && ct[closedIdx] > now) closedIdx--;
+      const liveIdx = closedIdx < n - 1 ? n - 1 : -1;
+      const maPeriod = getMabbMaPeriod(), bbPeriod = getMabbBbPeriod(), bbMult = getMabbBbMult();
+      return {
+        n, close, ct, closedIdx, liveIdx, maPeriod, bbPeriod, bbMult,
+        ma: calcSmaSeries(close, maPeriod),
+        bb: calcBbPopSeries(close, bbPeriod, bbMult) // 모표준편차(ddof=0) — 앱의 기존 BB 함수와 동일
+      };
+    }
+
+    // 크로스 순간 판정 (i = 판정 봉)
+    //  매수: MA[i-1] <= BB_upper[i-1] 이고 MA[i] > BB_upper[i]
+    //  매도: MA[i-1] >= BB_lower[i-1] 이고 MA[i] < BB_lower[i]
+    function mabbCrossAt(ctx, i) {
+      if (i < 1 || i >= ctx.n) return null;
+      const ma = ctx.ma, bb = ctx.bb;
+      if (ma[i] === null || ma[i - 1] === null || !bb[i] || !bb[i - 1]) return null;
+      const buy = ma[i - 1] <= bb[i - 1].upper && ma[i] > bb[i].upper;
+      const sell = ma[i - 1] >= bb[i - 1].lower && ma[i] < bb[i].lower;
+      if (!buy && !sell) return null;
+      return { buy, sell };
+    }
+
+    function makeMabbItem(sym, ctx, i, barKind, dir, pair) {
+      const tf = getMabbInterval();
+      const t = mabbTickerMap.get(sym) || pair;
+      const tickerPx = t ? parseFloat(t.lastPrice) : NaN;
+      const curPrice = Number.isFinite(tickerPx) && tickerPx > 0 ? tickerPx : ctx.close[ctx.n - 1];
+      return {
+        symbol: sym,
+        name: sym.replace("USDT", ""),
+        tf, dir, barKind, barIdx: i,
+        barTime: formatKst(ctx.ct[i]),
+        price: curPrice,
+        signalClose: ctx.close[i],
+        ma: ctx.ma[i], maPrev: ctx.ma[i - 1],
+        upper: ctx.bb[i].upper, lower: ctx.bb[i].lower, mid: ctx.bb[i].mid,
+        upperPrev: ctx.bb[i - 1].upper, lowerPrev: ctx.bb[i - 1].lower,
+        maPeriod: ctx.maPeriod, bbPeriod: ctx.bbPeriod, bbMult: ctx.bbMult,
+        changePct: t ? parseFloat(t.priceChangePercent) : 0,
+        quoteVol: t ? parseFloat(t.quoteVolume) : 0
+      };
+    }
+
+    function computeMabbSignals() {
+      const tf = getMabbInterval();
+      const maPeriod = getMabbMaPeriod(), bbPeriod = getMabbBbPeriod(), bbMult = getMabbBbMult();
+      const buy = [], sell = [];
+      const times = {};
+      const nowMs = Date.now();
+      const minLen = Math.max(maPeriod + 1, bbPeriod + 1);
+      for (const pair of mabbPairs) {
+        const sym = pair.symbol;
+        const kl = mabbKlinesCache.get(`${sym}|${tf}`);
+        if (!kl || kl.length < minLen) continue;
+        const ctx = buildMabbContext(kl, nowMs);
+        if (!ctx) continue;
+        const ci = ctx.closedIdx, li = ctx.liveIdx;
+        if (!times[tf]) times[tf] = {
+          closed: ci >= 0 ? formatKst(ctx.ct[ci]) : "",
+          live: li >= 0 ? formatKst(ctx.ct[li]) : ""
+        };
+        if (li >= 0 && !times[tf].live) times[tf].live = formatKst(ctx.ct[li]);
+        const checks = [];
+        if (ci >= 1) checks.push({ i: ci, kind: "closed" }); // 직전 확정봉(마감)
+        if (li >= 1) checks.push({ i: li, kind: "live" });   // 진행 중봉
+        for (const c of checks) {
+          const sig = mabbCrossAt(ctx, c.i);
+          if (!sig) continue;
+          if (sig.buy) buy.push(makeMabbItem(sym, ctx, c.i, c.kind, "buy", pair));
+          if (sig.sell) sell.push(makeMabbItem(sym, ctx, c.i, c.kind, "sell", pair));
+        }
+      }
+      buy.sort((a, b) => (b.quoteVol || 0) - (a.quoteVol || 0));
+      sell.sort((a, b) => (b.quoteVol || 0) - (a.quoteVol || 0));
+      mabbData = { tf, at: formatKst(nowMs), times, buy, sell, maPeriod, bbPeriod, bbMult };
+      updateMabbCounts();
+      renderMabbResults();
+    }
+
+    function updateMabbCounts() {
+      const buy = mabbData.buy, sell = mabbData.sell;
+      const cnt = (list, kind) => list.filter(x => x.barKind === kind).length;
+      document.getElementById("mabbCountBuy").textContent = String(buy.length);
+      document.getElementById("mabbCountSell").textContent = String(sell.length);
+      document.getElementById("mabbSubBuy").textContent = `확정봉 ${cnt(buy, "closed")} · 진행봉 ${cnt(buy, "live")}`;
+      document.getElementById("mabbSubSell").textContent = `확정봉 ${cnt(sell, "closed")} · 진행봉 ${cnt(sell, "live")}`;
+    }
+
+    function mabbStatusLabel() {
+      const d = mabbData;
+      const times = d.times[d.tf] || {};
+      const parts = [`상위 ${mabbPairs.length}개`, d.tf, `MA ${d.maPeriod}`, `BB ${d.bbPeriod}×${d.bbMult}`, `매수 ${d.buy.length}`, `매도 ${d.sell.length}`];
+      if (times.closed) parts.push(`확정봉 ${times.closed}`);
+      if (times.live) parts.push(`진행봉 ${times.live}`);
+      return `완료 (${d.at} KST · ${parts.join(" · ")})`;
+    }
+
+    function makeMabbCard(it) {
+      const isBuy = it.dir === "buy";
+      const tvUrl = `https://www.binance.com/ko/futures/${it.symbol}`;
+      const chgColor = it.changePct >= 0 ? "c-green" : "c-red";
+      const chgSign = it.changePct >= 0 ? "+" : "";
+      const kindPill = it.barKind === "closed"
+        ? `<span class="pill pill-new">확정봉</span>`
+        : `<span class="pill pill-vol">진행봉</span>`;
+      const condTxt = isBuy ? "✅ 매수조건충족" : "✅ 매도조건충족";
+      const crossBand = isBuy
+        ? `BB 상한선 ${formatPrice(it.upperPrev)} → ${formatPrice(it.upper)}`
+        : `BB 하한선 ${formatPrice(it.lowerPrev)} → ${formatPrice(it.lower)}`;
+      const maBandPct = isBuy ? (it.ma / it.upper - 1) * 100 : (it.ma / it.lower - 1) * 100;
+      return `
+          <div class="mabb-card ${isBuy ? "is-buy" : "is-sell"}">
+            <div class="mabb-top">
+              <div class="coin-name">
+                ${it.name}
+                <span class="pill ${isBuy ? "pill-buy" : "pill-sell"}">${isBuy ? "🟢 매수(롱)" : "🔴 매도(숏)"}</span>
+                <span class="pill ${isBuy ? "pill-green" : "pill-red"}">${condTxt}</span>
+                <span class="pill pill-vol">${it.tf}</span>
+                ${kindPill}
+              </div>
+              <div class="mabb-top-right">
+                <div class="coin-price">$${formatPrice(it.price)}</div>
+                <div class="coin-links">
+                  <button class="mini-link" onclick="copyTicker('${it.symbol}')">복사</button>
+                  <a class="mini-link" href="${tvUrl}" target="_blank" rel="noopener">차트 ↗</a>
+                </div>
+              </div>
+            </div>
+            <div class="mabb-levels">
+              <div class="mabb-lv ${isBuy ? "up" : "dn"}">
+                <div class="lv-k">MA(${it.maPeriod})</div>
+                <div class="lv-v">$${formatPrice(it.ma)}</div>
+                <div class="lv-p">직전 봉 $${formatPrice(it.maPrev)}</div>
+              </div>
+              <div class="mabb-lv up">
+                <div class="lv-k">BB 상한선 (${it.bbPeriod}×${it.bbMult})</div>
+                <div class="lv-v">$${formatPrice(it.upper)}</div>
+                <div class="lv-p">직전 봉 $${formatPrice(it.upperPrev)}</div>
+              </div>
+              <div class="mabb-lv dn">
+                <div class="lv-k">BB 하한선 (${it.bbPeriod}×${it.bbMult})</div>
+                <div class="lv-v">$${formatPrice(it.lower)}</div>
+                <div class="lv-p">직전 봉 $${formatPrice(it.lowerPrev)}</div>
+              </div>
+              <div class="mabb-lv">
+                <div class="lv-k">교차 시점</div>
+                <div class="lv-v">${it.barTime}</div>
+                <div class="lv-p">${it.barKind === "closed" ? "확정봉 마감" : "진행봉(현재가 기준)"} KST</div>
+              </div>
+            </div>
+            <div class="coin-meta">
+              ${crossBand} · MA${isBuy ? " > " : " < "}BB ${isBuy ? "상한" : "하한"} (${maBandPct >= 0 ? "+" : ""}${maBandPct.toFixed(2)}%)<br>
+              24h <span class="${chgColor}">${chgSign}${it.changePct.toFixed(2)}%</span> · 거래대금 $${formatVol(it.quoteVol)} · 신호봉 종가 $${formatPrice(it.signalClose)}
+            </div>
+          </div>`;
+    }
+
+    function renderMabbResults() {
+      const area = document.getElementById("mabbResultsArea");
+      if (!mabbHasScanned) {
+        area.innerHTML = `<div class="empty-box">타임프레임·변수를 설정하고 <b>🔍 스캔</b>을 누르면 MA·BB크로스 신호가 여기에 표시됩니다.</div>`;
+        return;
+      }
+      const tf = mabbData.tf;
+      const t = mabbData.times[tf] || {};
+      const d = mabbData;
+      const head = `(${tf} 확정봉 ${t.closed || ""}${t.live ? ` · 진행봉 ${t.live}` : ""} KST)`;
+      let html = "";
+      html += `<div class="section-label"><span>🟢 매수조건충족 · BB 상한선 골든크로스 ${head}</span><span>${d.buy.length}종목</span></div>`;
+      html += d.buy.length
+        ? `<div class="coin-list">` + d.buy.map(makeMabbCard).join("") + `</div>`
+        : `<div class="empty-box">${tf} 기준 상한선 골든크로스 조건을 충족한 종목이 없습니다.</div>`;
+      html += `<div class="section-label"><span>🔴 매도조건충족 · BB 하한선 데드크로스 ${head}</span><span>${d.sell.length}종목</span></div>`;
+      html += d.sell.length
+        ? `<div class="coin-list">` + d.sell.map(makeMabbCard).join("") + `</div>`
+        : `<div class="empty-box">${tf} 기준 하한선 데드크로스 조건을 충족한 종목이 없습니다.</div>`;
+      area.innerHTML = html;
+    }
+
+    function setMabbInterval(tf) {
+      if (!MABB_INTERVALS.includes(tf)) return;
+      mabbInterval = tf;
+      normalizeMabbInputs();
+      saveMabbSettings();
+      syncMabbUI();
+      if (mabbHasScanned && !mabbScanning) runMabbScan(false);
+    }
+
+    function recomputeMabbFromCache() {
+      normalizeMabbInputs();
+      saveMabbSettings();
+      syncMabbUI();
+      if (!mabbHasScanned || mabbKlinesCache.size === 0) return;
+      // 받아 둔 캔들보다 긴 기간이 필요해지면 캐시로는 판정 불가 → 자동 재스캔
+      if (getMabbNeedLimit() > mabbCachedNeed && !mabbScanning) {
+        runMabbScan(false);
+        return;
+      }
+      computeMabbSignals();
+      document.getElementById("mabbStatusText").textContent = mabbStatusLabel();
+    }
+
+    async function runMabbScan(isAuto) {
+      if (mabbScanning) return;
+      if (isAuto && activeView !== "mabb") return;
+      mabbScanning = true;
+      const btn = document.getElementById("mabbScanBtn");
+      const statusText = document.getElementById("mabbStatusText");
+      const progressWrap = document.getElementById("mabbProgressWrap");
+      const progressBar = document.getElementById("mabbProgressBar");
+      btn.disabled = true;
+      btn.textContent = "스캔 중...";
+      progressWrap.style.display = "block";
+      progressBar.style.width = "5%";
+      statusText.textContent = "바이낸스 선물 종목 목록 불러오는 중...";
+      normalizeMabbInputs();
+      const tf = getMabbInterval();
+      const topN = getMabbTopN();
+      const need = getMabbNeedLimit();
+      const plan = mabbFetchPlan(tf, need);
+      saveMabbSettings();
+      try {
+        const [exInfo, tickers] = await Promise.all([
+          fetchJson("/exchangeInfo"),
+          fetchJson("/ticker/24hr")
+        ]);
+        const validSyms = new Set(
+          exInfo.symbols
+            .filter(s => s.status === "TRADING" && s.contractType === "PERPETUAL" && s.quoteAsset === "USDT")
+            .map(s => s.symbol)
+        );
+        const pairs = tickers
+          .filter(t => validSyms.has(t.symbol) && parseFloat(t.quoteVolume) > 0)
+          .sort((a, b) => parseFloat(b.quoteVolume) - parseFloat(a.quoteVolume))
+          .slice(0, topN);
+        const tickerMap = new Map();
+        pairs.forEach(t => tickerMap.set(t.symbol, t));
+        mabbPairs = pairs;
+        mabbTickerMap = tickerMap;
+        mabbKlinesCache = new Map();
+        mabbCachedNeed = need;
+        const batchSize = 10;
+        for (let i = 0; i < pairs.length; i += batchSize) {
+          const batch = pairs.slice(i, i + batchSize);
+          await Promise.all(batch.map(pair => {
+            const sym = pair.symbol;
+            return fetchJson(`/klines?symbol=${sym}&interval=${plan.interval}&limit=${plan.limit}`)
+              .then(raw => {
+                const kl = tf === "10m" ? aggregate5mTo10m(raw) : raw;
+                if (kl && kl.length) mabbKlinesCache.set(`${sym}|${tf}`, kl);
+              })
+              .catch(() => {});
+          }));
+          const pct = Math.min(100, Math.round(((i + batch.length) / pairs.length) * 100));
+          progressBar.style.width = `${pct}%`;
+          statusText.textContent = `스캔 중... ${Math.min(i + batch.length, pairs.length)}/${pairs.length} (${tf})`;
+        }
+        mabbHasScanned = true;
+        computeMabbSignals();
+        statusText.textContent = mabbStatusLabel();
+      } catch (err) {
+        statusText.textContent = `오류 발생: ${err.message} (네트워크/지역 제한 확인)`;
+      } finally {
+        mabbScanning = false;
+        btn.disabled = false;
+        btn.textContent = "🔍 스캔";
+        setTimeout(() => { progressWrap.style.display = "none"; }, 400);
+      }
+    }
+
+    document.getElementById("mabbTopN").addEventListener("change", () => {
+      saveMabbSettings();
+      if (mabbHasScanned && !mabbScanning) runMabbScan(false);
+    });
+    ["mabbMaPeriod", "mabbBbPeriod", "mabbBbMult"].forEach(id => {
+      document.getElementById(id).addEventListener("input", saveMabbSettings);
+      document.getElementById(id).addEventListener("change", recomputeMabbFromCache);
+    });
+
     document.getElementById("scalpInterval").addEventListener("change", () => {
       saveScalpSettings();
       if (scalpHasScanned && !scalpScanning) runScalpScan(false);
@@ -7301,7 +7825,7 @@
       if (resultEl) resultEl.textContent = "";
     });
 
-    window.addEventListener("load", () => { loadSettings(); loadRecSettings(); loadHiddenSettings(); loadBandSettings(); loadDualSettings(); loadLeg2Settings(); loadScalpSettings(); loadDcbbSettings(); runScan(false); });
+    window.addEventListener("load", () => { loadSettings(); loadRecSettings(); loadHiddenSettings(); loadBandSettings(); loadDualSettings(); loadLeg2Settings(); loadScalpSettings(); loadDcbbSettings(); loadMabbSettings(); runScan(false); });
   </script>
 </body>
 </html>
