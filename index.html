@@ -7483,7 +7483,7 @@
             const topEl = document.getElementById("mabbTopN");
             if (topEl && s.topN !== undefined && s.topN !== null) {
               const tv = String(s.topN);
-              if (Array.isArray(topEl.options) && topEl.options.some(o => o.value === tv)) topEl.value = tv;
+              if (topEl.options && Array.prototype.some.call(topEl.options, o => o.value === tv)) topEl.value = tv;
             }
             const setTxt = (id, v) => { if (v !== undefined && v !== null && v !== "") document.getElementById(id).value = String(v); };
             setTxt("mabbMaPeriod", s.maPeriod);
