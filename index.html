@@ -650,6 +650,8 @@
     .dcbb-open[open] summary { margin-bottom: 8px; }
 
     /* MA·BB 크로스 탭 (8번째) · 멀티MACD 탭 (9번째) */
+    /* 데스크톱: 첫 줄에 기존 7탭(1/7씩), 다음 줄에 MA·BB크로스 | 멀티MACD (반반) */
+    .view-tabs .view-tab:nth-child(-n+7) { flex: 1 1 calc((100% - 30px) / 7); }
     #viewTabMabb, #viewTabMultiMacd { flex: 1 1 calc(50% - 3px); }
     .mabb-banner {
       background: rgba(240, 185, 11, 0.08);
