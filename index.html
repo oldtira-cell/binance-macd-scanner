@@ -649,8 +649,8 @@
     .dcbb-open summary::-webkit-details-marker { display: none; }
     .dcbb-open[open] summary { margin-bottom: 8px; }
 
-    /* MA·BB 크로스 탭 (8번째) */
-    #viewTabMabb { flex: 1 0 100%; }
+    /* MA·BB 크로스 탭 (8번째) · 멀티MACD 탭 (9번째) */
+    #viewTabMabb, #viewTabMultiMacd { flex: 1 1 calc(50% - 3px); }
     .mabb-banner {
       background: rgba(240, 185, 11, 0.08);
       border: 1px solid rgba(240, 185, 11, 0.35);
@@ -716,12 +716,108 @@
     .mabb-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .mabb-top-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
 
+    /* 멀티MACD 탭 (9번째) */
+    .mmacd-banner {
+      background: rgba(240, 185, 11, 0.08);
+      border: 1px solid rgba(240, 185, 11, 0.35);
+      color: #f0d98a;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+    .mmacd-section-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 6px 2px 6px;
+      letter-spacing: 0.02em;
+    }
+    .mmacd-tf-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+    .mmacd-tf-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 9px 2px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .mmacd-tf-btn.active {
+      background: var(--yellow-bg);
+      border-color: var(--yellow);
+      color: var(--yellow);
+    }
+    .mmacd-basis-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+    .mmacd-basis-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 8px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mmacd-basis-btn.active {
+      background: var(--yellow-bg);
+      border-color: var(--yellow);
+      color: var(--yellow);
+    }
+    .mmacd-vars { grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .mmacd-vars .field label { font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mmacd-vars .field input, .mmacd-vars .field select { padding: 6px 7px; font-size: 12.5px; }
+    .mmacd-action-row { grid-template-columns: 1fr; gap: 7px; margin-bottom: 10px; }
+    .mmacd-action-row .btn { padding: 9px 6px; font-size: 12.5px; }
+    .mmacd-times { font-size: 10.5px; color: var(--muted); margin: -2px 2px 8px; line-height: 1.5; }
+    .mmacd-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+    }
+    .mmacd-card.is-pos { border-color: var(--green); background: linear-gradient(120deg, rgba(14, 203, 129, 0.09), var(--card) 60%); }
+    .mmacd-card.is-neg { border-color: var(--red); background: linear-gradient(120deg, rgba(246, 70, 93, 0.09), var(--card) 60%); }
+    .mmacd-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .mmacd-vals { display: grid; grid-template-columns: repeat(auto-fit, minmax(58px, 1fr)); gap: 5px; margin: 8px 0 6px; }
+    .mmacd-val { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 5px 6px; min-width: 0; }
+    .mmacd-val .lv-k { font-size: 10px; color: var(--muted); font-weight: 600; }
+    .mmacd-val .lv-v { font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .mmacd-val.up { border-color: rgba(14, 203, 129, 0.45); }
+    .mmacd-val.up .lv-v { color: var(--green); }
+    .mmacd-val.dn { border-color: rgba(246, 70, 93, 0.45); }
+    .mmacd-val.dn .lv-v { color: var(--red); }
+
     @media (max-width: 480px) {
-      #viewTabMabb { grid-column: 1 / -1; }
+      #viewTabMabb, #viewTabMultiMacd { grid-column: auto; }
       .mabb-tf-row { grid-template-columns: repeat(3, 1fr); gap: 5px; }
       .mabb-vars { grid-template-columns: repeat(2, 1fr); gap: 6px; }
       .mabb-vars .field:nth-child(3) { grid-column: span 2; }
       .mabb-levels { grid-template-columns: repeat(2, 1fr); gap: 5px; }
+      .mmacd-tf-row { gap: 4px; }
+      .mmacd-tf-btn { padding: 8px 1px; font-size: 12px; }
+      .mmacd-basis-row { gap: 4px; }
+      .mmacd-basis-btn { padding: 7px 2px; font-size: 11px; }
+      .mmacd-vars { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+      .mmacd-vals { grid-template-columns: repeat(auto-fit, minmax(54px, 1fr)); gap: 4px; }
     }
 
     @media (max-width: 480px) {
@@ -747,7 +843,7 @@
       .cond-row { grid-template-columns: repeat(2, 1fr); }
       .action-row { grid-template-columns: 1fr 1fr; }
       .action-row .btn-primary { grid-column: span 2; }
-      #viewTabDcbb { grid-column: 1 / -1; }
+      #viewTabDcbb { grid-column: auto; }
       .dcbb-tf-row { grid-template-columns: repeat(4, 1fr); gap: 5px; }
       .dcbb-tf-btn { padding: 8px 2px; font-size: 12px; }
       .control-row.dcbb-two { grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -776,6 +872,7 @@
       <button class="view-tab" id="viewTabScalp" onclick="switchView('scalp')">⚡ 스캘핑</button>
       <button class="view-tab" id="viewTabDcbb" onclick="switchView('dcbb')">📉 DC·BB숏</button>
       <button class="view-tab" id="viewTabMabb" onclick="switchView('mabb')">🔀 MA·BB크로스</button>
+      <button class="view-tab" id="viewTabMultiMacd" onclick="switchView('multimacd')">🎚️ 멀티MACD</button>
     </div>
 
     <div id="viewMine">
@@ -1709,6 +1806,83 @@
 
       <div id="mabbResultsArea">
         <div class="empty-box">타임프레임·변수를 설정하고 <b>🔍 스캔</b>을 누르면 MA·BB크로스 신호(현재가·MA·BB 상한/하한·교차 시점)가 여기에 표시됩니다.</div>
+      </div>
+    </div>
+
+    <div id="viewMultiMacd" style="display: none;">
+      <section class="controls">
+        <div class="mmacd-banner">
+          체크한 <b>모든 분봉</b>에서 MACD 값이 동시에 <b>양(+)</b>이면 <b>✅ 전체 양(+)</b>, 동시에 <b>음(−)</b>이면 <b>✅ 전체 음(−)</b>인 종목을 찾습니다. 음전·양전 같은 <b>전환</b>이 아니라 지금 <b>부호(±) 상태</b>만 봅니다. (0이면 어느 쪽도 아님 · 하나라도 부호가 다르면 제외)
+        </div>
+
+        <div class="mmacd-section-title">분봉 선택 (여러 개 체크 · 기본 5개 모두)</div>
+        <div class="mmacd-tf-row" id="mmacdTfRow">
+          <button class="mmacd-tf-btn active" id="mmacdTf3m" onclick="toggleMultiMacdTf('3m')">3m</button>
+          <button class="mmacd-tf-btn active" id="mmacdTf5m" onclick="toggleMultiMacdTf('5m')">5m</button>
+          <button class="mmacd-tf-btn active" id="mmacdTf15m" onclick="toggleMultiMacdTf('15m')">15m</button>
+          <button class="mmacd-tf-btn active" id="mmacdTf30m" onclick="toggleMultiMacdTf('30m')">30m</button>
+          <button class="mmacd-tf-btn active" id="mmacdTf1h" onclick="toggleMultiMacdTf('1h')">1h</button>
+        </div>
+
+        <div class="mmacd-section-title">MACD 변수 (기본값 · 변경 가능)</div>
+        <div class="control-row mmacd-vars">
+          <div class="field"><label>Fast (단기)</label><input id="mmacdFast" type="number" min="1" max="500" step="1" value="3" inputmode="numeric" /></div>
+          <div class="field"><label>Slow (장기)</label><input id="mmacdSlow" type="number" min="1" max="500" step="1" value="5" inputmode="numeric" /></div>
+          <div class="field"><label>Signal (시그널)</label><input id="mmacdSignal" type="number" min="1" max="500" step="1" value="45" inputmode="numeric" /></div>
+          <div class="field">
+            <label>거래대금 상위</label>
+            <select id="mmacdTopN">
+              <option value="50">상위 50</option>
+              <option value="100" selected>상위 100</option>
+              <option value="150">상위 150</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mmacd-section-title">부호 기준 (어떤 선의 부호를 볼지 · 기본 히스토그램)</div>
+        <div class="mmacd-basis-row" id="mmacdBasisRow">
+          <button class="mmacd-basis-btn active" id="mmacdBasisHist" onclick="setMultiMacdBasis('hist')">히스토그램(오실)</button>
+          <button class="mmacd-basis-btn" id="mmacdBasisMacd" onclick="setMultiMacdBasis('macd')">MACD선(DIF)</button>
+          <button class="mmacd-basis-btn" id="mmacdBasisSignal" onclick="setMultiMacdBasis('signal')">시그널선(DEA)</button>
+        </div>
+        <div class="rec-note" style="margin-bottom: 8px;">
+          변수를 바꾸면 자동 저장되고, 받아 둔 캔들로 재스캔 없이 즉시 다시 계산합니다. 체크한 분봉 중 아직 받지 않은 분봉이 있으면 그 분봉만 받아옵니다. 확정봉(마감) · 진행봉(마감 전)으로 나눠 판정합니다.
+        </div>
+
+        <div class="control-row mmacd-action-row">
+          <button id="mmacdScanBtn" class="btn btn-primary" onclick="runMultiMacdScan(false)">🔍 스캔</button>
+        </div>
+      </section>
+
+      <div class="status-bar">
+        <span id="mmacdStatusText">대기 중 · 분봉과 MACD 변수를 고르고 스캔을 눌러 주세요</span>
+      </div>
+
+      <div class="progress-wrap" id="mmacdProgressWrap">
+        <div class="progress-bar" id="mmacdProgressBar"></div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-card active-green">
+          <div class="summary-title">✅ 전체 양(+) (모든 분봉 양)</div>
+          <div class="summary-count c-green" id="mmacdCountPos">0</div>
+          <div class="sub" id="mmacdSubPos">확정봉 0 · 진행봉 0</div>
+        </div>
+        <div class="summary-card active-red">
+          <div class="summary-title">✅ 전체 음(−) (모든 분봉 음)</div>
+          <div class="summary-count c-red" id="mmacdCountNeg">0</div>
+          <div class="sub" id="mmacdSubNeg">확정봉 0 · 진행봉 0</div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" id="mmacdTabBoth" onclick="setMultiMacdCandleTab('both')">전체 보기</button>
+        <button class="tab-btn" id="mmacdTabClosed" onclick="setMultiMacdCandleTab('closed')">확정봉만</button>
+        <button class="tab-btn" id="mmacdTabLive" onclick="setMultiMacdCandleTab('live')">진행봉만</button>
+      </div>
+
+      <div id="mmacdResultsArea">
+        <div class="empty-box">분봉·MACD 변수를 설정하고 <b>🔍 스캔</b>을 누르면 체크한 모든 분봉이 양(+) 또는 음(−)인 종목이 여기에 표시됩니다.</div>
       </div>
     </div>
   </div>
@@ -3720,7 +3894,7 @@
     }
 
     function switchView(view) {
-      activeView = view === "recommended" ? "recommended" : view === "hidden" ? "hidden" : view === "band" ? "band" : view === "dual" ? "dual" : view === "scalp" ? "scalp" : view === "dcbb" ? "dcbb" : view === "mabb" ? "mabb" : "mine";
+      activeView = view === "recommended" ? "recommended" : view === "hidden" ? "hidden" : view === "band" ? "band" : view === "dual" ? "dual" : view === "scalp" ? "scalp" : view === "dcbb" ? "dcbb" : view === "mabb" ? "mabb" : view === "multimacd" ? "multimacd" : "mine";
       document.getElementById("viewMine").style.display = activeView === "mine" ? "block" : "none";
       document.getElementById("viewRecommended").style.display = activeView === "recommended" ? "block" : "none";
       document.getElementById("viewHidden").style.display = activeView === "hidden" ? "block" : "none";
@@ -3737,6 +3911,8 @@
       document.getElementById("viewTabDcbb").classList.toggle("active", activeView === "dcbb");
       document.getElementById("viewMabb").style.display = activeView === "mabb" ? "block" : "none";
       document.getElementById("viewTabMabb").classList.toggle("active", activeView === "mabb");
+      document.getElementById("viewMultiMacd").style.display = activeView === "multimacd" ? "block" : "none";
+      document.getElementById("viewTabMultiMacd").classList.toggle("active", activeView === "multimacd");
       if (activeView === "mine") {
         scheduleAutoScan();
       } else {
@@ -7794,6 +7970,493 @@
       document.getElementById(id).addEventListener("change", recomputeMabbFromCache);
     });
 
+    /* ===== 멀티MACD 탭 (9번째) ===== */
+    const MMACD_SETTINGS_KEY = "macd_scanner_multi_macd_settings_v1";
+    const MMACD_INTERVALS = ["3m", "5m", "15m", "30m", "1h"];
+    const MMACD_BASIS = ["hist", "macd", "signal"];
+    const MMACD_BASIS_LABEL = { hist: "히스토그램(오실)", macd: "MACD선(DIF)", signal: "시그널선(DEA)" };
+    const MMACD_BASIS_SHORT = { hist: "히스토그램", macd: "MACD선", signal: "시그널선" };
+    const MMACD_BASIS_BTN = { hist: "mmacdBasisHist", macd: "mmacdBasisMacd", signal: "mmacdBasisSignal" };
+    const MMACD_CONCURRENCY = 6;    // 동시 요청 수 상한
+    const MMACD_REQUEST_GAP_MS = 70; // 요청 시작 간격 → 분당 가중치 ~1700 (바이낸스 한도 2400)
+    let mmacdSelected = MMACD_INTERVALS.slice(); // 분봉 다중 선택 (기본 5개 모두)
+    let mmacdBasis = "hist";                      // 부호 기준: hist(히스토그램) | macd(DIF) | signal(DEA)
+    let mmacdCandleTab = "both";                  // both | closed | live
+    let mmacdScanning = false;
+    let mmacdHasScanned = false;
+    let mmacdPairs = [];
+    let mmacdTickerMap = new Map();
+    let mmacdKlinesCache = new Map(); // `${symbol}|${tf}` -> klines
+    let mmacdCachedNeed = 0;
+    let mmacdNextRequestSlot = 0;
+    let mmacdData = {
+      selected: MMACD_INTERVALS.slice(), basis: "hist", at: "", times: {},
+      fast: 3, slow: 5, signal: 45,
+      pos: { closed: [], live: [] }, neg: { closed: [], live: [] }
+    };
+
+    function mmacdIntVal(id, fb, min, max) {
+      const raw = document.getElementById(id).value;
+      const v = parseInt(raw, 10);
+      return Number.isFinite(v) && v >= min && v <= max ? v : fb;
+    }
+    function getMultiMacdFast() { return mmacdIntVal("mmacdFast", 3, 1, 500); }
+    function getMultiMacdSlow() { return mmacdIntVal("mmacdSlow", 5, 1, 500); }
+    function getMultiMacdSignal() { return mmacdIntVal("mmacdSignal", 45, 1, 500); }
+    function getMultiMacdBasis() { return MMACD_BASIS.includes(mmacdBasis) ? mmacdBasis : "hist"; }
+    function getMultiMacdSelected() { return MMACD_INTERVALS.filter(t => mmacdSelected.includes(t)); }
+    function getMultiMacdTopN() {
+      const v = parseInt(document.getElementById("mmacdTopN").value, 10);
+      return [50, 100, 150].includes(v) ? v : 100;
+    }
+    // 캔들 수: 앱 EMA는 첫 봉부터 시드 → 넉넉히 250봉, 변수가 크면 그만큼 더 (최대 1500)
+    function getMultiMacdNeedLimit() {
+      return Math.min(1500, Math.max(250, getMultiMacdSlow() + getMultiMacdSignal() + 30));
+    }
+
+    function normalizeMultiMacdInputs() {
+      document.getElementById("mmacdFast").value = String(getMultiMacdFast());
+      document.getElementById("mmacdSlow").value = String(getMultiMacdSlow());
+      document.getElementById("mmacdSignal").value = String(getMultiMacdSignal());
+    }
+
+    function saveMultiMacdSettings() {
+      try {
+        localStorage.setItem(MMACD_SETTINGS_KEY, JSON.stringify({
+          v: 1,
+          selected: getMultiMacdSelected(),
+          basis: getMultiMacdBasis(),
+          topN: getMultiMacdTopN(),
+          fast: document.getElementById("mmacdFast").value,
+          slow: document.getElementById("mmacdSlow").value,
+          signal: document.getElementById("mmacdSignal").value
+        }));
+      } catch (e) {}
+    }
+
+    function loadMultiMacdSettings() {
+      mmacdSelected = MMACD_INTERVALS.slice();
+      mmacdBasis = "hist";
+      try {
+        const raw = localStorage.getItem(MMACD_SETTINGS_KEY);
+        if (raw) {
+          const s = JSON.parse(raw);
+          if (s && typeof s === "object") {
+            if (Array.isArray(s.selected)) {
+              if (s.selected.length === 0) {
+                mmacdSelected = []; // 0개 선택 상태도 저장값 그대로 복원
+              } else {
+                const valid = s.selected.filter(t => MMACD_INTERVALS.includes(t));
+                if (valid.length > 0) mmacdSelected = MMACD_INTERVALS.filter(t => valid.includes(t));
+              }
+            }
+            if (MMACD_BASIS.includes(s.basis)) mmacdBasis = s.basis;
+            const topEl = document.getElementById("mmacdTopN");
+            if (topEl && s.topN !== undefined && s.topN !== null) {
+              const tv = String(s.topN);
+              if (topEl.options && Array.prototype.some.call(topEl.options, o => o.value === tv)) topEl.value = tv;
+            }
+            const setTxt = (id, v) => { if (v !== undefined && v !== null && v !== "") document.getElementById(id).value = String(v); };
+            setTxt("mmacdFast", s.fast);
+            setTxt("mmacdSlow", s.slow);
+            setTxt("mmacdSignal", s.signal);
+          }
+        }
+      } catch (e) {}
+      normalizeMultiMacdInputs();
+      syncMultiMacdUI();
+    }
+
+    function syncMultiMacdUI() {
+      const sel = getMultiMacdSelected();
+      MMACD_INTERVALS.forEach(t => {
+        const b = document.getElementById("mmacdTf" + t);
+        if (b && b.classList) b.classList.toggle("active", sel.includes(t));
+      });
+      const basis = getMultiMacdBasis();
+      MMACD_BASIS.forEach(k => {
+        const b = document.getElementById(MMACD_BASIS_BTN[k]);
+        if (b && b.classList) b.classList.toggle("active", k === basis);
+      });
+      const scanBtn = document.getElementById("mmacdScanBtn");
+      if (scanBtn) scanBtn.disabled = mmacdScanning || sel.length === 0;
+    }
+
+    // 한 분봉 문맥: 마지막 확정봉(n-2)·진행 중인 봉(n-1)와 MACD 세 값(히스토그램·DIF·DEA)
+    // (기존 탭 관례와 동일: 바이낸스 klines 마지막 봉 = 진행 중인 봉, 그 앞 = 마지막 확정봉)
+    function buildMultiMacdContext(kl, fast, slow, sig) {
+      const n = kl ? kl.length : 0;
+      if (!n) return null;
+      const close = new Array(n), ct = new Array(n);
+      for (let i = 0; i < n; i++) {
+        close[i] = parseFloat(kl[i][4]);
+        ct[i] = Number(kl[i][6]);
+      }
+      const closedIdx = n - 2; // 마지막 확정봉
+      const liveIdx = n - 1;   // 진행 중인 봉
+      const m = calcMacd(close, fast, slow, sig);
+      return { n, ct, closedIdx, liveIdx, lastClose: close[n - 1], series: { hist: m.hist, macd: m.macd, signal: m.signal } };
+    }
+
+    // 선택한 분봉 값이 모두 양(>0)이면 1, 모두 음(<0)이면 -1, 섞이거나 0·비유한값이 있으면 0
+    function multiMacdSignOf(vals) {
+      if (!vals || !vals.length) return 0;
+      let pos = true, neg = true;
+      for (const v of vals) {
+        if (!Number.isFinite(v)) return 0;
+        if (v <= 0) pos = false;
+        if (v >= 0) neg = false;
+      }
+      return pos ? 1 : neg ? -1 : 0;
+    }
+
+    function makeMultiMacdItem(sym, pair, kind, vals, unitSign, selected, basis, fast, slow, sig, fallbackPrice) {
+      const t = mmacdTickerMap.get(sym) || pair;
+      const tickerPx = t ? parseFloat(t.lastPrice) : NaN;
+      return {
+        symbol: sym,
+        name: sym.replace("USDT", ""),
+        kind, unitSign, vals,
+        selected: selected.slice(), basis, fast, slow, signal: sig,
+        price: Number.isFinite(tickerPx) && tickerPx > 0 ? tickerPx : fallbackPrice,
+        changePct: t ? parseFloat(t.priceChangePercent) : 0,
+        quoteVol: t ? parseFloat(t.quoteVolume) : 0
+      };
+    }
+
+    function computeMultiMacdSignals() {
+      const selected = getMultiMacdSelected();
+      const basis = getMultiMacdBasis();
+      const fast = getMultiMacdFast(), slow = getMultiMacdSlow(), sig = getMultiMacdSignal();
+      const pos = { closed: [], live: [] }, neg = { closed: [], live: [] };
+      const times = {};
+      const nowMs = Date.now();
+      if (selected.length === 0) {
+        mmacdData = { selected: [], basis, at: formatKst(nowMs), times, fast, slow, signal: sig, pos, neg };
+        updateMultiMacdCounts();
+        renderMultiMacdResults();
+        return;
+      }
+      const minLen = slow + 5;
+      for (const pair of mmacdPairs) {
+        const sym = pair.symbol;
+        const per = {};
+        let ok = true;
+        for (const tf of selected) {
+          const kl = mmacdKlinesCache.get(`${sym}|${tf}`);
+          if (!kl || kl.length < minLen) { ok = false; break; }
+          const ctx = buildMultiMacdContext(kl, fast, slow, sig);
+          if (!ctx || ctx.closedIdx < 1) { ok = false; break; }
+          per[tf] = ctx;
+        }
+        if (!ok) continue;
+        for (const tf of selected) {
+          const ctx = per[tf];
+          if (!times[tf]) times[tf] = {
+            closed: ctx.closedIdx >= 0 ? formatKst(ctx.ct[ctx.closedIdx]) : "",
+            live: ctx.liveIdx >= 0 ? formatKst(ctx.ct[ctx.liveIdx]) : ""
+          };
+        }
+        for (const kind of ["closed", "live"]) {
+          const vals = {};
+          let valid = true;
+          for (const tf of selected) {
+            const ctx = per[tf];
+            const idx = kind === "closed" ? ctx.closedIdx : ctx.liveIdx;
+            if (idx < 1 || idx >= ctx.n) { valid = false; break; }
+            const v = ctx.series[basis][idx];
+            if (!Number.isFinite(v)) { valid = false; break; }
+            vals[tf] = v;
+          }
+          if (!valid) continue;
+          const sign = multiMacdSignOf(selected.map(tf => vals[tf]));
+          if (sign === 0) continue;
+          const item = makeMultiMacdItem(sym, pair, kind, vals, sign, selected, basis, fast, slow, sig, per[selected[0]].lastClose);
+          (sign > 0 ? pos : neg)[kind].push(item);
+        }
+      }
+      const byVol = (a, b) => (b.quoteVol || 0) - (a.quoteVol || 0);
+      pos.closed.sort(byVol); pos.live.sort(byVol);
+      neg.closed.sort(byVol); neg.live.sort(byVol);
+      mmacdData = { selected, basis, at: formatKst(nowMs), times, fast, slow, signal: sig, pos, neg };
+      updateMultiMacdCounts();
+      renderMultiMacdResults();
+    }
+
+    function multiMacdUniqueCount(signKey) {
+      const g = mmacdData[signKey];
+      const s = new Set();
+      g.closed.forEach(x => s.add(x.symbol));
+      g.live.forEach(x => s.add(x.symbol));
+      return s.size;
+    }
+
+    function updateMultiMacdCounts() {
+      const d = mmacdData;
+      document.getElementById("mmacdCountPos").textContent = String(multiMacdUniqueCount("pos"));
+      document.getElementById("mmacdCountNeg").textContent = String(multiMacdUniqueCount("neg"));
+      document.getElementById("mmacdSubPos").textContent = `확정봉 ${d.pos.closed.length} · 진행봉 ${d.pos.live.length}`;
+      document.getElementById("mmacdSubNeg").textContent = `확정봉 ${d.neg.closed.length} · 진행봉 ${d.neg.live.length}`;
+    }
+
+    function multiMacdStatusLabel() {
+      const d = mmacdData;
+      const sel = d.selected.length ? d.selected.join("·") : "없음";
+      return `완료 (${d.at} KST · 상위 ${mmacdPairs.length}개 · ${sel} · MACD ${d.fast},${d.slow},${d.signal} · ${MMACD_BASIS_LABEL[d.basis] || d.basis} · 전체 양(+) ${multiMacdUniqueCount("pos")} · 전체 음(−) ${multiMacdUniqueCount("neg")})`;
+    }
+
+    function multiMacdTimesText(kind) {
+      const d = mmacdData;
+      if (!d.selected.length) return "";
+      return d.selected.map(tf => {
+        const full = ((d.times || {})[tf] || {})[kind] || "";
+        return `${tf} ${full ? full.slice(11) : "-"}`;
+      }).join(" · ");
+    }
+
+    function makeMultiMacdCard(it) {
+      const isPos = it.unitSign > 0;
+      const tvUrl = `https://www.binance.com/ko/futures/${it.symbol}`;
+      const chgColor = it.changePct >= 0 ? "c-green" : "c-red";
+      const chgSign = it.changePct >= 0 ? "+" : "";
+      const kindPill = it.kind === "closed"
+        ? `<span class="pill pill-new">확정봉</span>`
+        : `<span class="pill pill-vol">진행봉</span>`;
+      const tfCells = it.selected.map(tf => {
+        const v = it.vals[tf];
+        const dirCls = v > 0 ? "up" : v < 0 ? "dn" : "";
+        return `<div class="mmacd-val ${dirCls}"><div class="lv-k">${tf}</div><div class="lv-v">${v > 0 ? "+" : ""}${formatIndicator(v)}</div></div>`;
+      }).join("");
+      return `
+          <div class="mmacd-card ${isPos ? "is-pos" : "is-neg"}">
+            <div class="mmacd-top">
+              <div class="coin-name">
+                ${it.name}
+                <span class="pill ${isPos ? "pill-green" : "pill-red"}">${isPos ? "✅ 전체 양(+)" : "✅ 전체 음(−)"}</span>
+                <span class="pill pill-vol">${MMACD_BASIS_SHORT[it.basis] || it.basis}</span>
+                ${kindPill}
+              </div>
+              <div class="mabb-top-right">
+                <div class="coin-price">$${formatPrice(it.price)}</div>
+                <div class="coin-links">
+                  <button class="mini-link" onclick="copyTicker('${it.symbol}')">복사</button>
+                  <a class="mini-link" href="${tvUrl}" target="_blank" rel="noopener">차트 ↗</a>
+                </div>
+              </div>
+            </div>
+            <div class="mmacd-vals">${tfCells}</div>
+            <div class="coin-meta">
+              ${MMACD_BASIS_LABEL[it.basis] || it.basis} · MACD(${it.fast},${it.slow},${it.signal}) · ${it.selected.join("·")} 모두 ${isPos ? "양(+)" : "음(−)"} · 24h <span class="${chgColor}">${chgSign}${it.changePct.toFixed(2)}%</span> · 거래대금 $${formatVol(it.quoteVol)}
+            </div>
+          </div>`;
+    }
+
+    function renderMultiMacdResults() {
+      const area = document.getElementById("mmacdResultsArea");
+      if (!mmacdData.selected.length) {
+        area.innerHTML = `<div class="empty-box">분봉을 1개 이상 체크해 주세요.<br>체크한 분봉 모두에서 MACD가 같은 부호(양/음)인 종목을 찾습니다.</div>`;
+        return;
+      }
+      if (!mmacdHasScanned) {
+        area.innerHTML = `<div class="empty-box">분봉·MACD 변수를 설정하고 <b>🔍 스캔</b>을 누르면 체크한 모든 분봉이 양(+) 또는 음(−)인 종목이 여기에 표시됩니다.</div>`;
+        return;
+      }
+      const d = mmacdData;
+      const groups = [
+        { key: "pos", title: "✅ 전체 양(+)", empty: "체크한 분봉 모두 양(+)인 종목이 없습니다." },
+        { key: "neg", title: "✅ 전체 음(−)", empty: "체크한 분봉 모두 음(−)인 종목이 없습니다." }
+      ];
+      let html = "";
+      for (const g of groups) {
+        const closed = d[g.key].closed, live = d[g.key].live;
+        if (mmacdCandleTab === "both" || mmacdCandleTab === "closed") {
+          html += `<div class="section-label"><span>${g.title} · 확정봉</span><span>${closed.length}종목</span></div>`;
+          html += `<div class="mmacd-times">기준 봉 ${multiMacdTimesText("closed")} (마감 시각 KST)</div>`;
+          html += closed.length
+            ? `<div class="coin-list">` + closed.map(makeMultiMacdCard).join("") + `</div>`
+            : `<div class="empty-box">${g.empty}</div>`;
+        }
+        if (mmacdCandleTab === "both" || mmacdCandleTab === "live") {
+          html += `<div class="section-label"><span>⏳ ${g.title} · 진행봉 (마감 전 변동 가능)</span><span>${live.length}종목</span></div>`;
+          html += `<div class="mmacd-times">기준 봉 ${multiMacdTimesText("live")} (마감 예정 시각 KST)</div>`;
+          html += live.length
+            ? `<div class="coin-list">` + live.map(makeMultiMacdCard).join("") + `</div>`
+            : `<div class="empty-box">${g.empty}</div>`;
+        }
+      }
+      area.innerHTML = html;
+    }
+
+    function toggleMultiMacdTf(tf) {
+      if (!MMACD_INTERVALS.includes(tf)) return;
+      const sel = getMultiMacdSelected();
+      mmacdSelected = sel.includes(tf)
+        ? sel.filter(t => t !== tf)
+        : MMACD_INTERVALS.filter(t => sel.includes(t) || t === tf);
+      recomputeMultiMacdFromCache();
+    }
+
+    function setMultiMacdBasis(k) {
+      if (!MMACD_BASIS.includes(k)) return;
+      mmacdBasis = k;
+      recomputeMultiMacdFromCache();
+    }
+
+    function setMultiMacdCandleTab(t) {
+      mmacdCandleTab = t === "closed" ? "closed" : t === "live" ? "live" : "both";
+      document.getElementById("mmacdTabBoth").classList.toggle("active", mmacdCandleTab === "both");
+      document.getElementById("mmacdTabClosed").classList.toggle("active", mmacdCandleTab === "closed");
+      document.getElementById("mmacdTabLive").classList.toggle("active", mmacdCandleTab === "live");
+      renderMultiMacdResults();
+    }
+
+    function recomputeMultiMacdFromCache() {
+      normalizeMultiMacdInputs();
+      saveMultiMacdSettings();
+      syncMultiMacdUI();
+      const selected = getMultiMacdSelected();
+      if (selected.length === 0) {
+        document.getElementById("mmacdStatusText").textContent = "분봉을 1개 이상 체크해 주세요";
+        computeMultiMacdSignals(); // 빈 결과 + 안내
+        return;
+      }
+      if (!mmacdHasScanned || mmacdKlinesCache.size === 0) return;
+      // 받아 둔 캔들보다 긴 기간이 필요하거나, 새로 체크한 분봉 캔들이 없으면 자동 재스캔
+      let needFetch = getMultiMacdNeedLimit() > mmacdCachedNeed;
+      if (!needFetch) {
+        for (const pair of mmacdPairs) {
+          for (const tf of selected) {
+            if (!mmacdKlinesCache.has(`${pair.symbol}|${tf}`)) { needFetch = true; break; }
+          }
+          if (needFetch) break;
+        }
+      }
+      if (needFetch && !mmacdScanning) { runMultiMacdScan(false); return; }
+      computeMultiMacdSignals();
+      document.getElementById("mmacdStatusText").textContent = multiMacdStatusLabel();
+    }
+
+    async function runMultiMacdScan(isAuto) {
+      if (mmacdScanning) return;
+      if (isAuto && activeView !== "multimacd") return;
+      const selected = getMultiMacdSelected();
+      const statusText = document.getElementById("mmacdStatusText");
+      if (selected.length === 0) {
+        statusText.textContent = "분봉을 1개 이상 체크해 주세요";
+        syncMultiMacdUI();
+        renderMultiMacdResults();
+        return;
+      }
+      mmacdScanning = true;
+      const btn = document.getElementById("mmacdScanBtn");
+      const progressWrap = document.getElementById("mmacdProgressWrap");
+      const progressBar = document.getElementById("mmacdProgressBar");
+      btn.disabled = true;
+      btn.textContent = "스캔 중...";
+      progressWrap.style.display = "block";
+      progressBar.style.width = "5%";
+      statusText.textContent = "바이낸스 선물 종목 목록 불러오는 중...";
+      normalizeMultiMacdInputs();
+      const topN = getMultiMacdTopN();
+      const need = getMultiMacdNeedLimit();
+      saveMultiMacdSettings();
+      try {
+        const [exInfo, tickers] = await Promise.all([
+          fetchJson("/exchangeInfo"),
+          fetchJson("/ticker/24hr")
+        ]);
+        const validSyms = new Set(
+          exInfo.symbols
+            .filter(s => s.status === "TRADING" && s.contractType === "PERPETUAL" && s.quoteAsset === "USDT")
+            .map(s => s.symbol)
+        );
+        const pairs = tickers
+          .filter(t => validSyms.has(t.symbol) && parseFloat(t.quoteVolume) > 0)
+          .sort((a, b) => parseFloat(b.quoteVolume) - parseFloat(a.quoteVolume))
+          .slice(0, topN);
+        const tickerMap = new Map();
+        pairs.forEach(t => tickerMap.set(t.symbol, t));
+
+        // 같은 종목 목록·같은 봉 수(limit)면 받아 둔 캔들은 재사용 (새로 체크한 분봉만 요청)
+        const prevSyms = mmacdPairs.map(p => p.symbol).join(",");
+        const nextSyms = pairs.map(p => p.symbol).join(",");
+        if (mmacdCachedNeed !== need || prevSyms !== nextSyms) mmacdKlinesCache = new Map();
+        mmacdPairs = pairs;
+        mmacdTickerMap = tickerMap;
+        mmacdCachedNeed = need;
+
+        const tasks = [];
+        for (const pair of pairs) {
+          for (const tf of selected) {
+            const key = `${pair.symbol}|${tf}`;
+            if (!mmacdKlinesCache.has(key)) tasks.push({ sym: pair.symbol, tf, key });
+          }
+        }
+        const total = tasks.length;
+        let done = 0;
+        let failed = 0;
+        const pace = () => {
+          const now = Date.now();
+          const slot = Math.max(now, mmacdNextRequestSlot);
+          mmacdNextRequestSlot = slot + MMACD_REQUEST_GAP_MS;
+          const wait = slot - now;
+          return wait > 0 ? new Promise(r => setTimeout(r, wait)) : Promise.resolve();
+        };
+        const fetchOne = async (job) => {
+          try {
+            const raw = await fetchJson(`/klines?symbol=${job.sym}&interval=${job.tf}&limit=${need}`);
+            if (Array.isArray(raw) && raw.length) mmacdKlinesCache.set(job.key, raw);
+            else failed++;
+          } catch (e) {
+            // 한 번 더 재시도 (429·일시 오류 대비)
+            await new Promise(r => setTimeout(r, 600));
+            try {
+              const raw2 = await fetchJson(`/klines?symbol=${job.sym}&interval=${job.tf}&limit=${need}`);
+              if (Array.isArray(raw2) && raw2.length) mmacdKlinesCache.set(job.key, raw2);
+              else failed++;
+            } catch (e2) { failed++; }
+          }
+        };
+        const worker = async () => {
+          while (tasks.length) {
+            await pace();
+            const job = tasks.shift();
+            if (!job) break;
+            await fetchOne(job);
+            done++;
+            progressBar.style.width = `${Math.min(100, Math.round((done / Math.max(1, total)) * 100))}%`;
+            statusText.textContent = `스캔 중... ${done}/${total} (${job.sym} ${job.tf})`;
+          }
+        };
+        mmacdNextRequestSlot = 0;
+        const workers = [];
+        const wn = Math.min(MMACD_CONCURRENCY, Math.max(1, total));
+        for (let w = 0; w < wn; w++) workers.push(worker());
+        await Promise.all(workers);
+
+        mmacdHasScanned = true;
+        computeMultiMacdSignals();
+        statusText.textContent = multiMacdStatusLabel();
+        if (failed > 0) statusText.textContent += ` · 일부 ${failed}건 실패`;
+      } catch (err) {
+        statusText.textContent = `오류 발생: ${err.message} (네트워크/지역 제한 확인)`;
+      } finally {
+        mmacdScanning = false;
+        btn.textContent = "🔍 스캔";
+        syncMultiMacdUI();
+        setTimeout(() => { progressWrap.style.display = "none"; }, 400);
+      }
+    }
+
+    document.getElementById("mmacdTopN").addEventListener("change", () => {
+      saveMultiMacdSettings();
+      if (mmacdHasScanned && !mmacdScanning) runMultiMacdScan(false);
+    });
+    ["mmacdFast", "mmacdSlow", "mmacdSignal"].forEach(id => {
+      document.getElementById(id).addEventListener("input", saveMultiMacdSettings);
+      document.getElementById(id).addEventListener("change", recomputeMultiMacdFromCache);
+    });
+
     document.getElementById("scalpInterval").addEventListener("change", () => {
       saveScalpSettings();
       if (scalpHasScanned && !scalpScanning) runScalpScan(false);
@@ -7826,7 +8489,7 @@
       if (resultEl) resultEl.textContent = "";
     });
 
-    window.addEventListener("load", () => { loadSettings(); loadRecSettings(); loadHiddenSettings(); loadBandSettings(); loadDualSettings(); loadLeg2Settings(); loadScalpSettings(); loadDcbbSettings(); loadMabbSettings(); runScan(false); });
+    window.addEventListener("load", () => { loadSettings(); loadRecSettings(); loadHiddenSettings(); loadBandSettings(); loadDualSettings(); loadLeg2Settings(); loadScalpSettings(); loadDcbbSettings(); loadMabbSettings(); loadMultiMacdSettings(); runScan(false); });
   </script>
 </body>
 </html>
