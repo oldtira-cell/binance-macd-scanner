@@ -649,10 +649,10 @@
     .dcbb-open summary::-webkit-details-marker { display: none; }
     .dcbb-open[open] summary { margin-bottom: 8px; }
 
-    /* MA·BB 크로스 탭 (8번째) · 멀티MACD 탭 (9번째) */
-    /* 데스크톱: 첫 줄에 기존 7탭(1/7씩), 다음 줄에 MA·BB크로스 | 멀티MACD (반반) */
+    /* MA·BB 크로스 탭 (8번째) · 멀티MACD 탭 (9번째) · EMA·MACD추세 탭 (10번째) */
+    /* 데스크톱: 첫 줄에 기존 7탭(1/7씩), 다음 줄에 MA·BB크로스 | 멀티MACD | EMA·MACD추세 (1/3씩) */
     .view-tabs .view-tab:nth-child(-n+7) { flex: 1 1 calc((100% - 30px) / 7); }
-    #viewTabMabb, #viewTabMultiMacd { flex: 1 1 calc(50% - 3px); }
+    #viewTabMabb, #viewTabMultiMacd, #viewTabEmrev { flex: 1 1 calc((100% - 10px) / 3); }
     .mabb-banner {
       background: rgba(240, 185, 11, 0.08);
       border: 1px solid rgba(240, 185, 11, 0.35);
@@ -808,8 +808,126 @@
     .mmacd-val.dn { border-color: rgba(246, 70, 93, 0.45); }
     .mmacd-val.dn .lv-v { color: var(--red); }
 
+    /* EMA·MACD추세 탭 (10번째) */
+    .emrev-banner {
+      background: rgba(240, 185, 11, 0.08);
+      border: 1px solid rgba(240, 185, 11, 0.35);
+      color: #f0d98a;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      line-height: 1.55;
+      margin-bottom: 10px;
+    }
+    .emrev-section-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 6px 2px 6px;
+      letter-spacing: 0.02em;
+    }
+    .emrev-tf-row {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+    .emrev-tf-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 8px 2px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .emrev-tf-btn.active {
+      background: var(--yellow-bg);
+      border-color: var(--yellow);
+      color: var(--yellow);
+    }
+    .emrev-cond {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 9px;
+      margin-bottom: 7px;
+    }
+    .emrev-cond.is-off { opacity: 0.55; }
+    .emrev-cond-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .emrev-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .emrev-check input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: #f0b90b;
+      cursor: pointer;
+      margin: 0;
+    }
+    .emrev-cond-note { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+    .emrev-cond-fields {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(98px, 1fr));
+      gap: 6px;
+    }
+    .emrev-cond-fields .field label { font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .emrev-cond-fields .field input, .emrev-cond-fields .field select { padding: 6px 7px; font-size: 12.5px; }
+    .emrev-vars { grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .emrev-vars .field label { font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .emrev-vars .field input, .emrev-vars .field select { padding: 6px 7px; font-size: 12.5px; }
+    .emrev-action-row { grid-template-columns: 1.6fr 1fr 1fr; gap: 7px; margin-bottom: 10px; }
+    .emrev-action-row .btn { padding: 9px 6px; font-size: 12.5px; }
+    .emrev-times { font-size: 10.5px; color: var(--muted); margin: -2px 2px 8px; line-height: 1.5; }
+    .emrev-legend { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; margin: 0 2px 10px; }
+    .emrev-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+    }
+    .emrev-card.is-down { border-color: var(--red); background: linear-gradient(120deg, rgba(246, 70, 93, 0.09), var(--card) 60%); }
+    .emrev-card.is-up { border-color: var(--green); background: linear-gradient(120deg, rgba(14, 203, 129, 0.09), var(--card) 60%); }
+    .emrev-card.is-mix { border-color: #f59e0b; background: linear-gradient(120deg, rgba(245, 158, 11, 0.09), var(--card) 60%); }
+    .emrev-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .emrev-cells { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0 6px; }
+    .emrev-cell { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 6px 7px; min-width: 0; }
+    .emrev-cell .lv-k { font-size: 10px; color: var(--muted); font-weight: 600; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .emrev-cell .lv-v { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .emrev-cell .lv-p { font-size: 10.5px; color: var(--muted); font-weight: 600; line-height: 1.45; }
+    /* 상태 배지 4종: 하락반전=빨강 · 하락유지=주황 · 상승반전=초록 · 상승유지=청록 */
+    .emrev-state { font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 5px; white-space: nowrap; border: 1px solid transparent; }
+    .emrev-state.st-downTurn { color: #ff6b81; background: rgba(246, 70, 93, 0.14); border-color: rgba(246, 70, 93, 0.55); }
+    .emrev-state.st-downHold { color: #ffb02e; background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.55); }
+    .emrev-state.st-upTurn { color: #0ecb81; background: rgba(14, 203, 129, 0.14); border-color: rgba(14, 203, 129, 0.55); }
+    .emrev-state.st-upHold { color: #22d3ee; background: rgba(34, 211, 238, 0.13); border-color: rgba(34, 211, 238, 0.55); }
+    .emrev-state.st-flat, .emrev-state.st-none { color: var(--muted); background: rgba(148, 163, 184, 0.12); border-color: rgba(148, 163, 184, 0.35); }
+
     @media (max-width: 480px) {
       #viewTabMabb, #viewTabMultiMacd { grid-column: auto; }
+      #viewTabEmrev { grid-column: span 3; }
+      .emrev-tf-row { grid-template-columns: repeat(5, 1fr); gap: 4px; }
+      .emrev-tf-btn { padding: 8px 1px; font-size: 12px; }
+      .emrev-vars { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+      .emrev-action-row { grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+      .emrev-cells { grid-template-columns: 1fr; gap: 5px; }
+      .emrev-legend { gap: 4px; }
       .mabb-tf-row { grid-template-columns: repeat(3, 1fr); gap: 5px; }
       .mabb-vars { grid-template-columns: repeat(2, 1fr); gap: 6px; }
       .mabb-vars .field:nth-child(3) { grid-column: span 2; }
@@ -877,6 +995,7 @@
       <button class="view-tab" id="viewTabDcbb" onclick="switchView('dcbb')">📉 DC·BB숏</button>
       <button class="view-tab" id="viewTabMabb" onclick="switchView('mabb')">🔀 MA·BB크로스</button>
       <button class="view-tab" id="viewTabMultiMacd" onclick="switchView('multimacd')">🎚️ 멀티MACD</button>
+      <button class="view-tab" id="viewTabEmrev" onclick="switchView('emrev')">🔄 EMA·MACD추세</button>
     </div>
 
     <div id="viewMine">
@@ -1887,6 +2006,171 @@
 
       <div id="mmacdResultsArea">
         <div class="empty-box">분봉·MACD 변수를 설정하고 <b>🔍 스캔</b>을 누르면 체크한 모든 분봉이 양(+) 또는 음(−)인 종목이 여기에 표시됩니다.</div>
+      </div>
+    </div>
+
+    <div id="viewEmrev" style="display: none;">
+      <section class="controls">
+        <div class="emrev-banner">
+          체크한 조건(<b>단기 EMA</b> · <b>장기 EMA</b> · <b>MACD</b>)이 <b>모두</b> 선택한 방향 상태와 일치하는 종목을 찾습니다. 방향 상태 4가지 —
+          <b>하락반전</b>(직전까지 상승·보합 → 현재 꺾여 하락) · <b>하락유지</b>(직전 봉도 하락, 하락 기울기 계속) · <b>상승반전</b>(직전까지 하락·보합 → 현재 꺾여 상승) · <b>상승유지</b>(직전 봉도 상승, 상승 기울기 계속).
+          체크박스로 조건을 하나만 골라 검색할 수도 있습니다.
+        </div>
+
+        <div class="emrev-section-title">분봉 9종 (기본 15m · 10m는 5분봉 2개 합성)</div>
+        <div class="emrev-tf-row" id="emrevTfRow">
+          <button class="emrev-tf-btn" id="emrevTf1m" onclick="setEmrevInterval('1m')">1m</button>
+          <button class="emrev-tf-btn" id="emrevTf3m" onclick="setEmrevInterval('3m')">3m</button>
+          <button class="emrev-tf-btn" id="emrevTf5m" onclick="setEmrevInterval('5m')">5m</button>
+          <button class="emrev-tf-btn" id="emrevTf10m" onclick="setEmrevInterval('10m')">10m</button>
+          <button class="emrev-tf-btn active" id="emrevTf15m" onclick="setEmrevInterval('15m')">15m</button>
+          <button class="emrev-tf-btn" id="emrevTf30m" onclick="setEmrevInterval('30m')">30m</button>
+          <button class="emrev-tf-btn" id="emrevTf1h" onclick="setEmrevInterval('1h')">1h</button>
+          <button class="emrev-tf-btn" id="emrevTf2h" onclick="setEmrevInterval('2h')">2h</button>
+          <button class="emrev-tf-btn" id="emrevTf4h" onclick="setEmrevInterval('4h')">4h</button>
+        </div>
+
+        <div class="emrev-section-title">조건 · 방향 상태 (체크한 조건 모두 AND · 기본 3조건 하락반전)</div>
+        <div class="emrev-cond" id="emrevCondShort">
+          <div class="emrev-cond-head">
+            <label class="emrev-check"><input type="checkbox" id="emrevUseEmaShort" checked onchange="onEmrevCondToggle()" /><span>단기 EMA</span></label>
+            <span class="emrev-cond-note">지수이동평균(EMA)</span>
+          </div>
+          <div class="emrev-cond-fields">
+            <div class="field"><label>EMA 기간(봉)</label><input id="emrevEmaShortPeriod" type="number" min="2" max="500" step="1" value="20" inputmode="numeric" /></div>
+            <div class="field">
+              <label>방향 상태</label>
+              <select id="emrevEmaShortState" onchange="onEmrevStateChange()">
+                <option value="downTurn" selected>하락반전</option>
+                <option value="downHold">하락유지</option>
+                <option value="upTurn">상승반전</option>
+                <option value="upHold">상승유지</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="emrev-cond" id="emrevCondLong">
+          <div class="emrev-cond-head">
+            <label class="emrev-check"><input type="checkbox" id="emrevUseEmaLong" checked onchange="onEmrevCondToggle()" /><span>장기 EMA</span></label>
+            <span class="emrev-cond-note">지수이동평균(EMA)</span>
+          </div>
+          <div class="emrev-cond-fields">
+            <div class="field"><label>EMA 기간(봉)</label><input id="emrevEmaLongPeriod" type="number" min="2" max="500" step="1" value="60" inputmode="numeric" /></div>
+            <div class="field">
+              <label>방향 상태</label>
+              <select id="emrevEmaLongState" onchange="onEmrevStateChange()">
+                <option value="downTurn" selected>하락반전</option>
+                <option value="downHold">하락유지</option>
+                <option value="upTurn">상승반전</option>
+                <option value="upHold">상승유지</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="emrev-cond" id="emrevCondMacd">
+          <div class="emrev-cond-head">
+            <label class="emrev-check"><input type="checkbox" id="emrevUseMacd" checked onchange="onEmrevCondToggle()" /><span>MACD</span></label>
+            <span class="emrev-cond-note" id="emrevMacdNote">지수 MACD(10,15,45)</span>
+          </div>
+          <div class="emrev-cond-fields">
+            <div class="field"><label>Fast (단기)</label><input id="emrevMacdFast" type="number" min="1" max="500" step="1" value="10" inputmode="numeric" /></div>
+            <div class="field"><label>Slow (장기)</label><input id="emrevMacdSlow" type="number" min="1" max="500" step="1" value="15" inputmode="numeric" /></div>
+            <div class="field"><label>Signal (시그널)</label><input id="emrevMacdSignal" type="number" min="1" max="500" step="1" value="45" inputmode="numeric" /></div>
+            <div class="field">
+              <label>MACD 기준선</label>
+              <select id="emrevMacdSeries" onchange="onEmrevStateChange()">
+                <option value="macd" selected>MACD선(DIF)</option>
+                <option value="hist">히스토그램(오실)</option>
+                <option value="signal">시그널선(DEA)</option>
+                <option value="cross">데드/골든크로스(MACD&lt;Signal)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>방향 상태</label>
+              <select id="emrevMacdState" onchange="onEmrevStateChange()">
+                <option value="downTurn" selected>하락반전</option>
+                <option value="downHold">하락유지</option>
+                <option value="upTurn">상승반전</option>
+                <option value="upHold">상승유지</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="emrev-section-title">검색 설정 (거래대금 · 봉 기준 · 유지/반전 봉 수 · 정렬)</div>
+        <div class="control-row emrev-vars">
+          <div class="field">
+            <label>거래대금 상위</label>
+            <select id="emrevTopN">
+              <option value="50">상위 50</option>
+              <option value="100">상위 100</option>
+              <option value="150" selected>상위 150</option>
+              <option value="300">상위 300</option>
+              <option value="all">전체 스캔</option>
+            </select>
+          </div>
+          <div class="field"><label>최소 24h 거래대금($)</label><input id="emrevMinVol" type="number" min="0" step="1" value="0" inputmode="numeric" title="24시간 USDT 거래대금이 이 값보다 작은 종목은 제외 (0 = 필터 없음)" /></div>
+          <div class="field"><label>유지 연속 봉 수 N</label><input id="emrevHoldBars" type="number" min="1" max="100" step="1" value="1" inputmode="numeric" title="하락유지·상승유지 판정: 같은 방향 기울기가 N+1봉 연속 (기본 N=1 → 직전 봉도 같은 방향)" /></div>
+          <div class="field"><label>반전 최근 N봉 내</label><input id="emrevTurnWithin" type="number" min="1" max="20" step="1" value="1" inputmode="numeric" title="하락반전·상승반전 판정: 최근 N봉 안에 전환 봉이 있었는지 (기본 1 → 현재 봉에서 전환)" /></div>
+          <div class="field">
+            <label>정렬</label>
+            <select id="emrevSort">
+              <option value="vol" selected>거래대금순</option>
+              <option value="chgDesc">24h 변동률 높은순</option>
+              <option value="chgAsc">24h 변동률 낮은순</option>
+              <option value="name">종목명순</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>봉 기준</label>
+            <select id="emrevBarMode">
+              <option value="closed" selected>마감봉 기준</option>
+              <option value="includeLive">진행봉 포함(마감봉+진행봉)</option>
+            </select>
+          </div>
+        </div>
+        <div class="rec-note" style="margin-bottom: 8px;">
+          조건·방향 상태·변수를 바꾸면 자동 저장되고, 받아 둔 캔들로 재스캔 없이 즉시 다시 계산합니다. 필요 봉 수가 커지면 자동으로 다시 받습니다.
+        </div>
+
+        <div class="control-row emrev-action-row">
+          <button id="emrevScanBtn" class="btn btn-primary" onclick="runEmrevScan(false)">🔍 스캔</button>
+          <button id="emrevStopBtn" class="btn" onclick="stopEmrevScan()" disabled>⏹ 중단</button>
+          <button id="emrevResetBtn" class="btn" onclick="resetEmrevDefaults()">↺ 기본값 복원</button>
+        </div>
+      </section>
+
+      <div class="status-bar">
+        <span id="emrevStatusText">대기 중 · 분봉과 조건·방향 상태를 고르고 스캔을 눌러 주세요</span>
+      </div>
+
+      <div class="progress-wrap" id="emrevProgressWrap">
+        <div class="progress-bar" id="emrevProgressBar"></div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-card" id="emrevSummaryCard">
+          <div class="summary-title">✅ 조건충족 종목</div>
+          <div class="summary-count" id="emrevCountTotal">0</div>
+          <div class="sub" id="emrevSubTotal">확정봉 0 · 진행봉 0</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-title">방향 상태 (선택 조합)</div>
+          <div class="summary-count" id="emrevDirLabel" style="font-size: 15px;">—</div>
+          <div class="sub" id="emrevDirSub">단기 EMA · 장기 EMA · MACD</div>
+        </div>
+      </div>
+
+      <div class="emrev-legend">
+        <span class="emrev-state st-downTurn">하락반전</span>
+        <span class="emrev-state st-downHold">하락유지</span>
+        <span class="emrev-state st-upTurn">상승반전</span>
+        <span class="emrev-state st-upHold">상승유지</span>
+        <span style="font-size:10.5px;color:var(--muted);">= 결과 카드에 표시되는 실제 현재 상태 배지</span>
+      </div>
+
+      <div id="emrevResultsArea">
+        <div class="empty-box">분봉·조건·방향 상태를 설정하고 <b>🔍 스캔</b>을 누르면, 체크한 모든 조건이 선택한 방향 상태와 일치하는 종목이 여기에 표시됩니다.</div>
       </div>
     </div>
   </div>
@@ -3898,7 +4182,7 @@
     }
 
     function switchView(view) {
-      activeView = view === "recommended" ? "recommended" : view === "hidden" ? "hidden" : view === "band" ? "band" : view === "dual" ? "dual" : view === "scalp" ? "scalp" : view === "dcbb" ? "dcbb" : view === "mabb" ? "mabb" : view === "multimacd" ? "multimacd" : "mine";
+      activeView = view === "recommended" ? "recommended" : view === "hidden" ? "hidden" : view === "band" ? "band" : view === "dual" ? "dual" : view === "scalp" ? "scalp" : view === "dcbb" ? "dcbb" : view === "mabb" ? "mabb" : view === "multimacd" ? "multimacd" : view === "emrev" ? "emrev" : "mine";
       document.getElementById("viewMine").style.display = activeView === "mine" ? "block" : "none";
       document.getElementById("viewRecommended").style.display = activeView === "recommended" ? "block" : "none";
       document.getElementById("viewHidden").style.display = activeView === "hidden" ? "block" : "none";
@@ -3917,6 +4201,8 @@
       document.getElementById("viewTabMabb").classList.toggle("active", activeView === "mabb");
       document.getElementById("viewMultiMacd").style.display = activeView === "multimacd" ? "block" : "none";
       document.getElementById("viewTabMultiMacd").classList.toggle("active", activeView === "multimacd");
+      document.getElementById("viewEmrev").style.display = activeView === "emrev" ? "block" : "none";
+      document.getElementById("viewTabEmrev").classList.toggle("active", activeView === "emrev");
       if (activeView === "mine") {
         scheduleAutoScan();
       } else {
@@ -8493,7 +8779,777 @@
       if (resultEl) resultEl.textContent = "";
     });
 
-    window.addEventListener("load", () => { loadSettings(); loadRecSettings(); loadHiddenSettings(); loadBandSettings(); loadDualSettings(); loadLeg2Settings(); loadScalpSettings(); loadDcbbSettings(); loadMabbSettings(); loadMultiMacdSettings(); runScan(false); });
+    /* ===== EMA·MACD추세 탭 (10번째) ===== */
+    const EMREV_SETTINGS_KEY = "macd_scanner_ema_macd_rev_settings_v1";
+    const EMREV_INTERVALS = ["1m", "3m", "5m", "10m", "15m", "30m", "1h", "2h", "4h"]; // 10m은 5m 봉 2개 합성
+    const EMREV_STATES = ["downTurn", "downHold", "upTurn", "upHold"];
+    const EMREV_STATE_LABEL = { downTurn: "하락반전", downHold: "하락유지", upTurn: "상승반전", upHold: "상승유지", flat: "보합", none: "—" };
+    const EMREV_MACD_SERIES = ["macd", "hist", "signal", "cross"];
+    const EMREV_MACD_SERIES_SHORT = { macd: "MACD선", hist: "히스토그램", signal: "시그널선", cross: "데드/골든크로스" };
+    const EMREV_TOPN_VALUES = ["50", "100", "150", "300", "all"];
+    const EMREV_SORT_VALUES = ["vol", "chgDesc", "chgAsc", "name"];
+    const EMREV_BARMODES = ["closed", "includeLive"];
+    const EMREV_CONCURRENCY = 6;
+    let emrevInterval = "15m";
+    let emrevScanning = false;
+    let emrevCancel = false;
+    let emrevHasScanned = false;
+    let emrevPairs = [];
+    let emrevTickerMap = new Map();
+    let emrevKlinesCache = new Map(); // `${symbol}|${tf}` -> klines (10m이면 5m 합성 결과)
+    let emrevCachedTf = "";
+    let emrevCachedLimit = 0;
+    let emrevCachedNeed = 0;
+    let emrevNextRequestSlot = 0;
+    let emrevData = {
+      tf: "15m", at: "", barMode: "closed", times: { closed: "", live: "" },
+      dirClass: "none", closed: [], live: [], cfg: null
+    };
+
+    function emrevIntVal(id, fb, min, max) {
+      const raw = document.getElementById(id).value;
+      const v = parseInt(raw, 10);
+      return Number.isFinite(v) && v >= min && v <= max ? v : fb;
+    }
+    function emrevNumVal(id, fb, min, max) {
+      const raw = document.getElementById(id).value;
+      const v = parseFloat(raw);
+      return Number.isFinite(v) && v >= min && v <= max ? v : fb;
+    }
+    function getEmrevInterval() { return EMREV_INTERVALS.includes(emrevInterval) ? emrevInterval : "15m"; }
+    function getEmrevUseShort() { return !!document.getElementById("emrevUseEmaShort").checked; }
+    function getEmrevUseLong() { return !!document.getElementById("emrevUseEmaLong").checked; }
+    function getEmrevUseMacd() { return !!document.getElementById("emrevUseMacd").checked; }
+    function getEmrevEmaShortPeriod() { return emrevIntVal("emrevEmaShortPeriod", 20, 2, 500); }
+    function getEmrevEmaLongPeriod() { return emrevIntVal("emrevEmaLongPeriod", 60, 2, 500); }
+    function getEmrevMacdFast() { return emrevIntVal("emrevMacdFast", 10, 1, 500); }
+    function getEmrevMacdSlow() { return emrevIntVal("emrevMacdSlow", 15, 1, 500); }
+    function getEmrevMacdSignal() { return emrevIntVal("emrevMacdSignal", 45, 1, 500); }
+    function getEmrevEmaShortState() { const v = document.getElementById("emrevEmaShortState").value; return EMREV_STATES.includes(v) ? v : "downTurn"; }
+    function getEmrevEmaLongState() { const v = document.getElementById("emrevEmaLongState").value; return EMREV_STATES.includes(v) ? v : "downTurn"; }
+    function getEmrevMacdState() { const v = document.getElementById("emrevMacdState").value; return EMREV_STATES.includes(v) ? v : "downTurn"; }
+    function getEmrevMacdSeries() { const v = document.getElementById("emrevMacdSeries").value; return EMREV_MACD_SERIES.includes(v) ? v : "macd"; }
+    function getEmrevHoldBars() { return emrevIntVal("emrevHoldBars", 1, 1, 100); }
+    function getEmrevTurnWithin() { return emrevIntVal("emrevTurnWithin", 1, 1, 20); }
+    function getEmrevMinVol() { return emrevNumVal("emrevMinVol", 0, 0, 1e15); }
+    function getEmrevTopN() { const v = String(document.getElementById("emrevTopN").value); return EMREV_TOPN_VALUES.includes(v) ? v : "150"; }
+    function getEmrevSort() { const v = document.getElementById("emrevSort").value; return EMREV_SORT_VALUES.includes(v) ? v : "vol"; }
+    function getEmrevBarMode() { const v = document.getElementById("emrevBarMode").value; return EMREV_BARMODES.includes(v) ? v : "closed"; }
+    function emrevAnyCond() { return getEmrevUseShort() || getEmrevUseLong() || getEmrevUseMacd(); }
+
+    // 캔들 수: EMA·MACD 워밍업(시드=첫 봉) + 유지/반전 여유 → 넉넉히 최소 300봉 (최대 1500)
+    function getEmrevNeedLimit() {
+      const warm = Math.max(getEmrevEmaShortPeriod(), getEmrevEmaLongPeriod(), Math.max(getEmrevMacdFast(), getEmrevMacdSlow()) + getEmrevMacdSignal());
+      const extra = Math.max(getEmrevHoldBars(), getEmrevTurnWithin()) + 4;
+      return Math.min(1500, Math.max(300, warm + 60 + extra));
+    }
+    // 10m은 바이낸스가 직접 제공하지 않으므로 5m를 두 배로 받아 합성
+    function emrevFetchPlan(tf, need) {
+      return tf === "10m"
+        ? { interval: "5m", limit: Math.min(1500, need * 2) }
+        : { interval: tf, limit: Math.min(1500, need) };
+    }
+
+    function normalizeEmrevInputs() {
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = String(v); };
+      set("emrevTopN", getEmrevTopN());
+      set("emrevMinVol", getEmrevMinVol());
+      set("emrevHoldBars", getEmrevHoldBars());
+      set("emrevTurnWithin", getEmrevTurnWithin());
+      set("emrevSort", getEmrevSort());
+      set("emrevBarMode", getEmrevBarMode());
+      set("emrevEmaShortPeriod", getEmrevEmaShortPeriod());
+      set("emrevEmaShortState", getEmrevEmaShortState());
+      set("emrevEmaLongPeriod", getEmrevEmaLongPeriod());
+      set("emrevEmaLongState", getEmrevEmaLongState());
+      set("emrevMacdFast", getEmrevMacdFast());
+      set("emrevMacdSlow", getEmrevMacdSlow());
+      set("emrevMacdSignal", getEmrevMacdSignal());
+      set("emrevMacdSeries", getEmrevMacdSeries());
+      set("emrevMacdState", getEmrevMacdState());
+    }
+
+    function saveEmrevSettings() {
+      try {
+        localStorage.setItem(EMREV_SETTINGS_KEY, JSON.stringify({
+          v: 1,
+          interval: getEmrevInterval(), topN: getEmrevTopN(), minVol: document.getElementById("emrevMinVol").value,
+          holdBars: document.getElementById("emrevHoldBars").value, within: document.getElementById("emrevTurnWithin").value,
+          sort: getEmrevSort(), barMode: getEmrevBarMode(),
+          useShort: getEmrevUseShort(), shortPeriod: document.getElementById("emrevEmaShortPeriod").value, shortState: getEmrevEmaShortState(),
+          useLong: getEmrevUseLong(), longPeriod: document.getElementById("emrevEmaLongPeriod").value, longState: getEmrevEmaLongState(),
+          useMacd: getEmrevUseMacd(), macdFast: document.getElementById("emrevMacdFast").value, macdSlow: document.getElementById("emrevMacdSlow").value,
+          macdSignal: document.getElementById("emrevMacdSignal").value, macdSeries: getEmrevMacdSeries(), macdState: getEmrevMacdState()
+        }));
+      } catch (e) {}
+    }
+
+    function loadEmrevSettings() {
+      const defaults = {
+        interval: "15m", topN: "150", minVol: "0", holdBars: "1", within: "1", sort: "vol", barMode: "closed",
+        shortPeriod: "20", shortState: "downTurn", longPeriod: "60", longState: "downTurn",
+        macdFast: "10", macdSlow: "15", macdSignal: "45", macdSeries: "macd", macdState: "downTurn"
+      };
+      let s = defaults;
+      try {
+        const raw = localStorage.getItem(EMREV_SETTINGS_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && typeof p === "object") s = Object.assign({}, defaults, p);
+        }
+      } catch (e) { s = defaults; }
+      emrevInterval = EMREV_INTERVALS.includes(s.interval) ? s.interval : "15m";
+      if (!EMREV_TOPN_VALUES.includes(String(s.topN))) s.topN = defaults.topN;
+      if (!EMREV_SORT_VALUES.includes(String(s.sort))) s.sort = defaults.sort;
+      if (!EMREV_BARMODES.includes(String(s.barMode))) s.barMode = defaults.barMode;
+      if (!EMREV_STATES.includes(String(s.shortState))) s.shortState = defaults.shortState;
+      if (!EMREV_STATES.includes(String(s.longState))) s.longState = defaults.longState;
+      if (!EMREV_STATES.includes(String(s.macdState))) s.macdState = defaults.macdState;
+      if (!EMREV_MACD_SERIES.includes(String(s.macdSeries))) s.macdSeries = defaults.macdSeries;
+      const el = id => document.getElementById(id);
+      el("emrevTopN").value = String(s.topN);
+      el("emrevMinVol").value = String(s.minVol);
+      el("emrevHoldBars").value = String(s.holdBars);
+      el("emrevTurnWithin").value = String(s.within);
+      el("emrevSort").value = String(s.sort);
+      el("emrevBarMode").value = String(s.barMode);
+      el("emrevUseEmaShort").checked = s.useShort !== false;
+      el("emrevEmaShortPeriod").value = String(s.shortPeriod);
+      el("emrevEmaShortState").value = String(s.shortState);
+      el("emrevUseEmaLong").checked = s.useLong !== false;
+      el("emrevEmaLongPeriod").value = String(s.longPeriod);
+      el("emrevEmaLongState").value = String(s.longState);
+      el("emrevUseMacd").checked = s.useMacd !== false;
+      el("emrevMacdFast").value = String(s.macdFast);
+      el("emrevMacdSlow").value = String(s.macdSlow);
+      el("emrevMacdSignal").value = String(s.macdSignal);
+      el("emrevMacdSeries").value = String(s.macdSeries);
+      el("emrevMacdState").value = String(s.macdState);
+      normalizeEmrevInputs();
+      syncEmrevUI();
+    }
+
+    function syncEmrevUI() {
+      const tf = getEmrevInterval();
+      EMREV_INTERVALS.forEach(t => {
+        const b = document.getElementById("emrevTf" + t);
+        if (b && b.classList) b.classList.toggle("active", t === tf);
+      });
+      const offMap = [
+        ["emrevCondShort", getEmrevUseShort()],
+        ["emrevCondLong", getEmrevUseLong()],
+        ["emrevCondMacd", getEmrevUseMacd()]
+      ];
+      offMap.forEach(pair => {
+        const row = document.getElementById(pair[0]);
+        if (row && row.classList) row.classList.toggle("is-off", !pair[1]);
+      });
+      const scanBtn = document.getElementById("emrevScanBtn");
+      if (scanBtn) scanBtn.disabled = emrevScanning || !emrevAnyCond();
+      const stopBtn = document.getElementById("emrevStopBtn");
+      if (stopBtn) stopBtn.disabled = !emrevScanning;
+    }
+
+    function emrevConfig() {
+      return {
+        tf: getEmrevInterval(),
+        useShort: getEmrevUseShort(), shortPeriod: getEmrevEmaShortPeriod(), shortState: getEmrevEmaShortState(),
+        useLong: getEmrevUseLong(), longPeriod: getEmrevEmaLongPeriod(), longState: getEmrevEmaLongState(),
+        useMacd: getEmrevUseMacd(), macdFast: getEmrevMacdFast(), macdSlow: getEmrevMacdSlow(), macdSignal: getEmrevMacdSignal(),
+        macdSeries: getEmrevMacdSeries(), macdState: getEmrevMacdState(),
+        holdBars: getEmrevHoldBars(), within: getEmrevTurnWithin(),
+        sort: getEmrevSort(), barMode: getEmrevBarMode(),
+        minVol: getEmrevMinVol(), topN: getEmrevTopN()
+      };
+    }
+
+    // 직전 봉들로부터 같은 방향(상승/하락) 기울기 연속 횟수
+    function emrevConsecSteps(series, i, dir) {
+      let cnt = 0;
+      for (let k = i; k >= 1; k--) {
+        const a = series[k], b = series[k - 1];
+        if (!Number.isFinite(a) || !Number.isFinite(b)) break;
+        if (dir < 0 ? a < b : a > b) cnt++; else break;
+      }
+      return cnt;
+    }
+    // 부호(양/음) 연속 봉 수
+    function emrevConsecSign(series, i, sign) {
+      let cnt = 0;
+      for (let k = i; k >= 0; k--) {
+        const v = series[k];
+        if (!Number.isFinite(v)) break;
+        if (sign < 0 ? v < 0 : v > 0) cnt++; else break;
+      }
+      return cnt;
+    }
+    // 기울기 상태 4종 (i = 판정 봉)
+    //  하락반전: prev >= prev2 && curr < prev  (최근 within봉 안의 전환 봉 · 기본 within=1 → 현재 봉)
+    //  하락유지: curr < prev && prev < prev2 && … holdBars+1봉 연속 하락 (기본 holdBars=1 → 현재·직전 모두 하락)
+    //  상승반전: prev <= prev2 && curr > prev
+    //  상승유지: curr > prev && prev > prev2 && … holdBars+1봉 연속 상승
+    function emrevSlopeStateAt(series, i, holdBars, within) {
+      if (i < 2) return "none";
+      const lo = Math.max(2, i - within + 1);
+      for (let k = i; k >= lo; k--) {
+        const c = series[k], p = series[k - 1], p2 = series[k - 2];
+        if (!Number.isFinite(c) || !Number.isFinite(p) || !Number.isFinite(p2)) break;
+        if (p >= p2 && c < p) return "downTurn";
+        if (p <= p2 && c > p) return "upTurn";
+      }
+      const c = series[i], p = series[i - 1];
+      if (!Number.isFinite(c) || !Number.isFinite(p)) return "none";
+      const need = holdBars + 1;
+      if (c < p && emrevConsecSteps(series, i, -1) >= need) return "downHold";
+      if (c > p && emrevConsecSteps(series, i, +1) >= need) return "upHold";
+      if (c === p) return "flat";
+      return "none";
+    }
+    // 데드/골든크로스 상태 4종 (hist = MACD − Signal)
+    //  하락반전 = 데드크로스(prev >= 0 → curr < 0), 상승반전 = 골든크로스(prev <= 0 → curr > 0)
+    //  하락유지 = 히스토그램 음(−) holdBars+1봉 연속, 상승유지 = 양(+) holdBars+1봉 연속
+    function emrevCrossStateAt(hist, i, holdBars, within) {
+      if (i < 1) return "none";
+      const lo = Math.max(1, i - within + 1);
+      for (let k = i; k >= lo; k--) {
+        const c = hist[k], p = hist[k - 1];
+        if (!Number.isFinite(c) || !Number.isFinite(p)) break;
+        if (p >= 0 && c < 0) return "downTurn";
+        if (p <= 0 && c > 0) return "upTurn";
+      }
+      const need = holdBars + 1;
+      if (hist[i] < 0 && emrevConsecSign(hist, i, -1) >= need) return "downHold";
+      if (hist[i] > 0 && emrevConsecSign(hist, i, +1) >= need) return "upHold";
+      if (hist[i] === 0) return "flat";
+      return "none";
+    }
+    // 체크한 조건의 선택 상태들이 모두 하락 계열/상승 계열/혼합인지
+    function emrevDirClassOf(states) {
+      if (!states || !states.length) return "none";
+      const down = states.every(s => s === "downTurn" || s === "downHold");
+      const up = states.every(s => s === "upTurn" || s === "upHold");
+      return down ? "down" : up ? "up" : "mix";
+    }
+
+    function buildEmrevContext(kl, nowMs, cfg) {
+      const n = kl ? kl.length : 0;
+      if (!n) return null;
+      const close = new Array(n), ct = new Array(n);
+      for (let i = 0; i < n; i++) {
+        close[i] = parseFloat(kl[i][4]);
+        ct[i] = Number(kl[i][6]);
+      }
+      const now = nowMs !== undefined ? nowMs : Date.now();
+      let closedIdx = n - 1;
+      while (closedIdx >= 0 && ct[closedIdx] > now) closedIdx--;
+      const liveIdx = closedIdx < n - 1 ? n - 1 : -1;
+      const m = calcMacd(close, cfg.macdFast, cfg.macdSlow, cfg.macdSignal);
+      return {
+        n, ct, close, closedIdx, liveIdx,
+        emaShort: ema(close, cfg.shortPeriod),
+        emaLong: ema(close, cfg.longPeriod),
+        macd: m
+      };
+    }
+
+    function emrevCondStateAt(kind, ctx, i, cfg) {
+      if (kind === "short") {
+        if (i + 1 < cfg.shortPeriod) return "none";
+        return emrevSlopeStateAt(ctx.emaShort, i, cfg.holdBars, cfg.within);
+      }
+      if (kind === "long") {
+        if (i + 1 < cfg.longPeriod) return "none";
+        return emrevSlopeStateAt(ctx.emaLong, i, cfg.holdBars, cfg.within);
+      }
+      if (kind === "macd") {
+        if (i + 1 < cfg.macdSlow + cfg.macdSignal) return "none";
+        if (cfg.macdSeries === "cross") return emrevCrossStateAt(ctx.macd.hist, i, cfg.holdBars, cfg.within);
+        const s = cfg.macdSeries === "hist" ? ctx.macd.hist : cfg.macdSeries === "signal" ? ctx.macd.signal : ctx.macd.macd;
+        return emrevSlopeStateAt(s, i, cfg.holdBars, cfg.within);
+      }
+      return "none";
+    }
+
+    function emrevSortList(arr, key) {
+      const cp = arr.slice();
+      if (key === "chgDesc") cp.sort((a, b) => (b.changePct || 0) - (a.changePct || 0));
+      else if (key === "chgAsc") cp.sort((a, b) => (a.changePct || 0) - (b.changePct || 0));
+      else if (key === "name") cp.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+      else cp.sort((a, b) => (b.quoteVol || 0) - (a.quoteVol || 0));
+      return cp;
+    }
+
+    function makeEmrevItem(sym, pair, ctx, i, barKind, cfg, checked, states, dirClass) {
+      const t = emrevTickerMap.get(sym) || pair;
+      const tickerPx = t ? parseFloat(t.lastPrice) : NaN;
+      const price = Number.isFinite(tickerPx) && tickerPx > 0 ? tickerPx : ctx.close[i];
+      const mk = ctx.macd;
+      const series = cfg.macdSeries;
+      const cur = series === "hist" ? mk.hist[i] : series === "signal" ? mk.signal[i] : series === "cross" ? mk.hist[i] : mk.macd[i];
+      const prev = series === "hist" ? mk.hist[i - 1] : series === "signal" ? mk.signal[i - 1] : series === "cross" ? mk.hist[i - 1] : mk.macd[i - 1];
+      return {
+        symbol: sym, name: sym.replace("USDT", ""), tf: cfg.tf, barKind, barIdx: i, barTime: formatKst(ctx.ct[i]),
+        price, changePct: t ? parseFloat(t.priceChangePercent) : 0, quoteVol: t ? parseFloat(t.quoteVolume) : 0,
+        dirClass,
+        matched: checked.map(c => (c.key === "short" ? "단기EMA" : c.key === "long" ? "장기EMA" : "MACD") + " " + EMREV_STATE_LABEL[c.state]),
+        states: { short: states.short, long: states.long, macd: states.macd },
+        emaShort: { period: cfg.shortPeriod, curr: ctx.emaShort[i], prev: ctx.emaShort[i - 1] },
+        emaLong: { period: cfg.longPeriod, curr: ctx.emaLong[i], prev: ctx.emaLong[i - 1] },
+        macdInfo: {
+          fast: cfg.macdFast, slow: cfg.macdSlow, sigPeriod: cfg.macdSignal, series,
+          curr: cur, prev,
+          macd: mk.macd[i], signalVal: mk.signal[i], hist: mk.hist[i],
+          prevMacd: mk.macd[i - 1], prevSignal: mk.signal[i - 1], prevHist: mk.hist[i - 1]
+        }
+      };
+    }
+
+    function computeEmrevSignals() {
+      const cfg = emrevConfig();
+      const tf = cfg.tf;
+      const nowMs = Date.now();
+      const checked = [];
+      if (cfg.useShort) checked.push({ key: "short", state: cfg.shortState });
+      if (cfg.useLong) checked.push({ key: "long", state: cfg.longState });
+      if (cfg.useMacd) checked.push({ key: "macd", state: cfg.macdState });
+      const dirClass = emrevDirClassOf(checked.map(c => c.state));
+      const closed = [], live = [];
+      const times = { closed: "", live: "" };
+      if (checked.length === 0) {
+        emrevData = { tf, at: formatKst(nowMs), barMode: cfg.barMode, times, dirClass: "none", closed: [], live: [], cfg };
+        updateEmrevCounts();
+        renderEmrevResults();
+        return;
+      }
+      const includeLive = cfg.barMode === "includeLive";
+      const minIdx = Math.max(2, cfg.within + 1, cfg.holdBars + 1);
+      for (const pair of emrevPairs) {
+        const sym = pair.symbol;
+        const kl = emrevKlinesCache.get(`${sym}|${tf}`);
+        if (!kl || kl.length < 10) continue;
+        const ctx = buildEmrevContext(kl, nowMs, cfg);
+        if (!ctx) continue;
+        const ci = ctx.closedIdx, li = ctx.liveIdx;
+        if (ci >= 0 && !times.closed) times.closed = formatKst(ctx.ct[ci]);
+        if (li >= 0 && !times.live) times.live = formatKst(ctx.ct[li]);
+        const checks = [];
+        if (ci >= 0) checks.push({ i: ci, kind: "closed" });
+        if (includeLive && li >= 0) checks.push({ i: li, kind: "live" });
+        for (const c of checks) {
+          if (c.i < minIdx) continue;
+          let ok = true;
+          const states = {};
+          for (const cond of checked) {
+            const st = emrevCondStateAt(cond.key, ctx, c.i, cfg);
+            states[cond.key] = st;
+            if (st !== cond.state) { ok = false; break; }
+          }
+          if (!ok) continue;
+          // 체크하지 않은 조건도 실제 상태 배지용으로 계산
+          if (!cfg.useShort) states.short = emrevCondStateAt("short", ctx, c.i, cfg);
+          if (!cfg.useLong) states.long = emrevCondStateAt("long", ctx, c.i, cfg);
+          if (!cfg.useMacd) states.macd = emrevCondStateAt("macd", ctx, c.i, cfg);
+          const item = makeEmrevItem(sym, pair, ctx, c.i, c.kind, cfg, checked, states, dirClass);
+          (c.kind === "closed" ? closed : live).push(item);
+        }
+      }
+      emrevData = {
+        tf, at: formatKst(nowMs), barMode: cfg.barMode, times, dirClass,
+        closed: emrevSortList(closed, cfg.sort), live: emrevSortList(live, cfg.sort), cfg
+      };
+      updateEmrevCounts();
+      renderEmrevResults();
+    }
+
+    function emrevUniqueCount() {
+      const s = new Set();
+      emrevData.closed.forEach(x => s.add(x.symbol));
+      emrevData.live.forEach(x => s.add(x.symbol));
+      return s.size;
+    }
+
+    function emrevCondSummary(cfg) {
+      const p = [];
+      if (cfg.useShort) p.push(`단기EMA(${cfg.shortPeriod}) ${EMREV_STATE_LABEL[cfg.shortState]}`);
+      if (cfg.useLong) p.push(`장기EMA(${cfg.longPeriod}) ${EMREV_STATE_LABEL[cfg.longState]}`);
+      if (cfg.useMacd) p.push(`MACD(${cfg.macdFast},${cfg.macdSlow},${cfg.macdSignal}) ${EMREV_MACD_SERIES_SHORT[cfg.macdSeries]} ${EMREV_STATE_LABEL[cfg.macdState]}`);
+      return p.length ? p.join(" AND ") : "체크한 조건 없음";
+    }
+
+    function updateEmrevCounts() {
+      const d = emrevData;
+      const total = emrevUniqueCount();
+      const countEl = document.getElementById("emrevCountTotal");
+      countEl.textContent = String(total);
+      document.getElementById("emrevSubTotal").textContent = `확정봉 ${d.closed.length} · 진행봉 ${d.live.length} · 고유 ${total}종목`;
+      const card = document.getElementById("emrevSummaryCard");
+      if (card && card.classList) {
+        card.classList.toggle("active-red", d.dirClass === "down");
+        card.classList.toggle("active-green", d.dirClass === "up");
+      }
+      if (countEl.classList) {
+        countEl.classList.toggle("c-red", d.dirClass === "down");
+        countEl.classList.toggle("c-green", d.dirClass === "up");
+      }
+      document.getElementById("emrevDirLabel").textContent =
+        d.dirClass === "down" ? "하락 계열 (하락반전·하락유지)" :
+        d.dirClass === "up" ? "상승 계열 (상승반전·상승유지)" :
+        d.dirClass === "mix" ? "혼합 (하락+상승 조합)" : "—";
+      const cfg = d.cfg || emrevConfig();
+      const parts = [];
+      if (cfg.useShort) parts.push(`단기EMA ${cfg.shortPeriod} ${EMREV_STATE_LABEL[cfg.shortState]}`);
+      if (cfg.useLong) parts.push(`장기EMA ${cfg.longPeriod} ${EMREV_STATE_LABEL[cfg.longState]}`);
+      if (cfg.useMacd) parts.push(`MACD ${cfg.macdFast},${cfg.macdSlow},${cfg.macdSignal}(${EMREV_MACD_SERIES_SHORT[cfg.macdSeries]}) ${EMREV_STATE_LABEL[cfg.macdState]}`);
+      document.getElementById("emrevDirSub").textContent = parts.length ? parts.join(" · ") : "체크한 조건 없음";
+    }
+
+    function emrevStatusLabel() {
+      const d = emrevData;
+      const cfg = d.cfg;
+      if (!cfg || !(cfg.useShort || cfg.useLong || cfg.useMacd)) return "조건을 1개 이상 체크해 주세요";
+      const parts = [`상위 ${emrevPairs.length}개`, d.tf];
+      if (cfg.useShort) parts.push(`단기EMA ${cfg.shortPeriod} ${EMREV_STATE_LABEL[cfg.shortState]}`);
+      if (cfg.useLong) parts.push(`장기EMA ${cfg.longPeriod} ${EMREV_STATE_LABEL[cfg.longState]}`);
+      if (cfg.useMacd) parts.push(`MACD ${cfg.macdFast},${cfg.macdSlow},${cfg.macdSignal}(${EMREV_MACD_SERIES_SHORT[cfg.macdSeries]}) ${EMREV_STATE_LABEL[cfg.macdState]}`);
+      parts.push(`충족 ${emrevUniqueCount()}`);
+      if (d.times.closed) parts.push(`확정봉 ${d.times.closed}`);
+      if (cfg.barMode === "includeLive" && d.times.live) parts.push(`진행봉 ${d.times.live}`);
+      return `완료 (${d.at} KST · ${parts.join(" · ")})`;
+    }
+
+    function emrevSlopePct(curr, prev) {
+      if (!Number.isFinite(curr) || !Number.isFinite(prev) || prev === 0) return null;
+      return (curr / prev - 1) * 100;
+    }
+    function emrevSigned(v) {
+      if (!Number.isFinite(v)) return "—";
+      return (v > 0 ? "+" : "") + formatIndicator(v);
+    }
+    function emrevBadge(state) {
+      const st = EMREV_STATES.includes(state) ? state : (state === "flat" ? "flat" : "none");
+      return `<span class="emrev-state st-${st}">${EMREV_STATE_LABEL[st] || "—"}</span>`;
+    }
+
+    function makeEmrevCard(it) {
+      const cls = it.dirClass === "down" ? "is-down" : it.dirClass === "up" ? "is-up" : "is-mix";
+      const tvUrl = `https://www.binance.com/ko/futures/${it.symbol}`;
+      const chgColor = it.changePct >= 0 ? "c-green" : "c-red";
+      const chgSign = it.changePct >= 0 ? "+" : "";
+      const kindPill = it.barKind === "closed"
+        ? `<span class="pill pill-new">확정봉</span>`
+        : `<span class="pill pill-vol">진행봉</span>`;
+      const pillCls = it.dirClass === "up" ? "pill-green" : it.dirClass === "down" ? "pill-red" : "pill-new";
+      const matchedPills = it.matched.map(m => `<span class="pill ${pillCls}">✅ ${m}</span>`).join("");
+      const sp = emrevSlopePct(it.emaShort.curr, it.emaShort.prev);
+      const lp = emrevSlopePct(it.emaLong.curr, it.emaLong.prev);
+      const m = it.macdInfo;
+      const seriesLabel = EMREV_MACD_SERIES_SHORT[m.series] || m.series;
+      const fmtPct = p => p === null ? "—" : `${p >= 0 ? "+" : ""}${p.toFixed(3)}%`;
+      return `
+          <div class="emrev-card ${cls}">
+            <div class="emrev-top">
+              <div class="coin-name">
+                ${it.name}
+                ${matchedPills}
+                <span class="pill pill-vol">${it.tf}</span>
+                ${kindPill}
+              </div>
+              <div class="mabb-top-right">
+                <div class="coin-price">$${formatPrice(it.price)}</div>
+                <div class="coin-links">
+                  <button class="mini-link" onclick="copyTicker('${it.symbol}')">복사</button>
+                  <a class="mini-link" href="${tvUrl}" target="_blank" rel="noopener">차트 ↗</a>
+                </div>
+              </div>
+            </div>
+            <div class="emrev-cells">
+              <div class="emrev-cell">
+                <div class="lv-k">단기 EMA ${it.emaShort.period} ${emrevBadge(it.states.short)}</div>
+                <div class="lv-v">$${formatPrice(it.emaShort.curr)}</div>
+                <div class="lv-p">직전 $${formatPrice(it.emaShort.prev)} · 기울기 ${fmtPct(sp)}</div>
+              </div>
+              <div class="emrev-cell">
+                <div class="lv-k">장기 EMA ${it.emaLong.period} ${emrevBadge(it.states.long)}</div>
+                <div class="lv-v">$${formatPrice(it.emaLong.curr)}</div>
+                <div class="lv-p">직전 $${formatPrice(it.emaLong.prev)} · 기울기 ${fmtPct(lp)}</div>
+              </div>
+              <div class="emrev-cell">
+                <div class="lv-k">MACD(${m.fast},${m.slow},${m.sigPeriod}) ${seriesLabel} ${emrevBadge(it.states.macd)}</div>
+                <div class="lv-v">${emrevSigned(m.curr)}</div>
+                <div class="lv-p">직전 ${emrevSigned(m.prev)} · MACD ${emrevSigned(m.macd)} · Signal ${emrevSigned(m.signalVal)} · Hist ${emrevSigned(m.hist)}</div>
+              </div>
+            </div>
+            <div class="coin-meta">
+              기준 봉 ${it.barTime} KST (${it.barKind === "closed" ? "확정봉 마감" : "진행봉 · 현재가 기준"}) · 24h <span class="${chgColor}">${chgSign}${it.changePct.toFixed(2)}%</span> · 거래대금 $${formatVol(it.quoteVol)}
+            </div>
+          </div>`;
+    }
+
+    function renderEmrevResults() {
+      const area = document.getElementById("emrevResultsArea");
+      const cfg = emrevConfig();
+      if (!(cfg.useShort || cfg.useLong || cfg.useMacd)) {
+        area.innerHTML = `<div class="empty-box">조건을 <b>1개 이상 체크</b>해 주세요.<br>단기 EMA · 장기 EMA · MACD 중 하나만 체크해 검색할 수도 있고, 여러 개를 체크하면 모두(AND) 충족하는 종목만 찾습니다.</div>`;
+        return;
+      }
+      if (!emrevHasScanned) {
+        area.innerHTML = `<div class="empty-box">분봉·조건·방향 상태를 설정하고 <b>🔍 스캔</b>을 누르면, 체크한 모든 조건이 선택한 방향 상태와 일치하는 종목이 여기에 표시됩니다.</div>`;
+        return;
+      }
+      const d = emrevData;
+      const tf = d.tf;
+      const dirTxt = d.dirClass === "down" ? "하락 조건충족" : d.dirClass === "up" ? "상승 조건충족" : "혼합 조건충족";
+      const condLine = d.cfg ? emrevCondSummary(d.cfg) : "";
+      let html = "";
+      html += `<div class="section-label"><span>✅ ${dirTxt} · 확정봉 (${tf} 마감 ${d.times.closed || "-"} KST)</span><span>${d.closed.length}종목</span></div>`;
+      html += `<div class="emrev-times">조건: ${condLine} · 판정 봉 = 마지막 확정봉 (${tf} · ${d.times.closed || "-"} KST 마감)</div>`;
+      html += d.closed.length
+        ? `<div class="coin-list">` + d.closed.map(makeEmrevCard).join("") + `</div>`
+        : `<div class="empty-box">${tf} 확정봉 기준, 선택한 조건·방향 상태를 모두 충족한 종목이 없습니다.</div>`;
+      if (d.barMode === "includeLive") {
+        html += `<div class="section-label"><span>⏳ ${dirTxt} · 진행봉 (마감 전 · 현재가 기준)</span><span>${d.live.length}종목</span></div>`;
+        html += `<div class="emrev-times">기준 봉 = 진행 중인 ${tf} 봉 (${d.times.live || "-"} KST 마감 예정 · 마감 전이라 값이 바뀔 수 있음)</div>`;
+        html += d.live.length
+          ? `<div class="coin-list">` + d.live.map(makeEmrevCard).join("") + `</div>`
+          : `<div class="empty-box">${tf} 진행봉 기준, 선택한 조건·방향 상태를 모두 충족한 종목이 없습니다.</div>`;
+      }
+      area.innerHTML = html;
+    }
+
+    function setEmrevInterval(tf) {
+      if (!EMREV_INTERVALS.includes(tf)) return;
+      emrevInterval = tf;
+      normalizeEmrevInputs();
+      saveEmrevSettings();
+      syncEmrevUI();
+      if (emrevHasScanned && !emrevScanning) runEmrevScan(false);
+    }
+
+    function onEmrevCondToggle() {
+      normalizeEmrevInputs();
+      saveEmrevSettings();
+      syncEmrevUI();
+      if (!emrevHasScanned) {
+        if (!emrevAnyCond()) renderEmrevResults();
+        return;
+      }
+      if (!emrevAnyCond()) {
+        document.getElementById("emrevStatusText").textContent = "조건을 1개 이상 체크해 주세요";
+        computeEmrevSignals();
+        return;
+      }
+      recomputeEmrevFromCache();
+    }
+
+    function onEmrevStateChange() {
+      normalizeEmrevInputs();
+      saveEmrevSettings();
+      syncEmrevUI();
+      if (emrevHasScanned) recomputeEmrevFromCache();
+    }
+
+    function recomputeEmrevFromCache() {
+      normalizeEmrevInputs();
+      saveEmrevSettings();
+      syncEmrevUI();
+      if (!emrevHasScanned || emrevKlinesCache.size === 0) return;
+      if (!emrevAnyCond()) {
+        document.getElementById("emrevStatusText").textContent = "조건을 1개 이상 체크해 주세요";
+        computeEmrevSignals();
+        return;
+      }
+      if (getEmrevNeedLimit() > emrevCachedNeed && !emrevScanning) { runEmrevScan(false); return; }
+      computeEmrevSignals();
+      document.getElementById("emrevStatusText").textContent = emrevStatusLabel();
+    }
+
+    function resetEmrevDefaults() {
+      try { localStorage.removeItem(EMREV_SETTINGS_KEY); } catch (e) {}
+      emrevInterval = "15m";
+      const el = id => document.getElementById(id);
+      el("emrevTopN").value = "150";
+      el("emrevMinVol").value = "0";
+      el("emrevHoldBars").value = "1";
+      el("emrevTurnWithin").value = "1";
+      el("emrevSort").value = "vol";
+      el("emrevBarMode").value = "closed";
+      el("emrevUseEmaShort").checked = true;
+      el("emrevEmaShortPeriod").value = "20";
+      el("emrevEmaShortState").value = "downTurn";
+      el("emrevUseEmaLong").checked = true;
+      el("emrevEmaLongPeriod").value = "60";
+      el("emrevEmaLongState").value = "downTurn";
+      el("emrevUseMacd").checked = true;
+      el("emrevMacdFast").value = "10";
+      el("emrevMacdSlow").value = "15";
+      el("emrevMacdSignal").value = "45";
+      el("emrevMacdSeries").value = "macd";
+      el("emrevMacdState").value = "downTurn";
+      normalizeEmrevInputs();
+      saveEmrevSettings();
+      syncEmrevUI();
+      if (emrevHasScanned && !emrevScanning) recomputeEmrevFromCache();
+    }
+
+    function stopEmrevScan() {
+      if (emrevScanning) emrevCancel = true;
+    }
+
+    async function runEmrevScan(isAuto) {
+      if (emrevScanning) return;
+      if (isAuto && activeView !== "emrev") return;
+      const cfg = emrevConfig();
+      const statusText = document.getElementById("emrevStatusText");
+      if (!(cfg.useShort || cfg.useLong || cfg.useMacd)) {
+        statusText.textContent = "조건을 1개 이상 체크해 주세요";
+        syncEmrevUI();
+        renderEmrevResults();
+        return;
+      }
+      emrevScanning = true;
+      emrevCancel = false;
+      const btn = document.getElementById("emrevScanBtn");
+      const progressWrap = document.getElementById("emrevProgressWrap");
+      const progressBar = document.getElementById("emrevProgressBar");
+      btn.disabled = true;
+      btn.textContent = "스캔 중...";
+      syncEmrevUI(); // 중단 버튼 활성 · 스캔 버튼 비활성
+      progressWrap.style.display = "block";
+      progressBar.style.width = "5%";
+      statusText.textContent = "바이낸스 선물 종목 목록 불러오는 중...";
+      normalizeEmrevInputs();
+      const tf = cfg.tf;
+      const topN = getEmrevTopN();
+      const minVol = getEmrevMinVol();
+      const need = getEmrevNeedLimit();
+      const plan = emrevFetchPlan(tf, need);
+      saveEmrevSettings();
+      let failed = 0, done = 0, total = 0;
+      try {
+        const [exInfo, tickers] = await Promise.all([
+          fetchJson("/exchangeInfo"),
+          fetchJson("/ticker/24hr")
+        ]);
+        const validSyms = new Set(
+          exInfo.symbols
+            .filter(s => s.status === "TRADING" && s.contractType === "PERPETUAL" && s.quoteAsset === "USDT")
+            .map(s => s.symbol)
+        );
+        let pairs = tickers
+          .filter(t => validSyms.has(t.symbol) && parseFloat(t.quoteVolume) > 0 && parseFloat(t.quoteVolume) >= minVol)
+          .sort((a, b) => parseFloat(b.quoteVolume) - parseFloat(a.quoteVolume));
+        if (topN !== "all") pairs = pairs.slice(0, parseInt(topN, 10));
+        const tickerMap = new Map();
+        pairs.forEach(t => tickerMap.set(t.symbol, t));
+
+        // 같은 타임프레임·같은 limit·같은 종목 목록이면 받아 둔 캔들 재사용
+        const prevSyms = emrevPairs.map(p => p.symbol).join(",");
+        const nextSyms = pairs.map(p => p.symbol).join(",");
+        if (emrevCachedTf !== tf || emrevCachedLimit !== plan.limit || prevSyms !== nextSyms) emrevKlinesCache = new Map();
+        emrevPairs = pairs;
+        emrevTickerMap = tickerMap;
+        emrevCachedTf = tf;
+        emrevCachedLimit = plan.limit;
+        emrevCachedNeed = need;
+
+        const tasks = [];
+        for (const pair of pairs) {
+          const key = `${pair.symbol}|${tf}`;
+          if (!emrevKlinesCache.has(key)) tasks.push({ sym: pair.symbol, tf, key });
+        }
+        total = tasks.length;
+        // 요청 가중치에 맞춘 간격(분당 한도 2400의 절반 이하로 유지)
+        const weight = plan.limit < 100 ? 1 : plan.limit < 500 ? 2 : plan.limit < 1000 ? 5 : 10;
+        const gapMs = Math.max(60, weight * 35);
+        const pace = () => {
+          const now = Date.now();
+          const slot = Math.max(now, emrevNextRequestSlot);
+          emrevNextRequestSlot = slot + gapMs;
+          const wait = slot - now;
+          return wait > 0 ? new Promise(r => setTimeout(r, wait)) : Promise.resolve();
+        };
+        const fetchOne = async (job) => {
+          const url = `/klines?symbol=${job.sym}&interval=${plan.interval}&limit=${plan.limit}`;
+          try {
+            const raw = await fetchJson(url);
+            if (Array.isArray(raw) && raw.length) {
+              const kl = tf === "10m" ? aggregate5mTo10m(raw) : raw;
+              if (kl && kl.length) emrevKlinesCache.set(job.key, kl); else failed++;
+            } else failed++;
+          } catch (e) {
+            // 한 번 더 재시도 (429·일시 오류 대비)
+            await new Promise(r => setTimeout(r, 600));
+            try {
+              const raw2 = await fetchJson(url);
+              if (Array.isArray(raw2) && raw2.length) {
+                const kl2 = tf === "10m" ? aggregate5mTo10m(raw2) : raw2;
+                if (kl2 && kl2.length) emrevKlinesCache.set(job.key, kl2); else failed++;
+              } else failed++;
+            } catch (e2) { failed++; }
+          }
+        };
+        const worker = async () => {
+          while (tasks.length) {
+            if (emrevCancel) break;
+            await pace();
+            if (emrevCancel) break;
+            const job = tasks.shift();
+            if (!job) break;
+            await fetchOne(job);
+            done++;
+            progressBar.style.width = `${Math.min(100, Math.round((done / Math.max(1, total)) * 100))}%`;
+            statusText.textContent = `스캔 중... ${done}/${total} (${job.sym} ${tf})`;
+          }
+        };
+        emrevNextRequestSlot = 0;
+        const workers = [];
+        const wn = Math.min(EMREV_CONCURRENCY, Math.max(1, total));
+        for (let w = 0; w < wn; w++) workers.push(worker());
+        await Promise.all(workers);
+
+        if (emrevCancel) {
+          statusText.textContent = `중단됨 (${done}/${total}건 수집 · 결과 갱신 안 함)`;
+        } else {
+          emrevHasScanned = true;
+          computeEmrevSignals();
+          statusText.textContent = emrevStatusLabel();
+          if (failed > 0) statusText.textContent += ` · 일부 ${failed}건 실패`;
+        }
+      } catch (err) {
+        statusText.textContent = `오류 발생: ${err.message} (네트워크/지역 제한 확인)`;
+      } finally {
+        emrevScanning = false;
+        emrevCancel = false;
+        btn.textContent = "🔍 스캔";
+        syncEmrevUI();
+        setTimeout(() => { progressWrap.style.display = "none"; }, 400);
+      }
+    }
+
+    document.getElementById("emrevTopN").addEventListener("change", () => {
+      normalizeEmrevInputs();
+      saveEmrevSettings();
+      syncEmrevUI();
+      if (emrevHasScanned && !emrevScanning) runEmrevScan(false);
+    });
+    document.getElementById("emrevMinVol").addEventListener("input", saveEmrevSettings);
+    document.getElementById("emrevMinVol").addEventListener("change", () => {
+      normalizeEmrevInputs();
+      saveEmrevSettings();
+      if (emrevHasScanned && !emrevScanning) runEmrevScan(false);
+    });
+    ["emrevEmaShortPeriod", "emrevEmaLongPeriod", "emrevMacdFast", "emrevMacdSlow", "emrevMacdSignal", "emrevHoldBars", "emrevTurnWithin"].forEach(id => {
+      document.getElementById(id).addEventListener("input", saveEmrevSettings);
+      document.getElementById(id).addEventListener("change", onEmrevStateChange);
+    });
+    ["emrevEmaShortState", "emrevEmaLongState", "emrevMacdSeries", "emrevMacdState", "emrevSort", "emrevBarMode"].forEach(id => {
+      document.getElementById(id).addEventListener("change", onEmrevStateChange);
+    });
+    ["emrevUseEmaShort", "emrevUseEmaLong", "emrevUseMacd"].forEach(id => {
+      document.getElementById(id).addEventListener("change", onEmrevCondToggle);
+    });
+
+    window.addEventListener("load", () => { loadSettings(); loadRecSettings(); loadHiddenSettings(); loadBandSettings(); loadDualSettings(); loadLeg2Settings(); loadScalpSettings(); loadDcbbSettings(); loadMabbSettings(); loadMultiMacdSettings(); loadEmrevSettings(); runScan(false); });
   </script>
 </body>
 </html>
