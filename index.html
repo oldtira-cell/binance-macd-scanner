@@ -9359,6 +9359,8 @@
         return;
       }
       if (getEmrevNeedLimit() > emrevCachedNeed && !emrevScanning) { runEmrevScan(false); return; }
+      // 기본값 복원 등으로 타임프레임이 캐시와 달라졌으면 다시 받는다
+      if (emrevCachedTf !== getEmrevInterval() && !emrevScanning) { runEmrevScan(false); return; }
       computeEmrevSignals();
       document.getElementById("emrevStatusText").textContent = emrevStatusLabel();
     }
