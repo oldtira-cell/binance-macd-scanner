@@ -649,10 +649,10 @@
     .dcbb-open summary::-webkit-details-marker { display: none; }
     .dcbb-open[open] summary { margin-bottom: 8px; }
 
-    /* MA·BB 크로스 탭 (8번째) · 멀티MACD 탭 (9번째) · EMA·MACD추세 탭 (10번째) */
-    /* 데스크톱: 첫 줄에 기존 7탭(1/7씩), 다음 줄에 MA·BB크로스 | 멀티MACD | EMA·MACD추세 (1/3씩) */
+    /* MA·BB 크로스 탭 (8번째) · 멀티MACD 탭 (9번째) · EMA·MACD추세 탭 (10번째) · 파동검색 탭 (11번째) */
+    /* 데스크톱: 첫 줄에 기존 7탭(1/7씩), 다음 줄에 MA·BB크로스 | 멀티MACD | EMA·MACD추세 | 파동검색 (1/4씩) */
     .view-tabs .view-tab:nth-child(-n+7) { flex: 1 1 calc((100% - 30px) / 7); }
-    #viewTabMabb, #viewTabMultiMacd, #viewTabEmrev { flex: 1 1 calc((100% - 10px) / 3); }
+    #viewTabMabb, #viewTabMultiMacd, #viewTabEmrev, #viewTabWave { flex: 1 1 calc((100% - 15px) / 4); }
     .mabb-banner {
       background: rgba(240, 185, 11, 0.08);
       border: 1px solid rgba(240, 185, 11, 0.35);
@@ -919,9 +919,127 @@
     .emrev-state.st-upHold { color: #22d3ee; background: rgba(34, 211, 238, 0.13); border-color: rgba(34, 211, 238, 0.55); }
     .emrev-state.st-flat, .emrev-state.st-none { color: var(--muted); background: rgba(148, 163, 184, 0.12); border-color: rgba(148, 163, 184, 0.35); }
 
+    /* 🌊 파동검색 탭 (11번째) */
+    .wave-banner {
+      background: rgba(240, 185, 11, 0.08);
+      border: 1px solid rgba(240, 185, 11, 0.35);
+      color: #f0d98a;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      line-height: 1.55;
+      margin-bottom: 10px;
+    }
+    .wave-section-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 6px 2px 6px;
+      letter-spacing: 0.02em;
+    }
+    .wave-tf-row {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 5px;
+      margin-bottom: 4px;
+    }
+    .wave-tf-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 8px 2px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .wave-tf-btn.active {
+      background: var(--yellow-bg);
+      border-color: var(--yellow);
+      color: var(--yellow);
+    }
+    .wave-tf-note { font-size: 10.5px; color: var(--muted); margin: 0 2px 10px; line-height: 1.5; }
+    .wave-cond {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 9px;
+      margin-bottom: 7px;
+    }
+    .wave-cond.is-off { opacity: 0.55; }
+    .wave-cond-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .wave-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .wave-check input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: #f0b90b;
+      cursor: pointer;
+      margin: 0;
+    }
+    .wave-cond-note { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+    .wave-cond-fields {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(98px, 1fr));
+      gap: 6px;
+    }
+    .wave-cond-fields .field label { font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .wave-cond-fields .field input, .wave-cond-fields .field select { padding: 6px 7px; font-size: 12.5px; }
+    .wave-vars { grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .wave-vars .field label { font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .wave-vars .field input, .wave-vars .field select { padding: 6px 7px; font-size: 12.5px; }
+    .wave-action-row { grid-template-columns: 1.6fr 1fr 1fr; gap: 7px; margin-bottom: 10px; }
+    .wave-action-row .btn { padding: 9px 6px; font-size: 12.5px; }
+    .wave-times { font-size: 10.5px; color: var(--muted); margin: -2px 2px 8px; line-height: 1.5; }
+    .wave-legend { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; margin: 0 2px 10px; }
+    .wave-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+    }
+    .wave-card.is-long { border-color: var(--green); background: linear-gradient(120deg, rgba(14, 203, 129, 0.09), var(--card) 60%); }
+    .wave-card.is-short { border-color: var(--red); background: linear-gradient(120deg, rgba(246, 70, 93, 0.09), var(--card) 60%); }
+    .wave-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .wave-name-link { color: inherit; text-decoration: none; }
+    .wave-name-link:hover { text-decoration: underline; }
+    .wave-cells { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0 6px; }
+    .wave-cell { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 6px 7px; min-width: 0; }
+    .wave-cell .lv-k { font-size: 10px; color: var(--muted); font-weight: 600; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .wave-cell .lv-v { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .wave-cell .lv-p { font-size: 10.5px; color: var(--muted); font-weight: 600; line-height: 1.45; }
+    .wave-badge { font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 5px; white-space: nowrap; border: 1px solid transparent; }
+    .wave-badge.b-a { color: #22d3ee; background: rgba(34, 211, 238, 0.13); border-color: rgba(34, 211, 238, 0.55); }
+    .wave-badge.b-b { color: #0ecb81; background: rgba(14, 203, 129, 0.14); border-color: rgba(14, 203, 129, 0.55); }
+    .wave-badge.b-off { color: var(--muted); background: rgba(148, 163, 184, 0.12); border-color: rgba(148, 163, 184, 0.35); }
+
     @media (max-width: 480px) {
-      #viewTabMabb, #viewTabMultiMacd { grid-column: auto; }
-      #viewTabEmrev { grid-column: span 3; }
+      #viewTabMabb, #viewTabMultiMacd { grid-column: span 2; }
+      #viewTabEmrev, #viewTabWave { grid-column: span 3; }
+      .wave-tf-row { grid-template-columns: repeat(5, 1fr); gap: 4px; }
+      .wave-tf-btn { padding: 8px 1px; font-size: 12px; }
+      .wave-vars { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+      .wave-cond-fields { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+      .wave-action-row { grid-template-columns: 1fr 1fr; gap: 6px; }
+      .wave-action-row #waveScanBtn { grid-column: span 2; }
+      .wave-cells { grid-template-columns: 1fr; gap: 5px; }
+      .wave-legend { gap: 4px; }
       .emrev-tf-row { grid-template-columns: repeat(5, 1fr); gap: 4px; }
       .emrev-tf-btn { padding: 8px 1px; font-size: 12px; }
       .emrev-vars { grid-template-columns: repeat(2, 1fr); gap: 6px; }
@@ -944,8 +1062,8 @@
     }
 
     @media (max-width: 480px) {
-      .view-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
-      #viewTabDual { grid-column: auto; }
+      .view-tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+      #viewTabDual { grid-column: span 2; }
       .cond-row.dual-cond-row { grid-template-columns: repeat(2, 1fr); gap: 5px; }
       .dual-cond-row .cond-btn,
       .dual-cond-row .cond-btn:nth-child(4) { grid-column: auto; }
@@ -953,7 +1071,7 @@
       .control-row.dual-leg-fields { grid-template-columns: repeat(2, 1fr); gap: 5px; }
       .dual-cond-row .cond-btn { font-size: 11px; padding: 8px 3px; }
       .dual-leg-head { font-size: 11px; }
-      .view-tab { padding: 9px 3px; font-size: 12px; white-space: nowrap; }
+      .view-tab { grid-column: span 2; padding: 9px 3px; font-size: 12px; white-space: nowrap; }
       .control-row.scalp-fields { grid-template-columns: repeat(2, 1fr); gap: 6px; }
       .cond-row.scalp-cond-row { grid-template-columns: repeat(2, 1fr); gap: 6px; }
       .control-row.scalp-alert-row { grid-template-columns: 1fr 1fr; }
@@ -966,7 +1084,7 @@
       .cond-row { grid-template-columns: repeat(2, 1fr); }
       .action-row { grid-template-columns: 1fr 1fr; }
       .action-row .btn-primary { grid-column: span 2; }
-      #viewTabDcbb { grid-column: auto; }
+      #viewTabDcbb { grid-column: span 2; }
       .dcbb-tf-row { grid-template-columns: repeat(4, 1fr); gap: 5px; }
       .dcbb-tf-btn { padding: 8px 2px; font-size: 12px; }
       .control-row.dcbb-two { grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -997,6 +1115,7 @@
       <button class="view-tab" id="viewTabMabb" onclick="switchView('mabb')">🔀 MA·BB크로스</button>
       <button class="view-tab" id="viewTabMultiMacd" onclick="switchView('multimacd')">🎚️ 멀티MACD</button>
       <button class="view-tab" id="viewTabEmrev" onclick="switchView('emrev')">🔄 EMA·MACD추세</button>
+      <button class="view-tab" id="viewTabWave" onclick="switchView('wave')">🌊 파동검색</button>
     </div>
 
     <div id="viewMine">
@@ -2172,6 +2291,178 @@
 
       <div id="emrevResultsArea">
         <div class="empty-box">분봉·조건·방향 상태를 설정하고 <b>🔍 스캔</b>을 누르면, 체크한 모든 조건이 선택한 방향 상태와 일치하는 종목이 여기에 표시됩니다.</div>
+      </div>
+    </div>
+
+    <div id="viewWave" style="display: none;">
+      <section class="controls">
+        <div class="wave-banner">
+          <b>잘 읽히는 파동</b>을 숫자로 찾습니다 — <b>① 큰 고저폭</b>(최근 N봉 또는 24h 고저폭 ≥ X%) · <b>② 전저 반등 / 전고 하락 자리</b>(롱: 전저 대비 +1~6% 반등 &amp; 전고까지 1% 이상 여유 / 숏: 대칭) · <b>③ MA3/MA25 수렴(A형) 또는 기울기 전환(B형)</b> · <b>④ MACD 히스토그램 회복·둔화</b>(선택, 기본 OFF). 체크한 조건을 <b>모두(AND)</b> 만족하는 종목을 <b>상승 반등(롱)</b>·<b>하락 반전(숏)</b>으로 나눠 보여 줍니다. 조건 2는 롱·숏 대칭이라 같은 종목이 양쪽에 해당할 수 있는데, 전체 모드에서는 방향 근거(B형 기울기 → MACD 히스토그램 방향 → MA단기·중기 배열 → 24h 등락 부호)로 한 그룹에만 표시합니다.
+        </div>
+
+        <div class="wave-section-title">분봉 10종 (기본 7m · 7m(1m 합성) · 10m(5m 합성))</div>
+        <div class="wave-tf-row" id="waveTfRow">
+          <button class="wave-tf-btn" id="waveTf1m" onclick="setWaveInterval('1m')">1m</button>
+          <button class="wave-tf-btn" id="waveTf3m" onclick="setWaveInterval('3m')">3m</button>
+          <button class="wave-tf-btn" id="waveTf5m" onclick="setWaveInterval('5m')">5m</button>
+          <button class="wave-tf-btn active" id="waveTf7m" onclick="setWaveInterval('7m')" title="1분봉 7개를 합성한 7m봉 (바이낸스 앱 7m 차트 대응)">7m</button>
+          <button class="wave-tf-btn" id="waveTf10m" onclick="setWaveInterval('10m')" title="5분봉 2개를 합성한 10m봉">10m</button>
+          <button class="wave-tf-btn" id="waveTf15m" onclick="setWaveInterval('15m')">15m</button>
+          <button class="wave-tf-btn" id="waveTf30m" onclick="setWaveInterval('30m')">30m</button>
+          <button class="wave-tf-btn" id="waveTf1h" onclick="setWaveInterval('1h')">1h</button>
+          <button class="wave-tf-btn" id="waveTf2h" onclick="setWaveInterval('2h')">2h</button>
+          <button class="wave-tf-btn" id="waveTf4h" onclick="setWaveInterval('4h')">4h</button>
+        </div>
+        <div class="wave-tf-note">7m(1m 합성) = 1분봉 1,500개를 7개씩 묶어 약 214봉 · 10m(5m 합성) = 5분봉 2개씩 묶음 · 합성 봉 경계는 분 단위(에폭 기준)로 맞춥니다.</div>
+
+        <div class="wave-section-title">조건 4개 (체크한 조건 모두 AND · 변수는 직접 입력)</div>
+        <div class="wave-cond" id="waveCondVolatility">
+          <div class="wave-cond-head">
+            <label class="wave-check"><input type="checkbox" id="waveUseVolatility" checked onchange="onWaveCondToggle()" /><span>조건 1 · 고변동(고저폭) 필터</span></label>
+            <span class="wave-cond-note">고저폭 = (최고가 − 최저가) ÷ 최저가 × 100</span>
+          </div>
+          <div class="wave-cond-fields">
+            <div class="field">
+              <label>고저폭 기준</label>
+              <select id="waveRangeBasis" onchange="onWaveParamChange()">
+                <option value="recentN" selected>최근 N봉</option>
+                <option value="h24">24h 고저폭</option>
+              </select>
+            </div>
+            <div class="field"><label>최근 N봉</label><input id="waveRangeBars" type="number" min="10" max="300" step="1" value="60" inputmode="numeric" /></div>
+            <div class="field"><label>최소 고저폭 X%</label><input id="waveRangeMinPct" type="number" min="0" max="100" step="0.1" value="5.0" inputmode="decimal" /></div>
+          </div>
+        </div>
+        <div class="wave-cond" id="waveCondPosition">
+          <div class="wave-cond-head">
+            <label class="wave-check"><input type="checkbox" id="waveUsePosition" checked onchange="onWaveCondToggle()" /><span>조건 2 · 전저 반등 / 전고 하락 위치</span></label>
+            <span class="wave-cond-note">롱: 전저 대비 반등률 · 숏: 전고 대비 하락률 (대칭)</span>
+          </div>
+          <div class="wave-cond-fields">
+            <div class="field"><label>전저/전고 lookback(봉)</label><input id="waveLookback" type="number" min="10" max="300" step="1" value="60" inputmode="numeric" /></div>
+            <div class="field"><label>반등/하락 최소 %</label><input id="waveBounceMin" type="number" min="0" max="100" step="0.1" value="1.0" inputmode="decimal" /></div>
+            <div class="field"><label>반등/하락 최대 %</label><input id="waveBounceMax" type="number" min="0" max="100" step="0.1" value="6.0" inputmode="decimal" /></div>
+            <div class="field"><label>전고/전저 여유 최소 %</label><input id="waveHeadroomMin" type="number" min="0" max="100" step="0.1" value="1.0" inputmode="decimal" /></div>
+          </div>
+        </div>
+        <div class="wave-cond" id="waveCondMa">
+          <div class="wave-cond-head">
+            <label class="wave-check"><input type="checkbox" id="waveUseMa" checked onchange="onWaveCondToggle()" /><span>조건 3 · 단기/중기 이평선 (MA3 / MA25)</span></label>
+            <span class="wave-cond-note">A형 수렴·초입 · B형 기울기 전환</span>
+          </div>
+          <div class="wave-cond-fields">
+            <div class="field">
+              <label>이평 종류</label>
+              <select id="waveMaType" onchange="onWaveParamChange()">
+                <option value="sma" selected>SMA (바이낸스 MA)</option>
+                <option value="ema">EMA</option>
+              </select>
+            </div>
+            <div class="field"><label>단기 기간(봉)</label><input id="waveMaShort" type="number" min="1" max="200" step="1" value="3" inputmode="numeric" /></div>
+            <div class="field"><label>중기 기간(봉)</label><input id="waveMaMid" type="number" min="2" max="300" step="1" value="25" inputmode="numeric" /></div>
+            <div class="field">
+              <label>모드</label>
+              <select id="waveMaMode" onchange="onWaveParamChange()">
+                <option value="both" selected>A형 또는 B형 (둘 다)</option>
+                <option value="a">A형 수렴·초입만</option>
+                <option value="b">B형 기울기 전환만</option>
+              </select>
+            </div>
+            <div class="field"><label>A형 수렴 이격도 ≤ %</label><input id="waveConvergePct" type="number" min="0" max="50" step="0.1" value="0.6" inputmode="decimal" /></div>
+            <div class="field"><label>B형 기울기 전환 창(봉)</label><input id="waveSlopeWindow" type="number" min="1" max="20" step="1" value="3" inputmode="numeric" /></div>
+          </div>
+        </div>
+        <div class="wave-cond" id="waveCondMacd">
+          <div class="wave-cond-head">
+            <label class="wave-check"><input type="checkbox" id="waveUseMacd" onchange="onWaveCondToggle()" /><span>조건 4 · MACD 0선 회복 / 둔화 (선택 필터 · 기본 OFF)</span></label>
+            <span class="wave-cond-note">롱: 히스토그램 직전 봉보다 상승(빨강 축소·양전환) / 숏: 하락</span>
+          </div>
+          <div class="wave-cond-fields">
+            <div class="field"><label>Fast (단기)</label><input id="waveMacdFast" type="number" min="1" max="200" step="1" value="12" inputmode="numeric" /></div>
+            <div class="field"><label>Slow (장기)</label><input id="waveMacdSlow" type="number" min="1" max="300" step="1" value="26" inputmode="numeric" /></div>
+            <div class="field"><label>Signal (시그널)</label><input id="waveMacdSignal" type="number" min="1" max="200" step="1" value="9" inputmode="numeric" /></div>
+          </div>
+        </div>
+
+        <div class="wave-section-title">검색 설정 (방향 · 거래대금 · 봉 기준 · 정렬)</div>
+        <div class="control-row wave-vars">
+          <div class="field">
+            <label>방향 모드</label>
+            <select id="waveDirMode" onchange="onWaveParamChange()">
+              <option value="both" selected>전체 (매수+매도)</option>
+              <option value="long">상승 반등 (롱)</option>
+              <option value="short">하락 반전 (숏)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>거래대금 상위</label>
+            <select id="waveTopN">
+              <option value="50">상위 50</option>
+              <option value="100" selected>상위 100</option>
+              <option value="150">상위 150</option>
+              <option value="200">상위 200</option>
+            </select>
+          </div>
+          <div class="field"><label>최소 24h 거래대금($)</label><input id="waveMinVol" type="number" min="0" step="1" value="50000000" inputmode="numeric" title="24시간 USDT 거래대금이 이 값보다 작은 종목은 제외 (0 = 필터 없음)" /></div>
+          <div class="field">
+            <label>봉 기준</label>
+            <select id="waveBarMode" onchange="onWaveParamChange()">
+              <option value="closed" selected>마감봉 기준</option>
+              <option value="includeLive">진행봉 포함(마감봉+진행봉)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>정렬</label>
+            <select id="waveSort" onchange="onWaveParamChange()">
+              <option value="vol" selected>거래대금순</option>
+              <option value="chgDesc">24h 변동률 높은순</option>
+              <option value="chgAsc">24h 변동률 낮은순</option>
+              <option value="rangeDesc">고저폭 큰순</option>
+              <option value="name">종목명순</option>
+            </select>
+          </div>
+        </div>
+        <div class="rec-note" style="margin-bottom: 8px;">
+          조건·변수를 바꾸면 자동 저장되고, 받아 둔 봉으로 재스캔 없이 즉시 다시 계산합니다. 필요 봉 수가 커지면 자동으로 다시 받습니다.
+        </div>
+
+        <div class="control-row wave-action-row">
+          <button id="waveScanBtn" class="btn btn-primary" onclick="runWaveScan(false)">🔍 스캔</button>
+          <button id="waveStopBtn" class="btn" onclick="stopWaveScan()" disabled>⏹ 중단</button>
+          <button id="waveResetBtn" class="btn" onclick="resetWaveDefaults()">↺ 기본값 복원</button>
+        </div>
+      </section>
+
+      <div class="status-bar">
+        <span id="waveStatusText">대기 중 · 분봉과 조건을 고르고 스캔을 눌러 주세요</span>
+      </div>
+
+      <div class="progress-wrap" id="waveProgressWrap">
+        <div class="progress-bar" id="waveProgressBar"></div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-card" id="waveSummaryLong">
+          <div class="summary-title">✅ 상승 반등 (롱)</div>
+          <div class="summary-count" id="waveCountLong">0</div>
+          <div class="sub" id="waveSubLong">확정봉 0 · 진행봉 0</div>
+        </div>
+        <div class="summary-card" id="waveSummaryShort">
+          <div class="summary-title">✅ 하락 반전 (숏)</div>
+          <div class="summary-count" id="waveCountShort">0</div>
+          <div class="sub" id="waveSubShort">확정봉 0 · 진행봉 0</div>
+        </div>
+      </div>
+
+      <div class="wave-legend">
+        <span class="wave-badge b-a">A형 수렴</span>
+        <span style="font-size:10.5px;color:var(--muted);">|MA단기 − MA중기| ÷ MA중기 ≤ 이격도%</span>
+        <span class="wave-badge b-b">B형 기울기</span>
+        <span style="font-size:10.5px;color:var(--muted);">정(역)배열 + MA중기 기울기가 최근 창 안에 전환 후 양(음) 유지</span>
+      </div>
+
+      <div id="waveResultsArea">
+        <div class="empty-box">분봉·조건을 설정하고 <b>🔍 스캔</b>을 누르면, 체크한 조건을 모두 충족한 <b>상승 반등(롱)</b>·<b>하락 반전(숏)</b> 종목이 여기에 표시됩니다.</div>
       </div>
     </div>
   </div>
@@ -4183,7 +4474,7 @@
     }
 
     function switchView(view) {
-      activeView = view === "recommended" ? "recommended" : view === "hidden" ? "hidden" : view === "band" ? "band" : view === "dual" ? "dual" : view === "scalp" ? "scalp" : view === "dcbb" ? "dcbb" : view === "mabb" ? "mabb" : view === "multimacd" ? "multimacd" : view === "emrev" ? "emrev" : "mine";
+      activeView = view === "recommended" ? "recommended" : view === "hidden" ? "hidden" : view === "band" ? "band" : view === "dual" ? "dual" : view === "scalp" ? "scalp" : view === "dcbb" ? "dcbb" : view === "mabb" ? "mabb" : view === "multimacd" ? "multimacd" : view === "emrev" ? "emrev" : view === "wave" ? "wave" : "mine";
       document.getElementById("viewMine").style.display = activeView === "mine" ? "block" : "none";
       document.getElementById("viewRecommended").style.display = activeView === "recommended" ? "block" : "none";
       document.getElementById("viewHidden").style.display = activeView === "hidden" ? "block" : "none";
@@ -4204,6 +4495,8 @@
       document.getElementById("viewTabMultiMacd").classList.toggle("active", activeView === "multimacd");
       document.getElementById("viewEmrev").style.display = activeView === "emrev" ? "block" : "none";
       document.getElementById("viewTabEmrev").classList.toggle("active", activeView === "emrev");
+      document.getElementById("viewWave").style.display = activeView === "wave" ? "block" : "none";
+      document.getElementById("viewTabWave").classList.toggle("active", activeView === "wave");
       if (activeView === "mine") {
         scheduleAutoScan();
       } else {
@@ -9552,7 +9845,916 @@
       document.getElementById(id).addEventListener("change", onEmrevCondToggle);
     });
 
-    window.addEventListener("load", () => { loadSettings(); loadRecSettings(); loadHiddenSettings(); loadBandSettings(); loadDualSettings(); loadLeg2Settings(); loadScalpSettings(); loadDcbbSettings(); loadMabbSettings(); loadMultiMacdSettings(); loadEmrevSettings(); runScan(false); });
+
+    /* ===== 🌊 파동검색 탭 (11번째) ===== */
+    const WAVE_SETTINGS_KEY = "macd_scanner_wave_search_settings_v1";
+    const WAVE_INTERVALS = ["1m", "3m", "5m", "7m", "10m", "15m", "30m", "1h", "2h", "4h"]; // 7m=1m 7개 합성 · 10m=5m 2개 합성
+    const WAVE_TOPN_VALUES = ["50", "100", "150", "200"];
+    const WAVE_DIR_MODES = ["both", "long", "short"];
+    const WAVE_BAR_MODES = ["closed", "includeLive"];
+    const WAVE_RANGE_BASES = ["recentN", "h24"];
+    const WAVE_MA_TYPES = ["sma", "ema"];
+    const WAVE_MA_MODES = ["both", "a", "b"];
+    const WAVE_SORT_VALUES = ["vol", "chgDesc", "chgAsc", "rangeDesc", "name"];
+    const WAVE_CONCURRENCY = 6;
+    let waveInterval = "7m";
+    let waveScanning = false;
+    let waveCancel = false;
+    let waveHasScanned = false;
+    let wavePairs = [];
+    let waveTickerMap = new Map();
+    let waveKlinesCache = new Map(); // `${symbol}|${tf}` -> 봉 배열 (7m·10m은 합성 결과)
+    let waveCachedTf = "";
+    let waveCachedLimit = 0;
+    let waveCachedBars = 0;
+    let waveNextRequestSlot = 0;
+    let waveData = {
+      tf: "7m", at: "", barMode: "closed", times: { closed: "", live: "" },
+      closed: { long: [], short: [] }, live: { long: [], short: [] }, cfg: null
+    };
+
+    function waveIntVal(id, fb, min, max) {
+      const raw = document.getElementById(id).value;
+      const v = parseInt(raw, 10);
+      return Number.isFinite(v) && v >= min && v <= max ? v : fb;
+    }
+    function waveNumVal(id, fb, min, max) {
+      const raw = document.getElementById(id).value;
+      const v = parseFloat(raw);
+      return Number.isFinite(v) && v >= min && v <= max ? v : fb;
+    }
+    function getWaveInterval() { return WAVE_INTERVALS.includes(waveInterval) ? waveInterval : "7m"; }
+    function getWaveDirMode() { const v = document.getElementById("waveDirMode").value; return WAVE_DIR_MODES.includes(v) ? v : "both"; }
+    function getWaveTopN() { const v = String(document.getElementById("waveTopN").value); return WAVE_TOPN_VALUES.includes(v) ? v : "100"; }
+    function getWaveMinVol() { return waveNumVal("waveMinVol", 50000000, 0, 1e15); }
+    function getWaveBarMode() { const v = document.getElementById("waveBarMode").value; return WAVE_BAR_MODES.includes(v) ? v : "closed"; }
+    function getWaveSort() { const v = document.getElementById("waveSort").value; return WAVE_SORT_VALUES.includes(v) ? v : "vol"; }
+    function getWaveUseVolatility() { return !!document.getElementById("waveUseVolatility").checked; }
+    function getWaveRangeBasis() { const v = document.getElementById("waveRangeBasis").value; return WAVE_RANGE_BASES.includes(v) ? v : "recentN"; }
+    function getWaveRangeBars() { return waveIntVal("waveRangeBars", 60, 10, 300); }
+    function getWaveRangeMinPct() { return waveNumVal("waveRangeMinPct", 5.0, 0, 100); }
+    function getWaveUsePosition() { return !!document.getElementById("waveUsePosition").checked; }
+    function getWaveLookback() { return waveIntVal("waveLookback", 60, 10, 300); }
+    function getWaveBounceMin() { return waveNumVal("waveBounceMin", 1.0, 0, 100); }
+    function getWaveBounceMax() { return waveNumVal("waveBounceMax", 6.0, 0, 100); }
+    function getWaveHeadroomMin() { return waveNumVal("waveHeadroomMin", 1.0, 0, 100); }
+    function getWaveUseMa() { return !!document.getElementById("waveUseMa").checked; }
+    function getWaveMaType() { const v = document.getElementById("waveMaType").value; return WAVE_MA_TYPES.includes(v) ? v : "sma"; }
+    function getWaveMaShort() { return waveIntVal("waveMaShort", 3, 1, 200); }
+    function getWaveMaMid() { return waveIntVal("waveMaMid", 25, 2, 300); }
+    function getWaveMaMode() { const v = document.getElementById("waveMaMode").value; return WAVE_MA_MODES.includes(v) ? v : "both"; }
+    function getWaveConvergePct() { return waveNumVal("waveConvergePct", 0.6, 0, 50); }
+    function getWaveSlopeWindow() { return waveIntVal("waveSlopeWindow", 3, 1, 20); }
+    function getWaveUseMacd() { return !!document.getElementById("waveUseMacd").checked; }
+    function getWaveMacdFast() { return waveIntVal("waveMacdFast", 12, 1, 200); }
+    function getWaveMacdSlow() { return waveIntVal("waveMacdSlow", 26, 1, 300); }
+    function getWaveMacdSignal() { return waveIntVal("waveMacdSignal", 9, 1, 200); }
+    function waveAnyCond() { return getWaveUseVolatility() || getWaveUsePosition() || getWaveUseMa() || getWaveUseMacd(); }
+
+    function waveConfig() {
+      return {
+        tf: getWaveInterval(),
+        dirMode: getWaveDirMode(), topN: getWaveTopN(), minVol: getWaveMinVol(), barMode: getWaveBarMode(), sort: getWaveSort(),
+        useVolatility: getWaveUseVolatility(), rangeBasis: getWaveRangeBasis(), rangeBars: getWaveRangeBars(), rangeMinPct: getWaveRangeMinPct(),
+        usePosition: getWaveUsePosition(), lookback: getWaveLookback(), bounceMin: getWaveBounceMin(), bounceMax: getWaveBounceMax(), headroomMin: getWaveHeadroomMin(),
+        useMa: getWaveUseMa(), maType: getWaveMaType(), maShort: getWaveMaShort(), maMid: getWaveMaMid(), maMode: getWaveMaMode(),
+        convergePct: getWaveConvergePct(), slopeWindow: getWaveSlopeWindow(),
+        useMacd: getWaveUseMacd(), macdFast: getWaveMacdFast(), macdSlow: getWaveMacdSlow(), macdSignal: getWaveMacdSignal()
+      };
+    }
+
+    // 필요 봉 수: 최소 120봉 + 각 조건이 요구하는 봉 수 + 여유
+    function getWaveNeedBars() {
+      const cfg = waveConfig();
+      let need = 120;
+      if (cfg.useVolatility && cfg.rangeBasis === "recentN") need = Math.max(need, cfg.rangeBars + 4);
+      if (cfg.usePosition) need = Math.max(need, cfg.lookback + 4);
+      if (cfg.useMa) need = Math.max(need, cfg.maMid + cfg.slopeWindow + 4);
+      if (cfg.useMacd) need = Math.max(need, cfg.macdSlow + cfg.macdSignal + 6);
+      return need;
+    }
+    // 7m: 1분봉 1,500개(최대) → 약 214개의 7m봉 · 10m: 5분봉 2개씩 합성 · 나머지: 해당 분봉 직접
+    function waveFetchPlan(tf, need) {
+      if (tf === "7m") return { interval: "1m", limit: 1500 };
+      if (tf === "10m") return { interval: "5m", limit: Math.min(1500, Math.max(240, need * 2)) };
+      return { interval: tf, limit: Math.min(1500, Math.max(200, need)) };
+    }
+    function wavePlanBars(tf, planLimit) {
+      if (tf === "7m") return Math.floor(planLimit / 7);
+      if (tf === "10m") return Math.floor(planLimit / 2);
+      return planLimit;
+    }
+
+    // 하위 분봉을 msPerBar 간격(에폭 기준)으로 합성 — aggregate5mTo10m과 같은 규칙(고가 최대·저가 최소·거래량 합·마지막 종가)
+    function aggregateKlinesByMs(klines, msPerBar) {
+      if (!Array.isArray(klines) || klines.length === 0) return [];
+      const res = [];
+      let cur = null;
+      let curBucket = -1;
+      for (const k of klines) {
+        const openTime = Number(k[0]);
+        const bucket = Math.floor(openTime / msPerBar) * msPerBar;
+        const h = parseFloat(k[2]);
+        const l = parseFloat(k[3]);
+        const v = parseFloat(k[5]);
+        const qv = parseFloat(k[7]);
+        if (bucket !== curBucket) {
+          if (cur) res.push(cur);
+          curBucket = bucket;
+          cur = [bucket, k[1], String(h), String(l), k[4], String(v), k[6], String(Number.isFinite(qv) ? qv : 0), k[8], k[9], k[10], k[11]];
+        } else {
+          if (h > parseFloat(cur[2])) cur[2] = String(h);
+          if (l < parseFloat(cur[3])) cur[3] = String(l);
+          cur[4] = k[4];
+          cur[5] = String(parseFloat(cur[5]) + v);
+          cur[6] = k[6];
+          if (Number.isFinite(qv)) cur[7] = String(parseFloat(cur[7]) + qv);
+        }
+      }
+      if (cur) res.push(cur);
+      return res;
+    }
+
+    function normalizeWaveInputs() {
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = String(v); };
+      set("waveDirMode", getWaveDirMode());
+      set("waveTopN", getWaveTopN());
+      set("waveMinVol", getWaveMinVol());
+      set("waveBarMode", getWaveBarMode());
+      set("waveSort", getWaveSort());
+      set("waveRangeBasis", getWaveRangeBasis());
+      set("waveRangeBars", getWaveRangeBars());
+      set("waveRangeMinPct", getWaveRangeMinPct());
+      set("waveLookback", getWaveLookback());
+      set("waveBounceMin", getWaveBounceMin());
+      set("waveBounceMax", getWaveBounceMax());
+      set("waveHeadroomMin", getWaveHeadroomMin());
+      set("waveMaType", getWaveMaType());
+      set("waveMaShort", getWaveMaShort());
+      set("waveMaMid", getWaveMaMid());
+      set("waveMaMode", getWaveMaMode());
+      set("waveConvergePct", getWaveConvergePct());
+      set("waveSlopeWindow", getWaveSlopeWindow());
+      set("waveMacdFast", getWaveMacdFast());
+      set("waveMacdSlow", getWaveMacdSlow());
+      set("waveMacdSignal", getWaveMacdSignal());
+    }
+
+    function saveWaveSettings() {
+      try {
+        localStorage.setItem(WAVE_SETTINGS_KEY, JSON.stringify({
+          v: 1,
+          interval: getWaveInterval(), dirMode: getWaveDirMode(), topN: getWaveTopN(),
+          minVol: document.getElementById("waveMinVol").value, barMode: getWaveBarMode(), sort: getWaveSort(),
+          useVolatility: getWaveUseVolatility(), rangeBasis: getWaveRangeBasis(),
+          rangeBars: document.getElementById("waveRangeBars").value, rangeMinPct: document.getElementById("waveRangeMinPct").value,
+          usePosition: getWaveUsePosition(), lookback: document.getElementById("waveLookback").value,
+          bounceMin: document.getElementById("waveBounceMin").value, bounceMax: document.getElementById("waveBounceMax").value,
+          headroomMin: document.getElementById("waveHeadroomMin").value,
+          useMa: getWaveUseMa(), maType: getWaveMaType(), maShort: document.getElementById("waveMaShort").value,
+          maMid: document.getElementById("waveMaMid").value, maMode: getWaveMaMode(),
+          convergePct: document.getElementById("waveConvergePct").value, slopeWindow: document.getElementById("waveSlopeWindow").value,
+          useMacd: getWaveUseMacd(), macdFast: document.getElementById("waveMacdFast").value,
+          macdSlow: document.getElementById("waveMacdSlow").value, macdSignal: document.getElementById("waveMacdSignal").value
+        }));
+      } catch (e) {}
+    }
+
+    function loadWaveSettings() {
+      const defaults = {
+        interval: "7m", dirMode: "both", topN: "100", minVol: "50000000", barMode: "closed", sort: "vol",
+        useVolatility: true, rangeBasis: "recentN", rangeBars: "60", rangeMinPct: "5.0",
+        usePosition: true, lookback: "60", bounceMin: "1.0", bounceMax: "6.0", headroomMin: "1.0",
+        useMa: true, maType: "sma", maShort: "3", maMid: "25", maMode: "both", convergePct: "0.6", slopeWindow: "3",
+        useMacd: false, macdFast: "12", macdSlow: "26", macdSignal: "9"
+      };
+      let s = defaults;
+      try {
+        const raw = localStorage.getItem(WAVE_SETTINGS_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && typeof p === "object") s = Object.assign({}, defaults, p);
+        }
+      } catch (e) { s = defaults; }
+      waveInterval = WAVE_INTERVALS.includes(s.interval) ? s.interval : "7m";
+      if (!WAVE_DIR_MODES.includes(String(s.dirMode))) s.dirMode = defaults.dirMode;
+      if (!WAVE_TOPN_VALUES.includes(String(s.topN))) s.topN = defaults.topN;
+      if (!WAVE_BAR_MODES.includes(String(s.barMode))) s.barMode = defaults.barMode;
+      if (!WAVE_SORT_VALUES.includes(String(s.sort))) s.sort = defaults.sort;
+      if (!WAVE_RANGE_BASES.includes(String(s.rangeBasis))) s.rangeBasis = defaults.rangeBasis;
+      if (!WAVE_MA_TYPES.includes(String(s.maType))) s.maType = defaults.maType;
+      if (!WAVE_MA_MODES.includes(String(s.maMode))) s.maMode = defaults.maMode;
+      const el = id => document.getElementById(id);
+      el("waveDirMode").value = String(s.dirMode);
+      el("waveTopN").value = String(s.topN);
+      el("waveMinVol").value = String(s.minVol);
+      el("waveBarMode").value = String(s.barMode);
+      el("waveSort").value = String(s.sort);
+      el("waveUseVolatility").checked = s.useVolatility !== false;
+      el("waveRangeBasis").value = String(s.rangeBasis);
+      el("waveRangeBars").value = String(s.rangeBars);
+      el("waveRangeMinPct").value = String(s.rangeMinPct);
+      el("waveUsePosition").checked = s.usePosition !== false;
+      el("waveLookback").value = String(s.lookback);
+      el("waveBounceMin").value = String(s.bounceMin);
+      el("waveBounceMax").value = String(s.bounceMax);
+      el("waveHeadroomMin").value = String(s.headroomMin);
+      el("waveUseMa").checked = s.useMa !== false;
+      el("waveMaType").value = String(s.maType);
+      el("waveMaShort").value = String(s.maShort);
+      el("waveMaMid").value = String(s.maMid);
+      el("waveMaMode").value = String(s.maMode);
+      el("waveConvergePct").value = String(s.convergePct);
+      el("waveSlopeWindow").value = String(s.slopeWindow);
+      el("waveUseMacd").checked = s.useMacd === true;
+      el("waveMacdFast").value = String(s.macdFast);
+      el("waveMacdSlow").value = String(s.macdSlow);
+      el("waveMacdSignal").value = String(s.macdSignal);
+      normalizeWaveInputs();
+      syncWaveUI();
+    }
+
+    function syncWaveUI() {
+      const tf = getWaveInterval();
+      WAVE_INTERVALS.forEach(t => {
+        const b = document.getElementById("waveTf" + t);
+        if (b && b.classList) b.classList.toggle("active", t === tf);
+      });
+      [
+        ["waveCondVolatility", getWaveUseVolatility()],
+        ["waveCondPosition", getWaveUsePosition()],
+        ["waveCondMa", getWaveUseMa()],
+        ["waveCondMacd", getWaveUseMacd()]
+      ].forEach(pair => {
+        const row = document.getElementById(pair[0]);
+        if (row && row.classList) row.classList.toggle("is-off", !pair[1]);
+      });
+      const scanBtn = document.getElementById("waveScanBtn");
+      if (scanBtn) scanBtn.disabled = waveScanning || !waveAnyCond();
+      const stopBtn = document.getElementById("waveStopBtn");
+      if (stopBtn) stopBtn.disabled = !waveScanning;
+    }
+
+    function waveMaSeries(close, type, period) {
+      return type === "ema" ? ema(close, period) : calcSmaSeries(close, period);
+    }
+
+    function buildWaveContext(kl, nowMs, cfg) {
+      const n = kl ? kl.length : 0;
+      if (!n) return null;
+      const close = new Array(n), high = new Array(n), low = new Array(n), ct = new Array(n);
+      for (let i = 0; i < n; i++) {
+        close[i] = parseFloat(kl[i][4]);
+        high[i] = parseFloat(kl[i][2]);
+        low[i] = parseFloat(kl[i][3]);
+        ct[i] = Number(kl[i][6]);
+      }
+      const now = nowMs !== undefined ? nowMs : Date.now();
+      let closedIdx = n - 1;
+      while (closedIdx >= 0 && ct[closedIdx] > now) closedIdx--;
+      const liveIdx = closedIdx < n - 1 ? n - 1 : -1;
+      return {
+        n, close, high, low, ct, closedIdx, liveIdx,
+        maShort: waveMaSeries(close, cfg.maType, cfg.maShort),
+        maMid: waveMaSeries(close, cfg.maType, cfg.maMid),
+        macd: calcMacd(close, cfg.macdFast, cfg.macdSlow, cfg.macdSignal)
+      };
+    }
+
+    // i봉 포함 최근 bars봉의 최고가/최저가
+    function waveWindowHL(ctx, i, bars) {
+      const from = i - bars + 1;
+      if (from < 0) return null;
+      let hi = -Infinity, lo = Infinity;
+      for (let k = from; k <= i; k++) {
+        if (ctx.high[k] > hi) hi = ctx.high[k];
+        if (ctx.low[k] < lo) lo = ctx.low[k];
+      }
+      if (!Number.isFinite(hi) || !Number.isFinite(lo) || lo <= 0) return null;
+      return { hi, lo };
+    }
+    function waveRangePctOf(hi, lo) {
+      return lo > 0 && Number.isFinite(hi) && Number.isFinite(lo) ? ((hi - lo) / lo) * 100 : null;
+    }
+
+    // MA 단기/중기 상태: A형 = |단기−중기|/중기 ≤ convergePct · B형 = 정(역)배열 + 중기 기울기 전환 후 양(음) 유지
+    //  B형(롱): 단기 > 중기 AND 중기 기울기 지금 양(+) AND 최근 slopeWindow봉 안에 기울기 음/0 → 양 전환 봉이 있음
+    //  B형(숏): 단기 < 중기 AND 중기 기울기 지금 음(−) AND 최근 slopeWindow봉 안에 기울기 양/0 → 음 전환 봉이 있음
+    function waveMaStateAt(ctx, i, cfg) {
+      if (i < 1) return null;
+      const s = ctx.maShort[i], m = ctx.maMid[i];
+      if (!Number.isFinite(s) || !Number.isFinite(m) || m <= 0) return null;
+      const prevS = ctx.maShort[i - 1], prevM = ctx.maMid[i - 1];
+      const spreadPct = (Math.abs(s - m) / m) * 100;
+      const aOk = spreadPct <= cfg.convergePct + 1e-9;
+      const dNow = Number.isFinite(prevM) ? m - prevM : NaN;
+      let turnedUp = false, turnedDown = false;
+      for (let k = i; k >= Math.max(2, i - cfg.slopeWindow + 1); k--) {
+        const m2 = ctx.maMid[k], m1 = ctx.maMid[k - 1], m0 = ctx.maMid[k - 2];
+        if (!Number.isFinite(m2) || !Number.isFinite(m1) || !Number.isFinite(m0)) continue;
+        const dk = m2 - m1, dPrev = m1 - m0;
+        if (dPrev <= 0 && dk > 0) turnedUp = true;
+        if (dPrev >= 0 && dk < 0) turnedDown = true;
+      }
+      const bLong = Number.isFinite(dNow) && s > m && dNow > 0 && turnedUp;
+      const bShort = Number.isFinite(dNow) && s < m && dNow < 0 && turnedDown;
+      return {
+        shortVal: s, midVal: m, prevShortVal: prevS, prevMidVal: prevM,
+        spreadPct, aOk, bLong, bShort, dNow,
+        slopePct: Number.isFinite(prevM) && prevM > 0 && Number.isFinite(dNow) ? (dNow / prevM) * 100 : null
+      };
+    }
+
+    // MACD 히스토그램: 롱 = 직전 봉보다 상승(빨강 축소·양전환) / 숏 = 직전 봉보다 하락
+    function waveMacdStateAt(ctx, i, cfg) {
+      if (i < 2) return null;
+      if (i + 1 < cfg.macdSlow + cfg.macdSignal) return null;
+      const h = ctx.macd.hist[i], pH = ctx.macd.hist[i - 1];
+      if (!Number.isFinite(h) || !Number.isFinite(pH)) return null;
+      return {
+        dif: ctx.macd.macd[i], dea: ctx.macd.signal[i], hist: h, prevHist: pH,
+        rise: h > pH, fall: h < pH
+      };
+    }
+
+    // 한 봉(i)에서 방향별 조건 판정 + 카드 표시용 수치
+    function evaluateWaveAt(ctx, i, cfg, ticker) {
+      const close = ctx.close[i];
+      const rangeBox = waveWindowHL(ctx, i, cfg.rangeBars);
+      const rangeRecent = rangeBox ? waveRangePctOf(rangeBox.hi, rangeBox.lo) : null;
+      let range24h = null;
+      if (ticker) {
+        const h24 = parseFloat(ticker.highPrice), l24 = parseFloat(ticker.lowPrice);
+        if (h24 > 0 && l24 > 0) range24h = waveRangePctOf(h24, l24);
+      }
+      const rangeUsed = cfg.rangeBasis === "h24" ? range24h : rangeRecent;
+      const volOk = rangeUsed !== null && rangeUsed >= cfg.rangeMinPct - 1e-9;
+
+      const hl = waveWindowHL(ctx, i, cfg.lookback);
+      let bouncePct = null, dropPct = null, toHighPct = null, toLowPct = null;
+      if (hl) {
+        bouncePct = ((close - hl.lo) / hl.lo) * 100;   // 전저 대비 반등률
+        toHighPct = ((hl.hi - close) / hl.hi) * 100;   // 전고까지 남은 폭
+        dropPct = ((hl.hi - close) / hl.hi) * 100;     // 전고 대비 하락률 (숏)
+        toLowPct = ((close - hl.lo) / hl.lo) * 100;    // 전저까지 남은 폭 (숏)
+      }
+      const posOkLong = bouncePct !== null && bouncePct >= cfg.bounceMin - 1e-9 && bouncePct <= cfg.bounceMax + 1e-9 && toHighPct >= cfg.headroomMin - 1e-9;
+      const posOkShort = dropPct !== null && dropPct >= cfg.bounceMin - 1e-9 && dropPct <= cfg.bounceMax + 1e-9 && toLowPct >= cfg.headroomMin - 1e-9;
+
+      const ma = waveMaStateAt(ctx, i, cfg);
+      let maOkLong = false, maOkShort = false;
+      if (ma) {
+        if (cfg.maMode === "a") { maOkLong = ma.aOk; maOkShort = ma.aOk; }
+        else if (cfg.maMode === "b") { maOkLong = ma.bLong; maOkShort = ma.bShort; }
+        else { maOkLong = ma.aOk || ma.bLong; maOkShort = ma.aOk || ma.bShort; }
+      }
+      const mc = waveMacdStateAt(ctx, i, cfg);
+      const macdOkLong = mc ? mc.rise : false;
+      const macdOkShort = mc ? mc.fall : false;
+
+      let longOk = true, shortOk = true;
+      if (cfg.useVolatility) { longOk = longOk && volOk; shortOk = shortOk && volOk; }
+      if (cfg.usePosition) { longOk = longOk && posOkLong; shortOk = shortOk && posOkShort; }
+      if (cfg.useMa) { longOk = longOk && maOkLong; shortOk = shortOk && maOkShort; }
+      if (cfg.useMacd) { longOk = longOk && macdOkLong; shortOk = shortOk && macdOkShort; }
+
+      const out = {
+        close, rangeRecent, range24h, rangeUsed, volOk,
+        lookbackHigh: hl ? hl.hi : null, lookbackLow: hl ? hl.lo : null,
+        bouncePct, toHighPct, dropPct, toLowPct, posOkLong, posOkShort,
+        ma, maOkLong, maOkShort, mc, macdOkLong, macdOkShort,
+        longOk, shortOk, dirResolved: "long"
+      };
+      // 조건 2는 롱·숏 대칭이라 같은 봉이 양쪽 조건을 동시에 만족할 수 있다 → 방향 근거로 한 그룹에만 표시
+      out.dirResolved = waveResolveDirection(out, ticker ? parseFloat(ticker.priceChangePercent) : NaN);
+      return out;
+    }
+
+    // 롱·숏 조건에 동시에 해당할 때 한 그룹으로 정하는 방향 근거(전체 모드에서만 사용)
+    //  ① B형 기울기(정배열+상향 전환 → 롱 / 역배열+하향 전환 → 숏) ② MACD 히스토그램 방향
+    //  ③ MA단기 vs MA중기 배열 ④ 24h 등락률 부호
+    function waveResolveDirection(ev, changePct) {
+      if (ev.ma) {
+        if (ev.ma.bLong && !ev.ma.bShort) return "long";
+        if (ev.ma.bShort && !ev.ma.bLong) return "short";
+      }
+      if (ev.mc) {
+        if (ev.mc.rise && !ev.mc.fall) return "long";
+        if (ev.mc.fall && !ev.mc.rise) return "short";
+      }
+      if (ev.ma && Number.isFinite(ev.ma.shortVal) && Number.isFinite(ev.ma.midVal) && ev.ma.shortVal !== ev.ma.midVal) {
+        return ev.ma.shortVal > ev.ma.midVal ? "long" : "short";
+      }
+      return Number.isFinite(changePct) && changePct < 0 ? "short" : "long";
+    }
+
+    function waveSortList(arr, key) {
+      const cp = arr.slice();
+      if (key === "chgDesc") cp.sort((a, b) => (b.changePct || 0) - (a.changePct || 0));
+      else if (key === "chgAsc") cp.sort((a, b) => (a.changePct || 0) - (b.changePct || 0));
+      else if (key === "rangeDesc") cp.sort((a, b) => (b.ev.rangeUsed || 0) - (a.ev.rangeUsed || 0));
+      else if (key === "name") cp.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+      else cp.sort((a, b) => (b.quoteVol || 0) - (a.quoteVol || 0));
+      return cp;
+    }
+
+    function makeWaveItem(sym, pair, ctx, i, barKind, cfg, ev, dir) {
+      const t = waveTickerMap.get(sym) || pair;
+      const tickerPx = t ? parseFloat(t.lastPrice) : NaN;
+      const price = Number.isFinite(tickerPx) && tickerPx > 0 ? tickerPx : ev.close;
+      const chg = t ? parseFloat(t.priceChangePercent) : NaN;
+      const qv = t ? parseFloat(t.quoteVolume) : NaN;
+      return {
+        symbol: sym, name: sym.replace(/USDT$/, ""), tf: cfg.tf, barKind, barIdx: i, barTime: formatKst(ctx.ct[i]),
+        dir, price, barClose: ev.close,
+        changePct: Number.isFinite(chg) ? chg : 0, quoteVol: Number.isFinite(qv) ? qv : 0,
+        ev, cfg
+      };
+    }
+
+    function computeWaveSignals() {
+      const cfg = waveConfig();
+      const tf = cfg.tf;
+      const nowMs = Date.now();
+      const closed = { long: [], short: [] }, live = { long: [], short: [] };
+      const times = { closed: "", live: "" };
+      if (!(cfg.useVolatility || cfg.usePosition || cfg.useMa || cfg.useMacd)) {
+        waveData = { tf, at: formatKst(nowMs), barMode: cfg.barMode, times, closed, live, cfg };
+        updateWaveCounts();
+        renderWaveResults();
+        return;
+      }
+      const includeLong = cfg.dirMode !== "short";
+      const includeShort = cfg.dirMode !== "long";
+      const includeLive = cfg.barMode === "includeLive";
+      for (const pair of wavePairs) {
+        const sym = pair.symbol;
+        const kl = waveKlinesCache.get(`${sym}|${tf}`);
+        if (!kl || kl.length < 10) continue;
+        const ctx = buildWaveContext(kl, nowMs, cfg);
+        if (!ctx) continue;
+        const ci = ctx.closedIdx, li = ctx.liveIdx;
+        if (ci >= 0 && !times.closed) times.closed = formatKst(ctx.ct[ci]);
+        if (li >= 0 && !times.live) times.live = formatKst(ctx.ct[li]);
+        const checks = [];
+        if (ci >= 0) checks.push({ i: ci, kind: "closed" });
+        if (includeLive && li >= 0) checks.push({ i: li, kind: "live" });
+        for (const c of checks) {
+          if (c.i < 2) continue;
+          const ev = evaluateWaveAt(ctx, c.i, cfg, waveTickerMap.get(sym) || pair);
+          let dir = "";
+          if (includeLong && includeShort) {
+            if (ev.longOk && ev.shortOk) dir = ev.dirResolved; // 대칭 조건 동시 충족 → 방향 근거로 한 그룹에만
+            else if (ev.longOk) dir = "long";
+            else if (ev.shortOk) dir = "short";
+          } else if (includeLong && ev.longOk) dir = "long";
+          else if (includeShort && ev.shortOk) dir = "short";
+          if (dir) {
+            (c.kind === "closed" ? closed[dir] : live[dir]).push(makeWaveItem(sym, pair, ctx, c.i, c.kind, cfg, ev, dir));
+          }
+        }
+      }
+      closed.long = waveSortList(closed.long, cfg.sort);
+      closed.short = waveSortList(closed.short, cfg.sort);
+      live.long = waveSortList(live.long, cfg.sort);
+      live.short = waveSortList(live.short, cfg.sort);
+      waveData = { tf, at: formatKst(nowMs), barMode: cfg.barMode, times, closed, live, cfg };
+      updateWaveCounts();
+      renderWaveResults();
+    }
+
+    function waveUniqueCount(items) {
+      const s = new Set();
+      items.forEach(x => s.add(x.symbol));
+      return s.size;
+    }
+
+    function updateWaveCounts() {
+      const d = waveData;
+      const cl = waveUniqueCount(d.closed.long.concat(d.live.long));
+      const cs = waveUniqueCount(d.closed.short.concat(d.live.short));
+      document.getElementById("waveCountLong").textContent = String(cl);
+      document.getElementById("waveCountShort").textContent = String(cs);
+      document.getElementById("waveSubLong").textContent = `확정봉 ${d.closed.long.length} · 진행봉 ${d.live.long.length} · 고유 ${cl}종목`;
+      document.getElementById("waveSubShort").textContent = `확정봉 ${d.closed.short.length} · 진행봉 ${d.live.short.length} · 고유 ${cs}종목`;
+      const lc = document.getElementById("waveSummaryLong"), sc = document.getElementById("waveSummaryShort");
+      if (lc && lc.classList) lc.classList.toggle("active-green", cl > 0);
+      if (sc && sc.classList) sc.classList.toggle("active-red", cs > 0);
+    }
+
+    function waveCondSummary(cfg) {
+      const p = [];
+      if (cfg.useVolatility) p.push(`고저폭(${cfg.rangeBasis === "h24" ? "24h" : "최근 " + cfg.rangeBars + "봉"}) ≥${cfg.rangeMinPct}%`);
+      if (cfg.usePosition) p.push(`전저반등/전고하락 ${cfg.bounceMin}~${cfg.bounceMax}% · 여유 ≥${cfg.headroomMin}% (${cfg.lookback}봉)`);
+      if (cfg.useMa) p.push(`MA${cfg.maShort}/MA${cfg.maMid}(${cfg.maType.toUpperCase()}) ${cfg.maMode === "a" ? "A형" : cfg.maMode === "b" ? "B형" : "A형 또는 B형"} (이격 ≤${cfg.convergePct}% · 창 ${cfg.slopeWindow}봉)`);
+      if (cfg.useMacd) p.push(`MACD(${cfg.macdFast},${cfg.macdSlow},${cfg.macdSignal}) 히스토그램 회복/둔화`);
+      return p.length ? p.join(" AND ") : "체크한 조건 없음";
+    }
+
+    function waveStatusLabel() {
+      const d = waveData;
+      const cfg = d.cfg;
+      if (!cfg || !(cfg.useVolatility || cfg.usePosition || cfg.useMa || cfg.useMacd)) return "조건을 1개 이상 체크해 주세요";
+      const dirTxt = cfg.dirMode === "both" ? "전체" : cfg.dirMode === "long" ? "롱만" : "숏만";
+      const parts = [`상위 ${wavePairs.length}개`, d.tf, `방향 ${dirTxt}`];
+      parts.push(`롱 ${waveUniqueCount(d.closed.long.concat(d.live.long))} · 숏 ${waveUniqueCount(d.closed.short.concat(d.live.short))}`);
+      if (d.times.closed) parts.push(`확정봉 ${d.times.closed}`);
+      if (cfg.barMode === "includeLive" && d.times.live) parts.push(`진행봉 ${d.times.live}`);
+      return `완료 (${d.at} KST · ${parts.join(" · ")})`;
+    }
+
+    function waveSignedPct(v, digits) {
+      if (v === null || v === undefined || !Number.isFinite(v)) return "—";
+      return `${v >= 0 ? "+" : ""}${v.toFixed(digits === undefined ? 2 : digits)}%`;
+    }
+    function waveSigned(v) {
+      if (!Number.isFinite(v)) return "—";
+      return (v > 0 ? "+" : "") + formatIndicator(v);
+    }
+
+    function makeWaveCard(it) {
+      const isLong = it.dir === "long";
+      const cls = isLong ? "is-long" : "is-short";
+      const tvUrl = `https://www.binance.com/ko/futures/${it.symbol}`;
+      const cfg = it.cfg;
+      const ev = it.ev;
+      const chgColor = it.changePct >= 0 ? "c-green" : "c-red";
+      const chgSign = it.changePct >= 0 ? "+" : "";
+      const kindPill = it.barKind === "closed"
+        ? `<span class="pill pill-new">확정봉</span>`
+        : `<span class="pill pill-vol">진행봉</span>`;
+      const dirPill = isLong
+        ? `<span class="pill pill-green">🌊 상승 반등(롱)</span>`
+        : `<span class="pill pill-red">🌊 하락 반전(숏)</span>`;
+      const ma = ev.ma;
+      const badges = [];
+      if (ma && ma.aOk) badges.push(`<span class="wave-badge b-a">A형 수렴</span>`);
+      if (ma && (isLong ? ma.bLong : ma.bShort)) badges.push(`<span class="wave-badge b-b">B형 기울기</span>`);
+      const badgeHtml = badges.length ? badges.join(" ") : `<span class="wave-badge b-off">A/B형 아님</span>`;
+
+      const rangeBasisLabel = cfg.rangeBasis === "h24" ? "24h 고저폭" : `최근 ${cfg.rangeBars}봉`;
+      const rangeValTxt = ev.rangeUsed === null ? "—" : `${ev.rangeUsed.toFixed(2)}%`;
+      const recentTxt = ev.rangeRecent === null ? "—" : `${ev.rangeRecent.toFixed(2)}%`;
+      const h24Txt = ev.range24h === null ? "—" : `${ev.range24h.toFixed(2)}%`;
+
+      let posCell;
+      if (isLong) {
+        posCell = `
+              <div class="wave-cell">
+                <div class="lv-k">전저 반등 / 전고 여유</div>
+                <div class="lv-v">${waveSignedPct(ev.bouncePct)}</div>
+                <div class="lv-p">전저 ${ev.lookbackLow === null ? "—" : "$" + formatPrice(ev.lookbackLow)} 대비 · 전고까지 ${ev.toHighPct === null ? "—" : ev.toHighPct.toFixed(2) + "%"} 여유 (기준 ${cfg.bounceMin}~${cfg.bounceMax}% · ≥${cfg.headroomMin}%)</div>
+              </div>`;
+      } else {
+        posCell = `
+              <div class="wave-cell">
+                <div class="lv-k">전고 하락 / 전저 여유</div>
+                <div class="lv-v">${waveSignedPct(ev.dropPct === null ? null : -ev.dropPct)}</div>
+                <div class="lv-p">전고 ${ev.lookbackHigh === null ? "—" : "$" + formatPrice(ev.lookbackHigh)} 대비 · 전저까지 ${ev.toLowPct === null ? "—" : ev.toLowPct.toFixed(2) + "%"} 여유 (기준 ${cfg.bounceMin}~${cfg.bounceMax}% · ≥${cfg.headroomMin}%)</div>
+              </div>`;
+      }
+
+      const maCell = ma
+        ? `
+              <div class="wave-cell">
+                <div class="lv-k">MA${cfg.maShort} / MA${cfg.maMid} (${cfg.maType.toUpperCase()}) ${badgeHtml}</div>
+                <div class="lv-v">$${formatPrice(ma.shortVal)} / $${formatPrice(ma.midVal)}</div>
+                <div class="lv-p">이격도 ${ma.spreadPct.toFixed(3)}% (≤${cfg.convergePct}%) · MA${cfg.maMid} 기울기 ${waveSignedPct(ma.slopePct, 3)}</div>
+              </div>`
+        : `
+              <div class="wave-cell">
+                <div class="lv-k">MA${cfg.maShort} / MA${cfg.maMid} (${cfg.maType.toUpperCase()}) ${badgeHtml}</div>
+                <div class="lv-v">—</div>
+                <div class="lv-p">봉 수 부족으로 계산 불가</div>
+              </div>`;
+
+      const mc = ev.mc;
+      const macdCell = mc
+        ? `
+              <div class="wave-cell">
+                <div class="lv-k">MACD(${cfg.macdFast},${cfg.macdSlow},${cfg.macdSignal}) ${isLong ? (mc.rise ? "히스토그램 상승" : "히스토그램 하락") : (mc.fall ? "히스토그램 하락" : "히스토그램 상승")}</div>
+                <div class="lv-v">DIF ${waveSigned(mc.dif)} · DEA ${waveSigned(mc.dea)}</div>
+                <div class="lv-p">Hist ${waveSigned(mc.hist)} (직전 ${waveSigned(mc.prevHist)})</div>
+              </div>`
+        : `
+              <div class="wave-cell">
+                <div class="lv-k">MACD(${cfg.macdFast},${cfg.macdSlow},${cfg.macdSignal})</div>
+                <div class="lv-v">—</div>
+                <div class="lv-p">봉 수 부족으로 계산 불가</div>
+              </div>`;
+
+      return `
+          <div class="wave-card ${cls}">
+            <div class="wave-top">
+              <div class="coin-name">
+                <a class="wave-name-link" href="${tvUrl}" target="_blank" rel="noopener">${it.name}</a>
+                ${dirPill}
+                <span class="pill pill-vol">${it.tf}</span>
+                ${kindPill}
+              </div>
+              <div class="mabb-top-right">
+                <div class="coin-price">$${formatPrice(it.price)}</div>
+                <div class="coin-links">
+                  <button class="mini-link" onclick="copyTicker('${it.symbol}')">복사</button>
+                  <a class="mini-link" href="${tvUrl}" target="_blank" rel="noopener">차트 ↗</a>
+                </div>
+              </div>
+            </div>
+            <div class="wave-cells">
+              <div class="wave-cell">
+                <div class="lv-k">고저폭 (${rangeBasisLabel})</div>
+                <div class="lv-v">${rangeValTxt}</div>
+                <div class="lv-p">최근 ${cfg.rangeBars}봉 ${recentTxt} · 24h ${h24Txt} · 기준 ≥${cfg.rangeMinPct}%</div>
+              </div>${posCell}${maCell}${macdCell}
+            </div>
+            <div class="coin-meta">
+              기준 봉 ${it.barTime} KST (${it.barKind === "closed" ? "확정봉 마감" : "진행봉 · 현재가 기준"}) · 기준 종가 $${formatPrice(it.barClose)} · 24h <span class="${chgColor}">${chgSign}${it.changePct.toFixed(2)}%</span> · 거래대금 $${formatVol(it.quoteVol)}
+            </div>
+          </div>`;
+    }
+
+    function renderWaveResults() {
+      const area = document.getElementById("waveResultsArea");
+      const cfg = waveConfig();
+      if (!(cfg.useVolatility || cfg.usePosition || cfg.useMa || cfg.useMacd)) {
+        area.innerHTML = `<div class="empty-box">조건을 <b>1개 이상 체크</b>해 주세요.<br>체크한 조건은 모두(AND) 충족해야 포착됩니다.</div>`;
+        return;
+      }
+      if (!waveHasScanned) {
+        area.innerHTML = `<div class="empty-box">분봉·조건을 설정하고 <b>🔍 스캔</b>을 누르면, 체크한 조건을 모두 충족한 <b>상승 반등(롱)</b>·<b>하락 반전(숏)</b> 종목이 여기에 표시됩니다.</div>`;
+        return;
+      }
+      const d = waveData;
+      const tf = d.tf;
+      let html = `<div class="wave-times">조건: ${waveCondSummary(d.cfg || cfg)}</div>`;
+      const dirs = [];
+      if (cfg.dirMode !== "short") dirs.push("long");
+      if (cfg.dirMode !== "long") dirs.push("short");
+      for (const dir of dirs) {
+        const title = dir === "long" ? "✅ 상승 반등(롱)" : "✅ 하락 반전(숏)";
+        const closedItems = d.closed[dir], liveItems = d.live[dir];
+        html += `<div class="section-label"><span>${title} · 확정봉 (${tf} 마감 ${d.times.closed || "-"} KST)</span><span>${closedItems.length}종목</span></div>`;
+        html += closedItems.length
+          ? `<div class="coin-list">` + closedItems.map(makeWaveCard).join("") + `</div>`
+          : `<div class="empty-box">${tf} 확정봉 기준, ${dir === "long" ? "상승 반등(롱)" : "하락 반전(숏)"} 조건을 모두 충족한 종목이 없습니다.</div>`;
+        if (d.barMode === "includeLive") {
+          html += `<div class="section-label"><span>⏳ ${dir === "long" ? "상승 반등(롱)" : "하락 반전(숏)"} · 진행봉 (마감 전 · 현재가 기준)</span><span>${liveItems.length}종목</span></div>`;
+          html += liveItems.length
+            ? `<div class="coin-list">` + liveItems.map(makeWaveCard).join("") + `</div>`
+            : `<div class="empty-box">${tf} 진행봉 기준, 조건을 모두 충족한 종목이 없습니다.</div>`;
+        }
+      }
+      area.innerHTML = html;
+    }
+
+    function setWaveInterval(tf) {
+      if (!WAVE_INTERVALS.includes(tf)) return;
+      waveInterval = tf;
+      normalizeWaveInputs();
+      saveWaveSettings();
+      syncWaveUI();
+      if (waveHasScanned && !waveScanning) runWaveScan(false);
+    }
+
+    function onWaveCondToggle() {
+      normalizeWaveInputs();
+      saveWaveSettings();
+      syncWaveUI();
+      if (!waveHasScanned) {
+        if (!waveAnyCond()) renderWaveResults();
+        return;
+      }
+      if (!waveAnyCond()) {
+        document.getElementById("waveStatusText").textContent = "조건을 1개 이상 체크해 주세요";
+        computeWaveSignals();
+        return;
+      }
+      recomputeWaveFromCache();
+    }
+
+    function onWaveParamChange() {
+      normalizeWaveInputs();
+      saveWaveSettings();
+      syncWaveUI();
+      if (waveHasScanned && !waveScanning) recomputeWaveFromCache();
+    }
+
+    function recomputeWaveFromCache() {
+      normalizeWaveInputs();
+      saveWaveSettings();
+      syncWaveUI();
+      if (!waveHasScanned || waveKlinesCache.size === 0) return;
+      if (!waveAnyCond()) {
+        document.getElementById("waveStatusText").textContent = "조건을 1개 이상 체크해 주세요";
+        computeWaveSignals();
+        return;
+      }
+      if (waveCachedTf !== getWaveInterval() && !waveScanning) { runWaveScan(false); return; }
+      if (getWaveNeedBars() > waveCachedBars && !waveScanning) { runWaveScan(false); return; }
+      computeWaveSignals();
+      document.getElementById("waveStatusText").textContent = waveStatusLabel();
+    }
+
+    function resetWaveDefaults() {
+      try { localStorage.removeItem(WAVE_SETTINGS_KEY); } catch (e) {}
+      waveInterval = "7m";
+      const el = id => document.getElementById(id);
+      el("waveDirMode").value = "both";
+      el("waveTopN").value = "100";
+      el("waveMinVol").value = "50000000";
+      el("waveBarMode").value = "closed";
+      el("waveSort").value = "vol";
+      el("waveUseVolatility").checked = true;
+      el("waveRangeBasis").value = "recentN";
+      el("waveRangeBars").value = "60";
+      el("waveRangeMinPct").value = "5.0";
+      el("waveUsePosition").checked = true;
+      el("waveLookback").value = "60";
+      el("waveBounceMin").value = "1.0";
+      el("waveBounceMax").value = "6.0";
+      el("waveHeadroomMin").value = "1.0";
+      el("waveUseMa").checked = true;
+      el("waveMaType").value = "sma";
+      el("waveMaShort").value = "3";
+      el("waveMaMid").value = "25";
+      el("waveMaMode").value = "both";
+      el("waveConvergePct").value = "0.6";
+      el("waveSlopeWindow").value = "3";
+      el("waveUseMacd").checked = false;
+      el("waveMacdFast").value = "12";
+      el("waveMacdSlow").value = "26";
+      el("waveMacdSignal").value = "9";
+      normalizeWaveInputs();
+      saveWaveSettings();
+      syncWaveUI();
+      if (waveHasScanned && !waveScanning) recomputeWaveFromCache();
+    }
+
+    function stopWaveScan() {
+      if (waveScanning) waveCancel = true;
+    }
+
+    async function runWaveScan(isAuto) {
+      if (waveScanning) return;
+      if (isAuto && activeView !== "wave") return;
+      const cfg = waveConfig();
+      const statusText = document.getElementById("waveStatusText");
+      if (!(cfg.useVolatility || cfg.usePosition || cfg.useMa || cfg.useMacd)) {
+        statusText.textContent = "조건을 1개 이상 체크해 주세요";
+        syncWaveUI();
+        renderWaveResults();
+        return;
+      }
+      waveScanning = true;
+      waveCancel = false;
+      const btn = document.getElementById("waveScanBtn");
+      const progressWrap = document.getElementById("waveProgressWrap");
+      const progressBar = document.getElementById("waveProgressBar");
+      btn.disabled = true;
+      btn.textContent = "스캔 중...";
+      syncWaveUI(); // 중단 버튼 활성 · 스캔 버튼 비활성
+      progressWrap.style.display = "block";
+      progressBar.style.width = "5%";
+      statusText.textContent = "바이낸스 선물 종목 목록 불러오는 중...";
+      normalizeWaveInputs();
+      const tf = cfg.tf;
+      const topN = getWaveTopN();
+      const minVol = getWaveMinVol();
+      const need = getWaveNeedBars();
+      const plan = waveFetchPlan(tf, need);
+      saveWaveSettings();
+      let failed = 0, done = 0, total = 0;
+      try {
+        const [exInfo, tickers] = await Promise.all([
+          fetchJson("/exchangeInfo"),
+          fetchJson("/ticker/24hr")
+        ]);
+        const validSyms = new Set(
+          exInfo.symbols
+            .filter(s => s.status === "TRADING" && s.contractType === "PERPETUAL" && s.quoteAsset === "USDT")
+            .map(s => s.symbol)
+        );
+        let pairs = tickers
+          .filter(t => validSyms.has(t.symbol) && parseFloat(t.quoteVolume) > 0 && parseFloat(t.quoteVolume) >= minVol)
+          .sort((a, b) => parseFloat(b.quoteVolume) - parseFloat(a.quoteVolume));
+        if (topN !== "all") pairs = pairs.slice(0, parseInt(topN, 10));
+        const tickerMap = new Map();
+        pairs.forEach(t => tickerMap.set(t.symbol, t));
+
+        // 같은 타임프레임·같은 limit·같은 종목 목록이면 받아 둔 봉 재사용
+        const prevSyms = wavePairs.map(p => p.symbol).join(",");
+        const nextSyms = pairs.map(p => p.symbol).join(",");
+        if (waveCachedTf !== tf || waveCachedLimit !== plan.limit || prevSyms !== nextSyms) waveKlinesCache = new Map();
+        wavePairs = pairs;
+        waveTickerMap = tickerMap;
+        waveCachedTf = tf;
+        waveCachedLimit = plan.limit;
+        waveCachedBars = wavePlanBars(tf, plan.limit);
+
+        const tasks = [];
+        for (const pair of pairs) {
+          const key = `${pair.symbol}|${tf}`;
+          if (!waveKlinesCache.has(key)) tasks.push({ sym: pair.symbol, tf, key });
+        }
+        total = tasks.length;
+        // 요청 가중치에 맞춘 간격(분당 한도 2400의 절반 이하로 유지)
+        const weight = plan.limit < 100 ? 1 : plan.limit < 500 ? 2 : plan.limit < 1000 ? 5 : 10;
+        const gapMs = Math.max(60, weight * 35);
+        const pace = () => {
+          const now = Date.now();
+          const slot = Math.max(now, waveNextRequestSlot);
+          waveNextRequestSlot = slot + gapMs;
+          const wait = slot - now;
+          return wait > 0 ? new Promise(r => setTimeout(r, wait)) : Promise.resolve();
+        };
+        const normalizeWavKlines = raw => {
+          if (tf === "7m") return aggregateKlinesByMs(raw, 7 * 60 * 1000);
+          if (tf === "10m") return aggregate5mTo10m(raw);
+          return raw;
+        };
+        const fetchOne = async (job) => {
+          const url = `/klines?symbol=${job.sym}&interval=${plan.interval}&limit=${plan.limit}`;
+          try {
+            const raw = await fetchJson(url);
+            if (Array.isArray(raw) && raw.length) {
+              const kl = normalizeWavKlines(raw);
+              if (kl && kl.length) waveKlinesCache.set(job.key, kl); else failed++;
+            } else failed++;
+          } catch (e) {
+            // 한 번 더 재시도 (429·일시 오류 대비)
+            await new Promise(r => setTimeout(r, 600));
+            try {
+              const raw2 = await fetchJson(url);
+              if (Array.isArray(raw2) && raw2.length) {
+                const kl2 = normalizeWavKlines(raw2);
+                if (kl2 && kl2.length) waveKlinesCache.set(job.key, kl2); else failed++;
+              } else failed++;
+            } catch (e2) { failed++; }
+          }
+        };
+        const worker = async () => {
+          while (tasks.length) {
+            if (waveCancel) break;
+            await pace();
+            if (waveCancel) break;
+            const job = tasks.shift();
+            if (!job) break;
+            await fetchOne(job);
+            done++;
+            progressBar.style.width = `${Math.min(100, Math.round((done / Math.max(1, total)) * 100))}%`;
+            statusText.textContent = `스캔 중... ${done}/${total} (${job.sym} ${tf})`;
+          }
+        };
+        waveNextRequestSlot = 0;
+        const workers = [];
+        const wn = Math.min(WAVE_CONCURRENCY, Math.max(1, total));
+        for (let w = 0; w < wn; w++) workers.push(worker());
+        await Promise.all(workers);
+
+        if (waveCancel) {
+          statusText.textContent = `중단됨 (${done}/${total}건 수집 · 결과 갱신 안 함)`;
+        } else {
+          waveHasScanned = true;
+          computeWaveSignals();
+          statusText.textContent = waveStatusLabel();
+          if (failed > 0) statusText.textContent += ` · 일부 ${failed}건 실패`;
+        }
+      } catch (err) {
+        statusText.textContent = `오류 발생: ${err.message} (네트워크/지역 제한 확인)`;
+      } finally {
+        waveScanning = false;
+        waveCancel = false;
+        btn.textContent = "🔍 스캔";
+        syncWaveUI();
+        setTimeout(() => { progressWrap.style.display = "none"; }, 400);
+      }
+    }
+
+    document.getElementById("waveTopN").addEventListener("change", () => {
+      normalizeWaveInputs();
+      saveWaveSettings();
+      syncWaveUI();
+      if (waveHasScanned && !waveScanning) runWaveScan(false);
+    });
+    document.getElementById("waveMinVol").addEventListener("input", saveWaveSettings);
+    document.getElementById("waveMinVol").addEventListener("change", () => {
+      normalizeWaveInputs();
+      saveWaveSettings();
+      if (waveHasScanned && !waveScanning) runWaveScan(false);
+    });
+    ["waveRangeBars", "waveRangeMinPct", "waveLookback", "waveBounceMin", "waveBounceMax", "waveHeadroomMin",
+     "waveMaShort", "waveMaMid", "waveConvergePct", "waveSlopeWindow", "waveMacdFast", "waveMacdSlow", "waveMacdSignal"].forEach(id => {
+      document.getElementById(id).addEventListener("input", saveWaveSettings);
+      document.getElementById(id).addEventListener("change", onWaveParamChange);
+    });
+    ["waveDirMode", "waveSort", "waveBarMode", "waveRangeBasis", "waveMaType", "waveMaMode"].forEach(id => {
+      document.getElementById(id).addEventListener("change", onWaveParamChange);
+    });
+    ["waveUseVolatility", "waveUsePosition", "waveUseMa", "waveUseMacd"].forEach(id => {
+      document.getElementById(id).addEventListener("change", onWaveCondToggle);
+    });
+
+    window.addEventListener("load", () => { loadSettings(); loadRecSettings(); loadHiddenSettings(); loadBandSettings(); loadDualSettings(); loadLeg2Settings(); loadScalpSettings(); loadDcbbSettings(); loadMabbSettings(); loadMultiMacdSettings(); loadEmrevSettings(); loadWaveSettings(); runScan(false); });
   </script>
 </body>
 </html>
