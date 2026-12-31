@@ -2297,7 +2297,7 @@
     <div id="viewWave" style="display: none;">
       <section class="controls">
         <div class="wave-banner">
-          <b>잘 읽히는 파동</b>을 숫자로 찾습니다 — <b>① 큰 고저폭</b>(최근 N봉 또는 24h 고저폭 ≥ X%) · <b>② 전저 반등 / 전고 하락 자리</b>(롱: 전저 대비 +1~6% 반등 &amp; 전고까지 1% 이상 여유 / 숏: 대칭) · <b>③ MA3/MA25 수렴(A형) 또는 기울기 전환(B형)</b> · <b>④ MACD 히스토그램 회복·둔화</b>(선택, 기본 OFF). 체크한 조건을 <b>모두(AND)</b> 만족하는 종목을 <b>상승 반등(롱)</b>·<b>하락 반전(숏)</b>으로 나눠 보여 줍니다. 조건 2는 롱·숏 대칭이라 같은 종목이 양쪽에 해당할 수 있는데, 전체 모드에서는 방향 근거(B형 기울기 → MACD 히스토그램 방향 → MA단기·중기 배열 → 24h 등락 부호)로 한 그룹에만 표시합니다.
+          <b>잘 읽히는 파동</b>을 숫자로 찾습니다 — <b>① 큰 고저폭</b>(최근 N봉 또는 24h 고저폭 ≥ X%) · <b>② 전저 반등 / 전고 하락 자리</b>(롱: 전저 대비 +1~6% 반등 &amp; 전고까지 1% 이상 여유 / 숏: 대칭) · <b>③ MA3/MA25 수렴(A형) 또는 기울기 전환(B형)</b> · <b>④ MACD 히스토그램 회복·둔화</b>(선택, 기본 OFF). 체크한 조건을 <b>모두(AND)</b> 만족하는 종목을 <b>상승 반등(롱)</b>·<b>하락 반전(숏)</b>으로 나눠 보여 줍니다. 조건 2는 롱·숏 대칭이라 같은 종목이 양쪽에 해당할 수 있는데, 전체 모드에서는 방향 근거(B형 기울기 → MA단기·중기 배열 → MACD 히스토그램 방향 → 24h 등락 부호)로 한 그룹에만 표시합니다.
         </div>
 
         <div class="wave-section-title">분봉 10종 (기본 7m · 7m(1m 합성) · 10m(5m 합성))</div>
@@ -10231,19 +10231,19 @@
     }
 
     // 롱·숏 조건에 동시에 해당할 때 한 그룹으로 정하는 방향 근거(전체 모드에서만 사용)
-    //  ① B형 기울기(정배열+상향 전환 → 롱 / 역배열+하향 전환 → 숏) ② MACD 히스토그램 방향
-    //  ③ MA단기 vs MA중기 배열 ④ 24h 등락률 부호
+    //  ① B형 기울기(정배열+상향 전환 → 롱 / 역배열+하향 전환 → 숏) ② MA단기 vs MA중기 배열
+    //  ③ MACD 히스토그램 방향 ④ 24h 등락률 부호
     function waveResolveDirection(ev, changePct) {
       if (ev.ma) {
         if (ev.ma.bLong && !ev.ma.bShort) return "long";
         if (ev.ma.bShort && !ev.ma.bLong) return "short";
       }
+      if (ev.ma && Number.isFinite(ev.ma.shortVal) && Number.isFinite(ev.ma.midVal) && ev.ma.shortVal !== ev.ma.midVal) {
+        return ev.ma.shortVal > ev.ma.midVal ? "long" : "short";
+      }
       if (ev.mc) {
         if (ev.mc.rise && !ev.mc.fall) return "long";
         if (ev.mc.fall && !ev.mc.rise) return "short";
-      }
-      if (ev.ma && Number.isFinite(ev.ma.shortVal) && Number.isFinite(ev.ma.midVal) && ev.ma.shortVal !== ev.ma.midVal) {
-        return ev.ma.shortVal > ev.ma.midVal ? "long" : "short";
       }
       return Number.isFinite(changePct) && changePct < 0 ? "short" : "long";
     }
