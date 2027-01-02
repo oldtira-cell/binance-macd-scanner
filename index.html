@@ -11151,6 +11151,11 @@
       if (tf === "10m") return Math.floor(planLimit / 2);
       return planLimit;
     }
+    // 봉 길이(ms) — 봉 라벨은 바이낸스 차트처럼 '시작 시각(openTime)'으로 표시한다 (closeTime − 봉 길이 + 1ms)
+    function madblTfMs(tf) {
+      return { "1m": 60000, "3m": 180000, "5m": 300000, "7m": 420000, "10m": 600000, "15m": 900000,
+               "30m": 1800000, "1h": 3600000, "2h": 7200000, "4h": 14400000, "1d": 86400000 }[tf] || 900000;
+    }
 
     function normalizeMadblInputs() {
       const cfg = madblConfig();
@@ -11266,11 +11271,14 @@
       let closedIdx = n - 1;
       while (closedIdx >= 0 && ct[closedIdx] > now) closedIdx--;
       const liveIdx = closedIdx < n - 1 ? n - 1 : -1;
+      const stepMs = madblTfMs(cfg.tf);
+      const bt = new Array(n);
+      for (let i = 0; i < n; i++) bt[i] = ct[i] - stepMs + 1; // 봉 시작 시각 라벨
       const toNum = arr => arr.map(v => (v === null || v === undefined || !Number.isFinite(v)) ? NaN : v);
       const rawS = cfg.maType === "ema" ? ema(close, cfg.maShort) : calcSmaSeries(close, cfg.maShort);
       const rawL = cfg.maType === "ema" ? ema(close, cfg.maLong) : calcSmaSeries(close, cfg.maLong);
       return {
-        n, close, ct, closedIdx, liveIdx,
+        n, close, ct, bt, closedIdx, liveIdx, stepMs,
         maS: toNum(rawS), maL: toNum(rawL),
         macd: calcMacd(close, cfg.macdFast, cfg.macdSlow, cfg.macdSignal)
       };
@@ -11439,15 +11447,16 @@
         p5: rel(ev.p5), p12: rel(ev.p12), cross: rel(ev.crossIdx >= 0 ? ev.crossIdx : null)
       };
       const c = ev.crossIdx;
+      const btArr = ctx.bt || ctx.ct;
       return {
-        symbol: sym, name: sym.replace(/USDT$/, ""), tf: cfg.tf, barKind, barIdx: i, barTime: formatKst(ctx.ct[i]),
+        symbol: sym, name: sym.replace(/USDT$/, ""), tf: cfg.tf, barKind, barIdx: i, barTime: formatKst(btArr[i]),
         dir, price, barClose: ctx.close[i],
         changePct: Number.isFinite(chg) ? chg : 0, quoteVol: Number.isFinite(qv) ? qv : 0,
         ev, cfg, spark,
         p5Bar: ev.p5, p12Bar: ev.p12, crossBar: c >= 0 ? c : -1,
-        p5Time: ev.p5 !== null ? formatKst(ctx.ct[ev.p5]) : "",
-        p12Time: ev.p12 !== null ? formatKst(ctx.ct[ev.p12]) : "",
-        crossTime: c >= 0 ? formatKst(ctx.ct[c]) : "",
+        p5Time: ev.p5 !== null ? formatKst(btArr[ev.p5]) : "",
+        p12Time: ev.p12 !== null ? formatKst(btArr[ev.p12]) : "",
+        crossTime: c >= 0 ? formatKst(btArr[c]) : "",
         ageP5: ev.p5 !== null ? i - ev.p5 : null,
         ageP12: ev.p12 !== null ? i - ev.p12 : null,
         ageCross: c >= 0 ? i - c : null,
@@ -11478,8 +11487,8 @@
         const ctx = buildMadblContext(kl, nowMs, cfg);
         if (!ctx) continue;
         const ci = ctx.closedIdx, li = ctx.liveIdx;
-        if (ci >= 0 && !times.closed) times.closed = formatKst(ctx.ct[ci]);
-        if (li >= 0 && !times.live) times.live = formatKst(ctx.ct[li]);
+        if (ci >= 0 && !times.closed) times.closed = formatKst(ctx.bt[ci]);
+        if (li >= 0 && !times.live) times.live = formatKst(ctx.bt[li]);
         const checks = [];
         if (ci >= 0) checks.push({ i: ci, kind: "closed" });
         if (includeLive && li >= 0) checks.push({ i: li, kind: "live" });
@@ -11738,12 +11747,12 @@
         const title = isBuy ? "✅ 매수조건충족 (쌍바닥)" : "✅ 매도조건충족 (쌍봉)";
         const shortTitle = isBuy ? "쌍바닥(매수)" : "쌍봉(매도)";
         const closedItems = d.closed[dir], liveItems = d.live[dir];
-        html += `<div class="section-label"><span>${title} · 확정봉 (${tf} 마감 ${d.times.closed || "-"} KST)</span><span>${closedItems.length}종목</span></div>`;
+        html += `<div class="section-label"><span>${title} · 확정봉 (${tf} ${d.times.closed || "-"} 봉)</span><span>${closedItems.length}종목</span></div>`;
         html += closedItems.length
           ? `<div class="coin-list">` + closedItems.map(makeMadblCard).join("") + `</div>`
           : `<div class="empty-box">${tf} 확정봉 기준, ${shortTitle} 조건을 모두 충족한 종목이 없습니다.</div>`;
         if (d.barMode === "includeLive") {
-          html += `<div class="section-label"><span>⏳ ${shortTitle} · 진행봉 (마감 전 · 현재가 기준)</span><span>${liveItems.length}종목</span></div>`;
+          html += `<div class="section-label"><span>⏳ ${shortTitle} · 진행봉 (${tf} ${d.times.live || "-"} 봉 · 마감 전 · 현재가 기준)</span><span>${liveItems.length}종목</span></div>`;
           html += liveItems.length
             ? `<div class="coin-list">` + liveItems.map(makeMadblCard).join("") + `</div>`
             : `<div class="empty-box">${tf} 진행봉 기준, ${shortTitle} 조건을 모두 충족한 종목이 없습니다.</div>`;
